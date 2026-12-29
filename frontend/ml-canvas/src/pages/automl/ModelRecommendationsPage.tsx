@@ -6,7 +6,9 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  GitMerge,
   Loader2,
+  MessageSquareText,
   Play,
   ShieldCheck,
   XCircle,
@@ -111,7 +113,7 @@ export const ModelRecommendationsPage: React.FC = () => {
       <PageHeader
         section="02 · Model Training"
         title="Workflow & Model Recommendations"
-        description="Model 1 (Weighted KNN with Gower distance) selects and ranks preprocessing workflows; the deterministic validator enforces safety and leakage checks; Model 2 (Qwen3.5-4B) explains the grounded results."
+        description="Analyze a dataset to retrieve, validate, and explain top preprocessing workflows."
         actions={
           <button
             type="button"
@@ -123,40 +125,94 @@ export const ModelRecommendationsPage: React.FC = () => {
         }
       />
 
-      {/* Engine Status Strip */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Model 1 · Recommender
+      {/* Canvas-style connected pipeline flow */}
+      <section
+        aria-label="Recommendation pipeline flow"
+        className="rounded-lg border border-border bg-[#f9fafb] dark:bg-slate-900/50 p-4 sm:p-5 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px]"
+      >
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-center gap-3 lg:gap-0">
+          {/* Node 1: Weighted KNN */}
+          <div className="relative flex-1 max-w-sm lg:max-w-none rounded-lg border-2 border-border bg-card shadow-sm overflow-hidden">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-border bg-muted/40">
+              <span className="p-1.5 rounded bg-primary/10 text-primary shrink-0">
+                <GitMerge size={15} />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-foreground truncate">Weighted KNN</div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Step 01 · Gower Distance
+                </div>
+              </div>
+            </div>
+            <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-mono text-muted-foreground truncate">
+                {status ? `${status.knowledge_base_size} KB datasets` : 'Connecting…'}
+              </span>
+              <span className="px-1.5 py-0.5 rounded border border-border bg-background font-mono text-[10px] text-foreground shrink-0">
+                {status?.pymfe_available ? 'PyMFE' : 'Custom'}
+              </span>
+            </div>
           </div>
-          <div className="font-semibold text-foreground mt-0.5">Weighted KNN (Gower distance)</div>
-          <div className="text-muted-foreground mt-0.5">
-            {status ? `${status.knowledge_base_size} historical datasets · PyMFE: ${status.pymfe_available ? 'active' : 'custom fallback'}` : 'Connecting…'}
+
+          {/* Connector 1 -> 2 */}
+          <div className="flex lg:flex-row flex-col items-center justify-center lg:w-12 shrink-0 text-slate-400 dark:text-slate-500">
+            <span className="hidden lg:block w-2 h-2 rounded-full bg-primary/70 -mr-1 z-10" />
+            <span className="hidden lg:block flex-1 h-0.5 bg-slate-300 dark:bg-slate-600" />
+            <ArrowRight size={14} className="hidden lg:block -ml-1.5 text-slate-400" />
+            <span className="lg:hidden h-4 w-0.5 bg-slate-300 dark:bg-slate-600" />
+          </div>
+
+          {/* Node 2: Rule Validator */}
+          <div className="relative flex-1 max-w-sm lg:max-w-none rounded-lg border-2 border-border bg-card shadow-sm overflow-hidden">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-border bg-muted/40">
+              <span className="p-1.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 shrink-0">
+                <ShieldCheck size={15} />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-foreground truncate">Rule Validator</div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Step 02 · Safety Gate
+                </div>
+              </div>
+            </div>
+            <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-muted-foreground truncate">Ordering &amp; leakage</span>
+              <span className="px-1.5 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300 font-mono text-[10px] shrink-0">
+                Deterministic
+              </span>
+            </div>
+          </div>
+
+          {/* Connector 2 -> 3 */}
+          <div className="flex lg:flex-row flex-col items-center justify-center lg:w-12 shrink-0 text-slate-400 dark:text-slate-500">
+            <span className="hidden lg:block w-2 h-2 rounded-full bg-primary/70 -mr-1 z-10" />
+            <span className="hidden lg:block flex-1 h-0.5 bg-slate-300 dark:bg-slate-600" />
+            <ArrowRight size={14} className="hidden lg:block -ml-1.5 text-slate-400" />
+            <span className="lg:hidden h-4 w-0.5 bg-slate-300 dark:bg-slate-600" />
+          </div>
+
+          {/* Node 3: Qwen3.5-4B */}
+          <div className="relative flex-1 max-w-sm lg:max-w-none rounded-lg border-2 border-border bg-card shadow-sm overflow-hidden">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-border bg-muted/40">
+              <span className="p-1.5 rounded bg-sky-500/10 text-primary dark:text-sky-400 shrink-0">
+                <MessageSquareText size={15} />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-foreground truncate">Qwen3.5-4B</div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Step 03 · Reasoning
+                </div>
+              </div>
+            </div>
+            <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-muted-foreground truncate">Grounded explanations</span>
+              <span className="px-1.5 py-0.5 rounded border border-border bg-background font-mono text-[10px] text-foreground shrink-0">
+                {status?.qwen_endpoint_configured ? 'Live' : 'Fallback'}
+              </span>
+            </div>
           </div>
         </div>
-        <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Safety Gate · Validator
-          </div>
-          <div className="font-semibold text-foreground mt-0.5 flex items-center gap-1.5">
-            <ShieldCheck size={14} className="text-primary" /> Deterministic Rule Validator
-          </div>
-          <div className="text-muted-foreground mt-0.5">
-            Controls compatibility, ordering &amp; data leakage
-          </div>
-        </div>
-        <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Model 2 · Reasoning LLM
-          </div>
-          <div className="font-semibold text-foreground mt-0.5">Qwen/Qwen3.5-4B</div>
-          <div className="text-muted-foreground mt-0.5">
-            {status?.qwen_endpoint_configured
-              ? 'Live endpoint configured'
-              : 'Deterministic grounded fallback active'}
-          </div>
-        </div>
-      </div>
+      </section>
 
       {/* Dataset Selector Form */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end rounded-lg border border-border bg-card p-4">
