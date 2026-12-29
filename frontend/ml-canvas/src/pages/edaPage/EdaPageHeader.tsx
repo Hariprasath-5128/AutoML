@@ -44,7 +44,7 @@ function DatasetSelection(props: EdaPageModel) {
             next.set('dataset_id', e.target.value);
             setSearchParams(next);
           }}
-          className="block w-48 text-sm font-medium bg-transparent border-none p-0 focus:ring-0 text-gray-900 dark:text-white cursor-pointer hover:text-blue-600"
+          className="block w-48 text-sm font-medium bg-transparent border-0 rounded-none p-0 pr-6 focus:ring-0 focus:shadow-none text-gray-900 dark:text-white cursor-pointer hover:text-primary"
         >
           <option value="" disabled>Select a dataset</option>
           {datasetOptions.map((option) => (
@@ -80,7 +80,7 @@ function AnalysisSettings(props: EdaPageModel) {
           value={taskType}
           onChange={(e) => setTaskType(e.target.value)}
           disabled={!report || !report.profile_data}
-          className="block w-28 text-sm bg-transparent border-none p-0 focus:ring-0 text-gray-700 dark:text-gray-200 cursor-pointer disabled:opacity-50"
+          className="block w-28 text-sm bg-transparent border-0 rounded-none p-0 pr-6 focus:ring-0 focus:shadow-none text-gray-700 dark:text-gray-200 cursor-pointer disabled:opacity-50"
         >
           <option value="">Auto</option>
           <option value="Classification">Classification</option>
@@ -103,7 +103,7 @@ function TargetSelection(props: EdaPageModel) {
         value={targetCol}
         onChange={(e) => setTargetCol(e.target.value)}
         disabled={!report || !report.profile_data}
-        className="block w-36 text-sm bg-transparent border-none p-0 focus:ring-0 text-gray-700 dark:text-gray-200 cursor-pointer disabled:opacity-50"
+        className="block w-36 text-sm bg-transparent border-0 rounded-none p-0 pr-6 focus:ring-0 focus:shadow-none text-gray-700 dark:text-gray-200 cursor-pointer disabled:opacity-50"
       >
         <option value="">None</option>
         {report && report.profile_data && Object.keys(report.profile_data.columns)

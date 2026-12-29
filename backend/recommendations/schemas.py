@@ -1,0 +1,194 @@
+"""Strict Pydantic schemas for the two-model AutoML recommendation engine."""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+TaskType = Literal["classification", "regression", "clustering", "unknown"]
+ValidationSeverity = Literal["info", "warning", "error"]
+ValidationStatus = Literal["passed", "warnings", "failed"]
+
+
+class DatasetMetaFeatures(BaseModel):
+    """Normalized mixed-type dataset metadata consumed by Gower Weighted KNN."""
+
+    n_rows: int = Field(ge=0)
+    n_features: int = Field(ge=0)
+    n_rows_log: float = Field(ge=0.0)
+    n_features_log: float = Field(ge=0.0)
+    numeric_count: int = Field(ge=0)
+    categorical_count: int = Field(ge=0)
+    datetime_count: int = Field(ge=0)
+    text_count: int = Field(ge=0)
+    boolean_count: int = Field(ge=0)
+    numeric_ratio: float = Field(ge=0.0, le=1.0)
+    categorical_ratio: float = Field(ge=0.0, le=1.0)
+    missing_ratio: float = Field(ge=0.0, le=1.0)
+    max_missing_col_ratio: float = Field(ge=0.0, le=1.0)
+    duplicate_ratio: float = Field(ge=0.0, le=1.0)
+    constant_col_count: int = Field(ge=0)
+    high_cardinality_count: int = Field(ge=0)
+    mean_abs_skewness: float = Field(ge=0.0)
+    skewed_ratio: float = Field(ge=0.0, le=1.0)
+    outlier_ratio: float = Field(ge=0.0, le=1.0)
+    mean_abs_correlation: float = Field(ge=0.0, le=1.0)
+    high_corr_pair_count: int = Field(ge=0)
+    class_imbalance_ratio: float | None = Field(default=None, ge=1.0)
+    n_classes: int | None = Field(default=None, ge=1)
+    has_missing: bool = False
+    has_outliers: bool = False
+    has_high_cardinality: bool = False
+    has_text_columns: bool = False
+    has_datetime_columns: bool = False
+    task_type: TaskType = "unknown"
+    target_column: str | None = None
+    extractor_sources: list[str] = Field(default_factory=lambda: ["custom"])
+    pymfe_available: bool = False
+    pymfe_features: dict[str, float] = Field(default_factory=dict)
+
+
+class PipelineStepSpec(BaseModel):
+    """Single deterministic preprocessing step inside a workflow candidate."""
+
+    step_id: str
+    category: str
+    label: str
+    automl_node: str
+    params: dict[str, Any] = Field(default_factory=dict)
+    fit_on_train_only: bool = False
+    description: str = ""
+
+
+class HistoricalDatasetEntry(BaseModel):
+    """Historical dataset entry in the meta-learning knowledge base."""
+
+    id: str
+    name: str
+    domain: str
+    description: str
+    meta_features: dict[str, Any]
+    workflow_id: str
+    workflow_name: str
+    steps: list[PipelineStepSpec]
+    cv_score: float = Field(ge=0.0, le=1.0)
+    primary_metric: str
+    model_family: str
+    notes: str = ""
+
+
+class NeighborMatch(BaseModel):
+    """One retrieved historical dataset neighbor ranked by Gower similarity."""
+
+    dataset_id: str
+    name: str
+    domain: str
+    workflow_id: str
+    workflow_name: str
+    distance: float = Field(ge=0.0, le=1.0)
+    similarity: float = Field(ge=0.0, le=1.0)
+    weight: float = Field(ge=0.0)
+    cv_score: float = Field(ge=0.0, le=1.0)
+    primary_metric: str
+    model_family: str
+    top_matching_features: list[str] = Field(default_factory=list)
+    top_differing_features: list[str] = Field(default_factory=list)
+
+
+class ValidationCheck(BaseModel):
+    """One deterministic validation rule outcome."""
+
+    rule_id: str
+    category: Literal["ordering", "compatibility", "leakage", "applicability"]
+    severity: ValidationSeverity
+    passed: bool
+    message: str
+    step_id: str | None = None
+
+
+class WorkflowValidationResult(BaseModel):
+    """Aggregated deterministic validator verdict for a workflow candidate."""
+
+    is_valid: bool
+    leakage_safe: bool
+    status: ValidationStatus
+    checks: list[ValidationCheck] = Field(default_factory=list)
+    warnings_count: int = 0
+    errors_count: int = 0
+
+
+class StepExplanation(BaseModel):
+    """Grounded explanation for one step in a workflow (produced by Qwen3.5-4B or fallback)."""
+
+    step_id: str
+    why_recommended: str
+    benefits: list[str] = Field(default_factory=list)
+    alternatives: list[str] = Field(default_factory=list)
+    risks: list[str] = Field(default_factory=list)
+
+
+class WorkflowExplanation(BaseModel):
+    """Reasoning output explaining a validated workflow candidate."""
+
+    summary: str
+    step_explanations: list[StepExplanation] = Field(default_factory=list)
+    alternatives_summary: list[str] = Field(default_factory=list)
+    risks_summary: list[str] = Field(default_factory=list)
+    explanation_source: Literal["qwen3.5-4b", "deterministic_fallback"]
+    model_id: str = "Qwen/Qwen3.5-4B"
+    llm_used: bool = False
+    fallback_reason: str | None = None
+    guardrail_notes: list[str] = Field(default_factory=list)
+
+
+class WorkflowCandidate(BaseModel):
+    """Ranked complete preprocessing workflow candidate."""
+
+    rank: int = Field(ge=1)
+    workflow_id: str
+    workflow_name: str
+    steps: list[PipelineStepSpec]
+    weighted_score: float = Field(ge=0.0, le=1.0)
+    avg_cv_score: float = Field(ge=0.0, le=1.0)
+    total_neighbor_weight: float = Field(ge=0.0)
+    primary_metric: str
+    model_family: str
+    supporting_neighbors: list[str] = Field(default_factory=list)
+    validation: WorkflowValidationResult
+    explanation: WorkflowExplanation | None = None
+
+
+class RecommendationRequest(BaseModel):
+    """Input payload for running the two-model recommendation pipeline."""
+
+    dataset_id: str | None = None
+    records: list[dict[str, Any]] | None = Field(
+        default=None,
+        description="Optional inline dataset sample rows (used when dataset_id is omitted).",
+    )
+    meta_features: dict[str, Any] | None = Field(
+        default=None,
+        description="Optional pre-extracted meta-features.",
+    )
+    target_column: str | None = None
+    task_type: TaskType | None = None
+    k: int = Field(default=5, ge=1, le=20)
+    top_n_workflows: int = Field(default=5, ge=1, le=10)
+    include_explanations: bool = True
+    use_llm: bool = True
+    feature_weights: dict[str, float] | None = None
+
+
+class RecommendationResponse(BaseModel):
+    """Full structured output of the two-model AutoML recommendation flow."""
+
+    meta_features: DatasetMetaFeatures
+    neighbors: list[NeighborMatch]
+    workflows: list[WorkflowCandidate]
+    recommendation_engine: str = "Weighted KNN (Gower distance)"
+    reasoning_engine: str = "Qwen/Qwen3.5-4B"
+    validator_engine: str = "Deterministic rule-based validator"
+    llm_used: bool = False
+    explanation_source: Literal["qwen3.5-4b", "deterministic_fallback", "skipped"] = "skipped"
+    future_upgrade_note: str = "MetaML-style multi-label learning planned for multi-pipeline scoring."

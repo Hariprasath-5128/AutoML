@@ -119,66 +119,66 @@
   border-radius: .9rem;
 }
 
-/* Inputs */
-input[type=text], input[type=number], input[type=search], input[type=email], input[type=password], textarea {
-  border-radius: .65rem;
-  border: 1px solid var(--light-border-strong);
-  background: var(--light-input-bg);
-  color: var(--light-text-primary);
-  padding: .55rem .8rem;
-  font-size: .95rem;
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
+/* Default Inputs & Selects — inside @layer base so Tailwind utilities win */
+@layer base {
+  input[type=text], input[type=number], input[type=search], input[type=email], input[type=password], textarea {
+    border-radius: .5rem;
+    border: 1px solid var(--light-border-strong);
+    background: var(--light-input-bg);
+    color: var(--light-text-primary);
+    padding: .5rem .75rem;
+    font-size: .875rem;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
 
-.dark input[type=text], .dark input[type=number], .dark input[type=search], .dark input[type=email], .dark input[type=password], .dark textarea {
-  border: 1px solid var(--dark-border-strong);
-  background: var(--dark-input-bg);
-  color: var(--dark-text-primary);
-}
+  .dark input[type=text], .dark input[type=number], .dark input[type=search], .dark input[type=email], .dark input[type=password], .dark textarea {
+    border: 1px solid var(--dark-border-strong);
+    background: var(--dark-input-bg);
+    color: var(--dark-text-primary);
+  }
 
-input[type=text]:focus, input[type=number]:focus, input[type=search]:focus, input[type=email]:focus, input[type=password]:focus, textarea:focus {
-  outline: none;
-  border-color: #2dd4bf;
-  box-shadow: 0 0 0 3px #2dd4bf40;
-}
+  input[type=text]:focus, input[type=number]:focus, input[type=search]:focus, input[type=email]:focus, input[type=password]:focus, textarea:focus {
+    outline: none;
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+  }
 
-.dark input[type=text]:focus, .dark input[type=number]:focus, .dark input[type=search]:focus, .dark input[type=email]:focus, .dark input[type=password]:focus, .dark textarea:focus {
-  border-color: #5eead48c;
-}
+  .dark input[type=text]:focus, .dark input[type=number]:focus, .dark input[type=search]:focus, .dark input[type=email]:focus, .dark input[type=password]:focus, .dark textarea:focus {
+    border-color: hsl(var(--ring));
+  }
 
-select {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-  background-position: right .5rem center;
-  background-repeat: no-repeat;
-  background-size: 1.5em 1.5em;
-  background-color: var(--light-input-bg);
-  color: var(--light-text-primary);
-  border: 1px solid var(--light-border-strong);
-  border-radius: .65rem;
-  padding: .55rem .8rem;
-  /* Must follow the shorthand above, which would otherwise reset it: keeps
-     selected text clear of the arrow drawn by background-image. */
-  padding-right: 2.5rem;
-  font-size: .95rem;
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
+  select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right .5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25em 1.25em;
+    background-color: var(--light-input-bg);
+    color: var(--light-text-primary);
+    border: 1px solid var(--light-border-strong);
+    border-radius: .5rem;
+    padding: .5rem .75rem;
+    padding-right: 2.25rem;
+    font-size: .875rem;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
 
-.dark select {
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-  background-color: var(--dark-input-bg);
-  color: var(--dark-text-primary);
-  border: 1px solid var(--dark-border-strong);
-}
+  .dark select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-color: var(--dark-input-bg);
+    color: var(--dark-text-primary);
+    border: 1px solid var(--dark-border-strong);
+  }
 
-select:focus {
-  outline: none;
-  border-color: #2dd4bf;
-  box-shadow: 0 0 0 3px #2dd4bf40;
-}
+  select:focus {
+    outline: none;
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+  }
 
-.dark select:focus {
-  border-color: #5eead48c;
+  .dark select:focus {
+    border-color: hsl(var(--ring));
+  }
 }

@@ -49,6 +49,7 @@ from backend.ml_pipeline.api import router as ml_pipeline_router
 from backend.ml_pipeline.deployment.api import router as deployment_router
 from backend.ml_pipeline.model_registry.api import router as model_registry_router
 from backend.monitoring.router import router as monitoring_router
+from backend.recommendations.router import router as recommendations_router
 from backend.realtime import connection_manager
 from backend.realtime import router as realtime_router
 from backend.realtime.events import close_job_event_publisher
@@ -416,6 +417,7 @@ def _include_routers(app: FastAPI) -> None:
     app.include_router(model_registry_router, prefix="/api", tags=["Model Registry"])
     app.include_router(eda_router, prefix="/api")
     app.include_router(monitoring_router, prefix="/api")
+    app.include_router(recommendations_router, prefix="/api")
 
     # Realtime job-event WebSocket (mounted at root: /ws/jobs)
     app.include_router(realtime_router, tags=["realtime"])

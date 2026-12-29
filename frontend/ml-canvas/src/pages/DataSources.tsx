@@ -306,14 +306,14 @@ export const DataSources: React.FC = () => {
       <div className="flex flex-col gap-3 mb-4">
         <div className="flex items-center gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search size={16} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
             <input
               type="text"
               aria-label="Search datasets"
               placeholder="Search datasets..."
               value={searchQuery}
               onChange={e => { setSearchQuery(e.target.value); }}
-              className="w-full pl-8 pr-3 py-1.5 text-sm rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full h-9 pl-9 pr-3 py-1.5 text-sm rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
           <button

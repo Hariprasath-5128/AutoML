@@ -16,9 +16,16 @@ export const Layout: React.FC = () => {
   const { isDrawerOpen, setIsDrawerOpen, menuButtonRef, asideRef } = useNavigationDrawer(location.pathname, isMobile);
   const { driftAlert, errorAlert } = useMonitoringAlerts(location.pathname);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [sidebarOverride, setSidebarOverride] = useState<boolean | null>(null);
 
-  // Auto-collapse sidebar on wide data/pipeline workspaces on desktop.
-  const isCollapsed = !isMobile && WIDE_WORKSPACE_PATHS.has(location.pathname);
+  // Auto-collapse sidebar on wide data/pipeline workspaces on desktop,
+  // while letting the user manually expand or collapse it at any time.
+  const autoCollapsed = WIDE_WORKSPACE_PATHS.has(location.pathname);
+  const isCollapsed = !isMobile && (sidebarOverride ?? autoCollapsed);
+
+  useEffect(() => {
+    setSidebarOverride(null);
+  }, [location.pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -45,6 +52,7 @@ export const Layout: React.FC = () => {
         pathname={location.pathname}
         isMobile={isMobile}
         isCollapsed={isCollapsed}
+        onToggleCollapse={() => setSidebarOverride((prev) => !(prev ?? autoCollapsed))}
         isDrawerOpen={isDrawerOpen}
         asideRef={asideRef}
         closeDrawer={() => setIsDrawerOpen(false)}

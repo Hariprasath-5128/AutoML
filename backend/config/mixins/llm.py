@@ -30,6 +30,13 @@ class LLMMixin:
     LOCAL_LLM_MODEL: str = "llama3"
     LOCAL_LLM_TYPE: str = "ollama"
 
+    # Qwen3.5-4B Reasoning Engine (Recommendation Explanations)
+    QWEN_MODEL_ID: str = "Qwen/Qwen3.5-4B"
+    QWEN_ENDPOINT_URL: str | None = None
+    QWEN_API_KEY: str | None = None
+    QWEN_USE_TRANSFORMERS: bool = False
+    QWEN_TIMEOUT_SECONDS: int = 45
+
     # Defaults
     DEFAULT_LLM_PROVIDER: str = "openai"
     DEFAULT_LLM_MODEL: str = "gpt-4"

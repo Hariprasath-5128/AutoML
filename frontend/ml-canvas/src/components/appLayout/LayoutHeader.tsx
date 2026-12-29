@@ -55,14 +55,14 @@ export function LayoutHeader({
 
       <div className="ml-auto flex items-center gap-2">
         {!isMobile && !isCanvas && (
-          <div className="flex items-center gap-1.5 border border-border rounded-md px-2 h-8 bg-background">
+          <div className="flex items-center gap-1.5 border border-border rounded-md px-2.5 h-8 bg-background">
             <FolderKanban size={13} className="text-muted-foreground shrink-0" />
             <label htmlFor="header-project-select" className="sr-only">Active project</label>
             <select
               id="header-project-select"
               value={activeProjectId}
               onChange={(e) => setActiveProject(e.target.value)}
-              className="bg-transparent text-xs font-medium text-foreground focus:outline-none max-w-[160px]"
+              className="border-0 rounded-none bg-transparent py-0 pl-0.5 pr-6 text-xs font-medium text-foreground focus:outline-none focus:ring-0 focus:shadow-none max-w-[180px] cursor-pointer"
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
