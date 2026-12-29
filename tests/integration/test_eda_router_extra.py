@@ -266,13 +266,13 @@ async def test_load_decomposition_dataframe_fallback_on_conversion_error():
 
 
 async def test_load_decomposition_dataframe_load_failure_raises():
-    """A failure in data_service.load_file surfaces as a SkyulfException."""
-    from backend.exceptions.core import SkyulfException
+    """A failure in data_service.load_file surfaces as a AutoMLException."""
+    from backend.exceptions.core import AutoMLException
 
     data_service = AsyncMock()
     data_service.load_file.side_effect = RuntimeError("boom")
 
-    with pytest.raises(SkyulfException):
+    with pytest.raises(AutoMLException):
         await _load_decomposition_dataframe(data_service, "some.csv", None)
 
 

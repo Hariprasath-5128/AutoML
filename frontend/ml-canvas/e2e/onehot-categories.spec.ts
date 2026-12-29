@@ -10,9 +10,9 @@ test('fixed categories support keyboard editing, saved previews and mobile read-
   } } }));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const id = await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const dataset = state.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'cities', datasetName: 'Cities' });
     const id = state.addNode('encoding', { x: 250, y: 100 }, { columns: ['city'] });

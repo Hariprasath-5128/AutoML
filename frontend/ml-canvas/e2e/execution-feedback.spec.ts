@@ -11,9 +11,9 @@ async function seed(page: Page, width = 1440, modelType = 'classification') {
   await page.route('**/api/pipeline/datasets/*/schema', route => route.fulfill({ json: { columns: {} } }));
   await page.setViewportSize({ width, height: 900 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(modelType => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
     const add = state.addNode as (type: string, position: unknown) => string;
     (state.setGraph as (nodes: unknown[], edges: unknown[]) => void)([], []);
     const ids = ['dataset_node', 'TrainTestSplitter', modelType, modelType].map((type, index) => add(type, { x: index * 220, y: index === 3 ? 160 : 0 }));
@@ -35,7 +35,7 @@ async function seed(page: Page, width = 1440, modelType = 'classification') {
 /** Select through React Flow's normal change handler so keyed settings really remount. */
 async function selectModel(page: Page, index: number) {
   await page.evaluate(index => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.onNodesChange(state.nodes.map((node, i) => ({ id: node.id, type: 'select', selected: i === index })));
   }, index);
 }
@@ -59,12 +59,12 @@ test('imported segmentation-to-ensemble wiring blocks both Run all and Train ens
     return route.fulfill({ json: { job_id: 'unexpected', job_ids: ['unexpected'] } });
   });
   await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     const split = state.nodes[1]!;
     const ensemble = state.addNode('EnsembleNode', { x: 600, y: 240 });
     state.updateNodeData(ensemble, { target_column: 'species' });
     const id = state.addNode('SegmentationNode', { x: 300, y: 240 });
-    const updated = window.__skyulfTest!.graphStore.getState();
+    const updated = window.__automlTest!.graphStore.getState();
     updated.setGraph(updated.nodes, [...updated.edges,
       { id: 'split-ens', source: split.id, sourceHandle: 'train', target: ensemble, targetHandle: 'in' },
       { id: 'split-seg', source: split.id, sourceHandle: 'train', target: id, targetHandle: 'in' },
@@ -108,7 +108,7 @@ test('app errors remain accessible in the bell outside canvas without toast popu
 for (const theme of ['light', 'dark']) {
   test(`experiment review names the models and follows submitted jobs on a ${theme} canvas`, async ({ page }) => {
     // Review/cancel must make no request; the confirmed run must keep mixed outcomes visible.
-    await page.addInitScript(theme => localStorage.setItem('skyulf-theme', theme), theme);
+    await page.addInitScript(theme => localStorage.setItem('automl-theme', theme), theme);
     await seed(page, theme === 'light' ? 1440 : 1100);
     let requests = 0;
     let pendingRoute: Route | undefined;
@@ -157,7 +157,7 @@ test('keyboard preview explains blocked input and reports completion for a valid
   // Keyboard and mouse preview share visible feedback and retain the existing preview API.
   await seed(page);
   await page.evaluate(() => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => { setGraph: (n: unknown[], e: unknown[]) => void } } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => { setGraph: (n: unknown[], e: unknown[]) => void } } } }).__automlTest.graphStore.getState();
     state.setGraph([], []);
   });
   await page.locator('.react-flow').locator('..').focus();
@@ -194,7 +194,7 @@ for (const scenario of [
     // Every training entry point must identify its action and keep its guard when users switch nodes.
     if (scenario.index === 3) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'dark'));
+      await page.addInitScript(() => localStorage.setItem('automl-theme', 'dark'));
     }
     await seed(page, scenario.index === 3 ? 1100 : 1440, scenario.type);
     let requests = 0;
@@ -235,7 +235,7 @@ test('blocked experiment review explains the fix and closes when canvas becomes 
   // Disabled submission must expose its reason and never reopen after a read-only round trip.
   await seed(page, 1100);
   await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.updateNodeData(state.nodes[2]!.id, { target_column: '' });
   });
   await review(page);
@@ -254,7 +254,7 @@ test('blocked experiment review explains the fix and closes when canvas becomes 
 for (const theme of ['light', 'dark']) {
   test(`training actions stay compact while scrolling and expand at the end in ${theme} mode`, async ({ page }) => {
     // Long tuning settings must keep the action reachable without covering fields with help text.
-    await page.addInitScript(theme => localStorage.setItem('skyulf-theme', theme), theme);
+    await page.addInitScript(theme => localStorage.setItem('automl-theme', theme), theme);
     await page.emulateMedia({ reducedMotion: theme === 'dark' ? 'reduce' : 'no-preference' });
     await seed(page, theme === 'dark' ? 1100 : 1440);
     await selectModel(page, 3);

@@ -20,7 +20,7 @@ async function openCanvas(page: Page, width: number) {
 for (const theme of ['light', 'dark'] as const) {
   test(`preprocessing subgroups stay compact and preserve browsing choices on a ${theme} canvas`, async ({ page }) => {
     // Grouping must shorten browsing while search and keyboard insertion still reach every node.
-    await page.addInitScript(value => localStorage.setItem('skyulf-theme', value), theme);
+    await page.addInitScript(value => localStorage.setItem('automl-theme', value), theme);
     await openCanvas(page, theme === 'light' ? 1440 : 1100);
     const sidebar = page.getByRole('complementary', { name: 'Components', exact: true });
     const search = sidebar.getByRole('textbox', { name: 'Search nodes', exact: true });
@@ -55,7 +55,7 @@ for (const theme of ['light', 'dark'] as const) {
 
   test(`task search keeps descriptions readable and keyboard insertion working on a ${theme} canvas`, async ({ page }) => {
     // Both entry points must expose the same relevant nodes at laptop and desktop widths.
-    await page.addInitScript(value => localStorage.setItem('skyulf-theme', value), theme);
+    await page.addInitScript(value => localStorage.setItem('automl-theme', value), theme);
     await openCanvas(page, theme === 'light' ? 1440 : 1100);
     const sidebar = page.getByRole('complementary', { name: 'Components', exact: true });
     const search = sidebar.getByRole('textbox', { name: 'Search nodes', exact: true });

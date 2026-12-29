@@ -7,7 +7,7 @@ import {
   clearCanvasSnapshot,
 } from './canvasPersistence';
 
-const LS_KEY = 'skyulf:canvas:autosave:v1';
+const LS_KEY = 'automl:canvas:autosave:v1';
 
 const sampleNodes: Node[] = [
   { id: 'a', type: 'custom', position: { x: 0, y: 0 }, data: { definitionType: 'imputation_node' } },

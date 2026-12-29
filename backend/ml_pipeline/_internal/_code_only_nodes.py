@@ -9,7 +9,7 @@ server-side function runs.
 from collections.abc import Iterable
 from typing import Any
 
-from skyulf.registry import NodeRegistry
+from automl.registry import NodeRegistry
 
 _CODE_ONLY_TAG = "code_only"
 
@@ -30,7 +30,7 @@ def reject_code_only_steps(step_type: str, params: dict[str, Any]) -> None:
     if found:
         raise ValueError(
             f"Step type {found[0]} runs project Python functions and is available only "
-            "in the skyulf SDK or Databricks Bundle project code, not in canvas graphs."
+            "in the automl SDK or Databricks Bundle project code, not in canvas graphs."
         )
 
 

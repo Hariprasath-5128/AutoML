@@ -108,7 +108,7 @@ export const useNotificationsStore = create<NotificationsState>()(
   clear: () => set({ items: [] }),
     }),
     {
-      name: 'skyulf-notifications',
+      name: 'automl-notifications',
       // Only persist the items array; functions are recreated from the store factory.
       partialize: (state) => ({ items: state.items }),
     },

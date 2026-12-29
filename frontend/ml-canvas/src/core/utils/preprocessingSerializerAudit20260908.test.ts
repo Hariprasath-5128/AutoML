@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Edge, Node } from '@xyflow/react';
 import type { PipelineConfigModel } from '../api/client';
-import registryFixture from '../../../../../skyulf-core/tests/test_cases/leakage/registry_nodes.json';
+import registryFixture from '../../../../../automl-core/tests/test_cases/leakage/registry_nodes.json';
 import { ImputationNode } from '../../modules/nodes/processing/ImputationNode';
 import { EncodingNode } from '../../modules/nodes/processing/EncodingNode';
 import { TransformationNode } from '../../modules/nodes/processing/TransformationNode';

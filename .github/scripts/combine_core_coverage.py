@@ -25,7 +25,7 @@ def combine_core_coverage() -> float:
             raise ValueError(f"Core coverage shard must contain measured branch data: {path}")
         shards.append(shard)
 
-    coverage = Coverage(data_file=".coverage", source=["skyulf-core/skyulf"], branch=True)
+    coverage = Coverage(data_file=".coverage", source=["automl-core/automl"], branch=True)
     coverage.erase()
     merged = coverage.get_data()
     for shard in shards:

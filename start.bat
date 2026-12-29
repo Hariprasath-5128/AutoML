@@ -1,8 +1,8 @@
 @echo off
 setlocal enabledelayedexpansion
 REM ============================================================
-REM  Skyulf - One-Click Starter for Windows
-REM  This script sets up and runs Skyulf with zero configuration.
+REM  AutoML - One-Click Starter for Windows
+REM  This script sets up and runs AutoML with zero configuration.
 REM  The window stays open so you can always see what happened.
 REM ============================================================
 
@@ -11,7 +11,7 @@ cd /d "%~dp0"
 
 echo.
 echo  ============================
-echo   Skyulf - Quick Start
+echo   AutoML - Quick Start
 echo  ============================
 echo.
 echo  Working directory: %CD%
@@ -78,7 +78,7 @@ if not defined PYTHON_CMD (
     echo   [ERROR] Python was not found on this computer.
     echo  =====================================================
     echo.
-    echo  Skyulf needs Python 3.10 or newer to run.
+    echo  AutoML needs Python 3.10 or newer to run.
     echo.
     echo  HOW TO FIX:
     echo.
@@ -123,7 +123,7 @@ if %PY_MAJOR% neq 3 (
 if %PY_MINOR% lss 10 (
     echo.
     echo  [ERROR] Python %PY_FULL_VER% is too old.
-    echo  Skyulf requires Python 3.10, 3.11, or 3.12.
+    echo  AutoML requires Python 3.10, 3.11, or 3.12.
     echo  Download from: https://www.python.org/downloads/
     echo.
     pause
@@ -138,7 +138,7 @@ echo  =====================================================
 echo   [WARNING] Python %PY_FULL_VER% detected.
 echo  =====================================================
 echo.
-echo  Skyulf is tested with Python 3.10-3.12.
+echo  AutoML is tested with Python 3.10-3.12.
 echo  Some dependencies (numba, llvmlite) may not work on 3.%PY_MINOR%.
 echo.
 echo  Options:
@@ -340,7 +340,7 @@ if %errorlevel% neq 0 (
         echo   [ERROR] No internet connection after 5 attempts.
         echo  =====================================================
         echo.
-        echo  Skyulf needs to download packages from pypi.org on
+        echo  AutoML needs to download packages from pypi.org on
         echo  first run, but your computer cannot reach the internet.
         echo.
         echo  COMMON CAUSES:
@@ -392,7 +392,7 @@ REM  Step 6: Launch!
 REM ---------------------------------------------------------------
 echo.
 echo  =====================================================
-echo   [START] Launching Skyulf...
+echo   [START] Launching AutoML...
 echo  =====================================================
 echo.
 echo   API docs:  http://127.0.0.1:8000/docs
@@ -401,7 +401,7 @@ echo.
 echo   Press Ctrl+C to stop the server.
 echo.
 
-python run_skyulf.py
+python run_automl.py
 
 REM ---------------------------------------------------------------
 REM  If we get here, the server stopped (crashed or Ctrl+C)

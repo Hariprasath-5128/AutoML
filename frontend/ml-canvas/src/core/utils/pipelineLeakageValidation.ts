@@ -19,7 +19,7 @@ import { toast } from '../toast';
  *
  * Single source of truth: at startup the app fetches the node registry
  * (`GET /api/pipeline/registry`, which carries each node's
- * `learns_from_data` / `is_splitter` flags straight from the skyulf-core
+ * `learns_from_data` / `is_splitter` flags straight from the automl-core
  * `@node_meta` declarations) and calls `applyRegistryLeakageFlags` to
  * replace the gate lists below. The hardcoded lists are only a bundled
  * fallback used until that fetch lands (or if it fails), so they should
@@ -129,7 +129,7 @@ export interface RegistryLeakageFlags {
  * Replace the gate lists with the flags served by the backend node
  * registry (`GET /api/pipeline/registry`), the single source of truth —
  * each node declares `learns_from_data` / `is_splitter` on its
- * `@node_meta` in skyulf-core, so a reclassified node reaches the canvas
+ * `@node_meta` in automl-core, so a reclassified node reaches the canvas
  * without any code change here. Aliases (extra registration names for the
  * same node, e.g. 'Split' for 'TrainTestSplitter') are gated under every
  * spelling, since saved graphs may use any of them. An empty payload keeps
@@ -183,7 +183,7 @@ function findTargetColumn(nodes: NodeConfigModel[], relatedIds: ReadonlySet<stri
 /**
  * True if a Label/Ordinal encoder node is configured to encode *only* the
  * target column (y), with no feature columns. Mirrors `is_target_only_encoding`
- * in `skyulf-core/skyulf/leakage.py` — the node fits
+ * in `automl-core/automl/leakage.py` — the node fits
  * only on `y` (a deterministic category->integer mapping, not a leakage
  * risk before the train/test split) when `columns` is explicitly empty or
  * names exactly the target. Only LabelEncoder treats omitted/null columns
@@ -210,7 +210,7 @@ export function isTargetOnlyEncoding(
  * model"), not a learned statistic, so it is safe before the train/test
  * split. With a positive `missing_threshold` the node's fit decides WHICH
  * columns to drop from the rows it sees, and that must stay after the
- * split. Mirrors `skyulf.leakage.is_explicit_column_drop` (and the node's
+ * split. Mirrors `automl.leakage.is_explicit_column_drop` (and the node's
  * own two-mode split in `infer_output_schema`). Keep in sync.
  */
 export function isExplicitColumnDrop(stepType: string, params: Record<string, unknown>): boolean {
@@ -226,7 +226,7 @@ export function isExplicitColumnDrop(stepType: string, params: Record<string, un
  * (`strategy: 'constant'`) — the fill value comes from the config, not
  * from the fitted rows, so nothing is learned and it is safe before the
  * split. `mean`/`median`/`most_frequent` compute statistics from the data
- * and stay gated. Mirrors `skyulf.leakage.is_constant_imputation`.
+ * and stay gated. Mirrors `automl.leakage.is_constant_imputation`.
  * Keep in sync.
  */
 export function isConstantImputation(stepType: string, params: Record<string, unknown>): boolean {
@@ -239,7 +239,7 @@ export function isConstantImputation(stepType: string, params: Record<string, un
  * and it is safe before the split. With no explicit list the fit discovers
  * WHICH columns contain missing values from the data it sees, and that
  * must stay after the split. Mirrors
- * `skyulf.leakage.is_explicit_missing_indicator` (and the node's own
+ * `automl.leakage.is_explicit_missing_indicator` (and the node's own
  * two-mode split in `infer_output_schema`). Keep in sync.
  */
 export function isExplicitMissingIndicator(
@@ -258,7 +258,7 @@ export function isExplicitMissingIndicator(
  * list is the "nothing selected" no-op, equally safe. Only when `columns`
  * is absent does fit auto-detect WHICH columns are categorical from the
  * rows it sees, and that must stay after the split. Mirrors
- * `skyulf.leakage.is_explicit_hash_encoding` (and the node's own
+ * `automl.leakage.is_explicit_hash_encoding` (and the node's own
  * `user_picked_no_columns` short-circuit). Keep in sync.
  */
 export function isExplicitHashEncoding(stepType: string, params: Record<string, unknown>): boolean {

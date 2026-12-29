@@ -98,7 +98,7 @@ def test_create_s3_source_rejects_local_path(client):
 async def test_dataset_schema_unresolvable_path_returns_400(client, db_session):
     """GET /api/pipeline/datasets/{id}/schema for a dataset with no resolvable
     file path used to raise an HTTPException(400) inside a try/except that
-    caught it and re-raised as a generic 500 SkyulfException, masking the
+    caught it and re-raised as a generic 500 AutoMLException, masking the
     real, actionable 400 error.
     """
     import uuid

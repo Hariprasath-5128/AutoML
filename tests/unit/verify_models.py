@@ -1,10 +1,10 @@
 import sys
 from pathlib import Path
 
-# Add skyulf-core to path
-sys.path.append(str(Path(__file__).parent.parent / "skyulf-core"))
+# Add automl-core to path
+sys.path.append(str(Path(__file__).parent.parent / "automl-core"))
 
-from skyulf.registry import NodeRegistry
+from automl.registry import NodeRegistry
 
 
 def verify_models():

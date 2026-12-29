@@ -50,9 +50,9 @@ jobs:
       - name: Install docs dependencies (uv)
         run: uv pip install --system -r requirements-docs.txt
 
-      # Install skyulf-core so mkdocstrings can import Python modules for API reference
-      - name: Install skyulf-core (uv)
-        run: uv pip install --system -e ./skyulf-core
+      # Install automl-core so mkdocstrings can import Python modules for API reference
+      - name: Install automl-core (uv)
+        run: uv pip install --system -e ./automl-core
 
       # Build the documentation with Zensical (reads mkdocs.yml)
       - run: zensical build --clean --strict

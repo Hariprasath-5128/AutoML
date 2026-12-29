@@ -2,8 +2,8 @@
 # This file contains dependencies specific to the FastAPI implementation
 
 # === LOCAL MONOREPO PACKAGES ===
-# Provides the `skyulf` Python package (core preprocessing/modeling/pipeline engine)
--e ./skyulf-core
+# Provides the `automl` Python package (core preprocessing/modeling/pipeline engine)
+-e ./automl-core
 
 # === CORE FASTAPI DEPENDENCIES ===
 fastapi>=0.104.0,<1.0.0

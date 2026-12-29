@@ -6,7 +6,7 @@ from pathlib import Path
 
 import polars as pl
 
-from skyulf.profiling.analyzer import EDAAnalyzer
+from automl.profiling.analyzer import EDAAnalyzer
 
 
 def _browser_fixture():

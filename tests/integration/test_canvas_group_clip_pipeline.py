@@ -13,16 +13,16 @@ from backend.data.catalog import FileSystemCatalog
 from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.modeling.base import extract_xy
-from skyulf.preprocessing.imputation.group import GroupImputerCalculator
-from skyulf.preprocessing.outliers.clip_values import ClipValuesCalculator
+from automl.modeling.base import extract_xy
+from automl.preprocessing.imputation.group import GroupImputerCalculator
+from automl.preprocessing.outliers.clip_values import ClipValuesCalculator
 
 
 @pytest.fixture(params=["pandas", "polars"])
 def frame_engine(request, monkeypatch):
     """Each graph must use the requested engine at both ingestion and Core execution."""
-    monkeypatch.setenv("SKYULF_ENGINE", request.param)
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", request.param)
+    monkeypatch.setenv("AUTOML_ENGINE", request.param)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", request.param)
     return request.param
 
 

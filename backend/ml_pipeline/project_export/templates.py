@@ -222,7 +222,7 @@ uv pip install -r requirements.txt
 uv run --no-project python smoke_test.py
 ```
 
-Pins describe the export environment. The matching wheel for Skyulf Core is included
+Pins describe the export environment. The matching wheel for AutoML Core is included
 in `wheels/`; requirements install that exact snapshot even for an unpublished or
 editable build. Other pinned dependencies still require a package index or local
 cache. Do not substitute a different version for a pickle model.
@@ -319,7 +319,7 @@ def project_files(mode: str, core_installation: dict) -> dict[str, str]:
         )
     files["Dockerfile"] = _dockerfile(mode)
     note = (
-        f"**Core dependency:** skyulf-core {core_installation['version']} "
+        f"**Core dependency:** automl-core {core_installation['version']} "
         f"(installation source: {core_installation['source']}). "
         "Its matching wheel is bundled in `wheels/`; no separate Core download or build is needed."
     )

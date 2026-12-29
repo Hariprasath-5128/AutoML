@@ -9,7 +9,7 @@ import { getReadOnlyMode } from './useReadOnlyMode';
  * "Run Preview" handler — keeping run logic where it already lives
  * avoids duplicating pipeline-conversion code into the hook.
  */
-export const RUN_PREVIEW_EVENT = 'skyulf:run-preview';
+export const RUN_PREVIEW_EVENT = 'automl:run-preview';
 
 /**
  * Custom event fired when any UI affordance (e.g. the Toolbar's
@@ -17,14 +17,14 @@ export const RUN_PREVIEW_EVENT = 'skyulf:run-preview';
  * overlay state lives in `MainLayout`; this lets distant components
  * trigger it without prop-drilling or a dedicated store.
  */
-export const SHOW_SHORTCUTS_EVENT = 'skyulf:show-shortcuts';
+export const SHOW_SHORTCUTS_EVENT = 'automl:show-shortcuts';
 
 /**
  * Custom event fired when the user presses Ctrl/Cmd+K (or clicks the
  * palette button). Picked up by the global `<CommandPalette />` mounted
  * in `MainLayout`.
  */
-export const SHOW_PALETTE_EVENT = 'skyulf:show-palette';
+export const SHOW_PALETTE_EVENT = 'automl:show-palette';
 
 /**
  * Custom event fired when the canvas empty-state's "Start from a
@@ -32,7 +32,7 @@ export const SHOW_PALETTE_EVENT = 'skyulf:show-palette';
  * Same pattern as the palette/shortcut events — avoids prop-drilling
  * across the canvas boundary.
  */
-export const SHOW_TEMPLATES_EVENT = 'skyulf:show-templates';
+export const SHOW_TEMPLATES_EVENT = 'automl:show-templates';
 
 /**
  * Custom event the palette dispatches when the user picks a node.
@@ -40,7 +40,7 @@ export const SHOW_TEMPLATES_EVENT = 'skyulf:show-templates';
  * center using `useReactFlow().screenToFlowPosition` (only available
  * inside `<ReactFlowProvider>`).
  */
-export const ADD_NODE_AT_CENTER_EVENT = 'skyulf:add-node-at-center';
+export const ADD_NODE_AT_CENTER_EVENT = 'automl:add-node-at-center';
 
 export interface AddNodeAtCenterDetail {
   type: string;
@@ -52,10 +52,10 @@ export interface AddNodeAtCenterDetail {
  * area clear of results and toolbar controls. Callers outside the canvas
  * use this event because they do not have access to `useReactFlow()`.
  */
-export const FOCUS_NODE_EVENT = 'skyulf:focus-node';
+export const FOCUS_NODE_EVENT = 'automl:focus-node';
 
 /** Return keyboard focus from dismissed panels without moving the viewport. */
-export const FOCUS_CANVAS_EVENT = 'skyulf:focus-canvas';
+export const FOCUS_CANVAS_EVENT = 'automl:focus-canvas';
 
 export interface FocusNodeDetail {
   id: string;
@@ -78,7 +78,7 @@ export interface FocusNodeDetail {
  * focus onto the canvas so keyboard users land on the result instead of a
  * dismissed banner/menu button.
  */
-export const FIT_VIEW_EVENT = 'skyulf:fit-view';
+export const FIT_VIEW_EVENT = 'automl:fit-view';
 
 interface ShortcutOptions {
   /** Toggles the `?` shortcuts cheatsheet overlay. */

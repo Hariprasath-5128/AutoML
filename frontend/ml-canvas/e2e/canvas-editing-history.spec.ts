@@ -10,20 +10,20 @@ async function prepareCanvas(page: Page) {
   await page.route('**/api/pipeline/datasets/*/schema', route => route.fulfill({ json: { columns: {} } }));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(() => {
-    window.__skyulfTest!.graphStore.getState().setGraph([
+    window.__automlTest!.graphStore.getState().setGraph([
       { id: 'a', type: 'custom', position: { x: 0, y: 0 }, data: { definitionType: 'MissingIndicator', columns: [] } },
       { id: 'b', type: 'custom', position: { x: 450, y: 100 }, data: { definitionType: 'MissingIndicator', columns: [] } },
     ], [{ id: 'a-b', type: 'custom', source: 'a', target: 'b', sourceHandle: 'out', targetHandle: 'in' }]);
   });
   await page.locator('.react-flow__controls-fitview').click();
-  await page.evaluate(() => window.__skyulfTest!.graphStore.temporal.getState().clear());
+  await page.evaluate(() => window.__automlTest!.graphStore.temporal.getState().clear());
 }
 
 /** Read live positions so keyboard undo is checked against the actual drag result. */
 async function positions(page: Page) {
-  return page.evaluate(() => window.__skyulfTest!.graphStore.getState().nodes.map(node => node.position));
+  return page.evaluate(() => window.__automlTest!.graphStore.getState().nodes.map(node => node.position));
 }
 
 test('hover, zoom, pan and repeated node selection leave history unchanged', async ({ page }) => {
@@ -43,7 +43,7 @@ test('hover, zoom, pan and repeated node selection leave history unchanged', asy
   await page.mouse.move(790, 750, { steps: 12 });
   await page.mouse.up();
   expect(await positions(page)).toEqual(before);
-  expect(await page.evaluate(() => window.__skyulfTest!.graphStore.temporal.getState().pastStates.length)).toBe(0);
+  expect(await page.evaluate(() => window.__automlTest!.graphStore.temporal.getState().pastStates.length)).toBe(0);
 });
 
 test('reopening tuned model settings does not record identical loaded defaults', async ({ page }) => {
@@ -55,7 +55,7 @@ test('reopening tuned model settings does not record identical loaded defaults',
     return route.fulfill({ json: { n_estimators: [10, 20] } });
   });
   const id = await page.evaluate(() => {
-    const store = window.__skyulfTest!.graphStore;
+    const store = window.__automlTest!.graphStore;
     const id = store.getState().addNode('classification', { x: 100, y: 350 }, {
       run_mode: 'advanced', search_space: { n_estimators: [10, 20] },
     });
@@ -70,7 +70,7 @@ test('reopening tuned model settings does not record identical loaded defaults',
     await page.getByRole('button', { name: 'Close settings panel', exact: true }).click();
   }
   expect(defaultRequests).toBe(0);
-  expect(await page.evaluate(() => window.__skyulfTest!.graphStore.temporal.getState().pastStates.length)).toBe(0);
+  expect(await page.evaluate(() => window.__automlTest!.graphStore.temporal.getState().pastStates.length)).toBe(0);
 });
 
 for (const grouped of [false, true]) {
@@ -78,7 +78,7 @@ for (const grouped of [false, true]) {
     // Real React Flow pointer batches must undo the full gesture after selecting a connection.
     await prepareCanvas(page);
     await page.evaluate(grouped => {
-      window.__skyulfTest!.graphStore.getState().onNodesChange(['a', 'b'].map(id => ({
+      window.__automlTest!.graphStore.getState().onNodesChange(['a', 'b'].map(id => ({
         id, type: 'select', selected: grouped || id === 'a',
       })));
     }, grouped);
@@ -94,7 +94,7 @@ for (const grouped of [false, true]) {
     expect(moved[0]).not.toEqual(initial[0]);
     if (grouped) expect(moved[1]).not.toEqual(initial[1]);
     else expect(moved[1]).toEqual(initial[1]);
-    await expect.poll(() => page.evaluate(() => window.__skyulfTest!.graphStore.temporal.getState().pastStates.length)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.__automlTest!.graphStore.temporal.getState().pastStates.length)).toBe(1);
     const edge = page.locator('.react-flow__edge');
     await edge.focus();
     await edge.press('Enter');
@@ -104,14 +104,14 @@ for (const grouped of [false, true]) {
     await expect.poll(() => positions(page)).toEqual(initial);
     await page.keyboard.press('Control+Shift+z');
     await expect.poll(() => positions(page)).toEqual(moved);
-    expect(await page.evaluate(() => window.__skyulfTest!.graphStore.getState().nodes.some(node => node.dragging))).toBe(false);
+    expect(await page.evaluate(() => window.__automlTest!.graphStore.getState().nodes.some(node => node.dragging))).toBe(false);
   });
 }
 
 test('read-only copy remains available when editing resumes and paste is blocked until then', async ({ page }) => {
   // Tablet read-only mode and its override must guard the mounted clipboard listener.
   await prepareCanvas(page);
-  await page.evaluate(() => window.__skyulfTest!.graphStore.getState().selectNode('a'));
+  await page.evaluate(() => window.__automlTest!.graphStore.getState().selectNode('a'));
   await page.setViewportSize({ width: 900, height: 800 });
   await expect(page.getByRole('button', { name: 'Read-only', exact: true })).toBeVisible();
   await page.locator('.react-flow').locator('..').focus();
@@ -132,7 +132,7 @@ test('read-only copy remains available when editing resumes and paste is blocked
 test('following an existing dataset source link does not insert another dataset', async ({ page }) => {
   // Client-side source navigation must recognize the real registered dataset wrapper.
   await prepareCanvas(page);
-  const id = await page.evaluate(() => window.__skyulfTest!.graphStore.getState().addNode(
+  const id = await page.evaluate(() => window.__automlTest!.graphStore.getState().addNode(
     'dataset_node', { x: 0, y: 300 }, { datasetId: 'existing-source' },
   ));
   await page.evaluate(() => {
@@ -141,6 +141,6 @@ test('following an existing dataset source link does not insert another dataset'
   });
   await expect(page).toHaveURL(/\/canvas\?view=canvas$/);
   await expect(page.locator('[data-node-definition-type="dataset_node"]')).toHaveCount(1);
-  expect(await page.evaluate(() => window.__skyulfTest!.graphStore.getState().nodes.filter(node =>
+  expect(await page.evaluate(() => window.__automlTest!.graphStore.getState().nodes.filter(node =>
     node.data.definitionType === 'dataset_node').map(node => node.id))).toEqual([id]);
 });

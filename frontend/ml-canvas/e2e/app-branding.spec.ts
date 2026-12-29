@@ -7,7 +7,7 @@ for (const width of [1440, 390]) {
     await mockBackend(page);
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'light'));
+    await page.addInitScript(() => localStorage.setItem('automl-theme', 'light'));
     const mediaRequests: string[] = [];
     page.on('request', request => { if (/\.(mp4|webm)(\?|$)/.test(request.url())) mediaRequests.push(request.url()); });
     let finishLoading!: () => void;
@@ -36,9 +36,9 @@ for (const width of [1440, 390]) {
     if (width < 768) await page.getByRole('button', { name: 'Open navigation menu' }).click();
     const sidebar = page.locator('#app-sidebar');
     const logo = sidebar.getByRole('img', { name: ' logo', exact: true });
-    const byline = sidebar.getByText('by Skyulf', { exact: true });
+    const byline = sidebar.getByText('by AutoML', { exact: true });
     await expect(byline).toBeVisible();
-    await expect(byline.locator('..')).toHaveText(' by Skyulf');
+    await expect(byline.locator('..')).toHaveText(' by AutoML');
     await expect(logo).toBeVisible();
     await expect.poll(() => logo.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await sidebar.getByRole('button', { name: 'Switch to dark mode' }).click();

@@ -11,8 +11,8 @@ from backend.ml_pipeline._execution._leakage_validation import (
 from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.modeling.base import extract_xy
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.modeling.base import extract_xy
+from automl.preprocessing.pipeline import FeatureEngineer
 
 
 @pytest.mark.parametrize("fill_value", [0, -1])

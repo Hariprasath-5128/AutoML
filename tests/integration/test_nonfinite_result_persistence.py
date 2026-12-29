@@ -24,7 +24,7 @@ from backend.ml_pipeline._execution.schemas import (
 )
 from backend.ml_pipeline._execution.strategies import AdvancedTuningStrategy, BasicTrainingStrategy
 from backend.ml_pipeline._services import pipeline_execution_service
-from skyulf.profiling.schemas import (
+from automl.profiling.schemas import (
     DatasetProfile,
     SeasonalityStats,
     TimeSeriesAnalysis,

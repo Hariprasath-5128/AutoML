@@ -77,7 +77,7 @@ class BasicTrainingManager(TrainingJobManagerBase):
             version=version,
             model_type=model_type_val,
             graph=graph,
-            job_metadata={"branch_index": branch_index, "engine": get_settings().SKYULF_ENGINE},
+            job_metadata={"branch_index": branch_index, "engine": get_settings().AUTOML_ENGINE},
             started_at=datetime.now(UTC),
         )
 

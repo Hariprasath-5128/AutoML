@@ -22,8 +22,8 @@ def test_overlapping_engine_runs_keep_warnings_and_cleanup_isolated():
     """Concurrent node execution and a failing run must not cross-label warnings."""
     ready = Barrier(3, timeout=5)
     emitted = Barrier(3, timeout=5)
-    log = logging.getLogger("skyulf.isolation")
-    before = tuple(logging.getLogger("skyulf").handlers)
+    log = logging.getLogger("automl.isolation")
+    before = tuple(logging.getLogger("automl").handlers)
 
     def run(name, fail):
         """Use the real engine capture lifecycle around a controlled node."""
@@ -54,7 +54,7 @@ def test_overlapping_engine_runs_keep_warnings_and_cleanup_isolated():
         emitted.wait()
         results = [first.result(timeout=5), second.result(timeout=5)]
 
-    assert tuple(logging.getLogger("skyulf").handlers) == before
+    assert tuple(logging.getLogger("automl").handlers) == before
     for result in results:
         other = "second" if result.pipeline_id == "first" else "first"
         assert any(w["message"] == f"warning-{result.pipeline_id}" for w in result.node_warnings)
@@ -80,7 +80,7 @@ async def test_overlapping_task_contexts_keep_node_warnings_separate():
             if count == 2:
                 ready.set()
             await ready.wait()
-            logging.getLogger("skyulf.isolation").warning(name)
+            logging.getLogger("automl.isolation").warning(name)
             await asyncio.sleep(0)
         return handler.drain()
 

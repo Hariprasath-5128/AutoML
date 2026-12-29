@@ -6,7 +6,7 @@ import type { HyperparameterDef } from './types';
 /**
  * Maps each selectable base-learner key to its registry key so the matching
  * hyperparameter definitions can be fetched. Mirrors the core maps in
- * `skyulf.modeling.hyperparameters._registry`.
+ * `automl.modeling.hyperparameters._registry`.
  */
 const REGISTRY_KEY: Record<'classification' | 'regression', Record<string, string>> = {
   classification: {

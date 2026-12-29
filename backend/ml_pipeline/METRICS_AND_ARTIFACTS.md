@@ -1,6 +1,6 @@
 # ML Pipeline: Metrics & Artifacts Architecture
 
-This document explains how the Skyulf ML Pipeline handles execution state, artifacts, and performance metrics.
+This document explains how the AutoML ML Pipeline handles execution state, artifacts, and performance metrics.
 
 ## 1. Architecture Overview
 
@@ -16,7 +16,7 @@ Artifacts are files saved to disk that preserve the **state** of a transformer a
 
 -   **Format**: Python objects serialized using `joblib`.
 -   **Location**:
-    -   **Preview Mode**: A temporary directory (e.g., `/tmp/skyulf_preview_xyz/`). Deleted after the request.
+    -   **Preview Mode**: A temporary directory (e.g., `/tmp/automl_preview_xyz/`). Deleted after the request.
     -   **Training Mode**: A persistent directory associated with the model version.
 -   **Content**: The `params` dictionary returned by the `Calculator.fit()` method.
 

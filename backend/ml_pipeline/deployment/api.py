@@ -10,9 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.config import get_settings
 from backend.data_ingestion.demo import demo_dataset_ids
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.middleware.rate_limiter import limiter
-from skyulf.preprocessing.time_series.history import TemporalHistorySession
+from automl.preprocessing.time_series.history import TemporalHistorySession
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +74,7 @@ async def deploy_model(
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception:
         logger.exception("Failed to deploy model for job %s", job_id)
-        raise SkyulfException(message="Failed to deploy model") from None
+        raise AutoMLException(message="Failed to deploy model") from None
 
 
 @router.get("/active", response_model=DeploymentInfo)

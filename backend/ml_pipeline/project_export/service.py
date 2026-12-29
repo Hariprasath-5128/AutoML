@@ -19,16 +19,16 @@ from backend.database.models import Deployment
 from backend.ml_pipeline._services.job_service import JobService
 from backend.ml_pipeline._services.prediction_utils import extract_target_label_encoder
 from backend.ml_pipeline.deployment.service import DeploymentService
-from skyulf.preprocessing._exclusion import is_exclusion_step
-from skyulf.preprocessing.function_steps import COLUMN_STEP, FILTER_STEP, FITTED_STEP
-from skyulf.preprocessing.inference_context import get_inference_capability
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.preprocessing._exclusion import is_exclusion_step
+from automl.preprocessing.function_steps import COLUMN_STEP, FILTER_STEP, FITTED_STEP
+from automl.preprocessing.inference_context import get_inference_capability
+from automl.preprocessing.pipeline import FeatureEngineer
 
 from .core_wheel import bundled_core_wheel
 from .templates import project_files
 
 _PACKAGES = {
-    "skyulf": "skyulf-core",
+    "automl": "automl-core",
     "sklearn": "scikit-learn",
     "_loss": "scikit-learn",  # sklearn's compiled loss objects report this module.
     "numpy": "numpy",
@@ -55,7 +55,7 @@ class _PortablePickler(pickle.Pickler):
         """Use standard pickle so the generated project needs no custom unpickler."""
         super().__init__(stream, protocol=pickle.HIGHEST_PROTOCOL)
         self.packages = {
-            "skyulf-core",
+            "automl-core",
             "pandas",
             "numpy",
             "scikit-learn",
@@ -219,7 +219,7 @@ def _runtime_requirements(packages: set[str], state: dict, mode: str) -> list[st
 
 def _core_installation() -> dict[str, Any]:
     """Describe install provenance without exporting its path or contacting a package index."""
-    installed = distribution("skyulf-core")
+    installed = distribution("automl-core")
     direct = json.loads(installed.read_text("direct_url.json") or "{}")
     source = "direct" if direct else "index_or_unknown"
     if direct.get("dir_info", {}).get("editable"):

@@ -3,12 +3,12 @@ import sys
 
 # Setup path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../skyulf-core")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../automl-core")))
 
 from backend.ml_pipeline.constants import StepType  # noqa: F401
-from skyulf.registry import NodeRegistry as SkyulfRegistry
+from automl.registry import NodeRegistry as AutoMLRegistry
 
-dynamic_ids = set(SkyulfRegistry.get_all_metadata().keys())
+dynamic_ids = set(AutoMLRegistry.get_all_metadata().keys())
 
 print(f"Dynamic Nodes Found: {len(dynamic_ids)}")
 print(f"Dynamic IDs: {sorted(dynamic_ids)}")

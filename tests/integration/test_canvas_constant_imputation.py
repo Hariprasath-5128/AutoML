@@ -17,8 +17,8 @@ def test_canvas_text_constant_executes_and_saved_backend_step_replays_typed_fill
     engine, tmp_path, monkeypatch
 ):
     """The exact string payload from Canvas must fill numeric and text columns without changing their kinds."""
-    monkeypatch.setenv("SKYULF_ENGINE", engine)
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setenv("AUTOML_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     source = tmp_path / "source.csv"
     pd.DataFrame({"value": [2.0, None, 6.0], "text": ["a", None, "b"]}).to_csv(source, index=False)
     wire = PipelineConfigModel.model_validate(

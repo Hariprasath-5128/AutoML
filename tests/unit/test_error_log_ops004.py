@@ -88,7 +88,7 @@ async def _seed_pipeline_log(
         node_id=node_id,
         node_type=node_type,
         level=level,
-        logger="skyulf",
+        logger="automl",
         message=message,
         run_at=run_at or datetime(2026, 8, 7, 10, 5),
     )

@@ -8,9 +8,9 @@ from backend.data.catalog import FileSystemCatalog
 from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.data.dataset import SplitDataset
-from skyulf.modeling.base import extract_xy
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.data.dataset import SplitDataset
+from automl.modeling.base import extract_xy
+from automl.preprocessing.pipeline import FeatureEngineer
 
 
 def _step(name, transformer, **params):

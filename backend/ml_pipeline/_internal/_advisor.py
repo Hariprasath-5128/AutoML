@@ -2,7 +2,7 @@
 
 Extracted from `api.py` as part of the E9 modularisation. The
 profiler/engine pair is intentionally cheap — it is *not* a
-replacement for `skyulf.profiling.EDAAnalyzer`. It just produces the
+replacement for `automl.profiling.EDAAnalyzer`. It just produces the
 small handful of recommendation rows the canvas surfaces above the
 "Run pipeline" button (missing values, duplicates, candidate one-hot
 columns, skewed numerics, etc.).
@@ -83,7 +83,7 @@ class DataProfiler:
             that cannot be computed (e.g. an all-null numeric column) is
             reported as ``None`` instead of aborting the profile.
         """
-        # The profiler is pandas-based; catalog reads now honor SKYULF_ENGINE
+        # The profiler is pandas-based; catalog reads now honor AUTOML_ENGINE
         # and may hand us a Polars frame. Samples are small (<=1000 rows), so
         # converting here is cheap and keeps the stats engine single.
         if not isinstance(df, pd.DataFrame) and hasattr(df, "to_pandas"):

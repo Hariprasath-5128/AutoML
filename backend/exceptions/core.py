@@ -1,4 +1,4 @@
-"""The ``SkyulfException`` hierarchy the API raises and renders as JSON.
+"""The ``AutoMLException`` hierarchy the API raises and renders as JSON.
 
 Every class here carries two class attributes — the HTTP ``status_code`` it maps
 to and a stable machine-readable ``error_code`` — so raising one is enough for
@@ -10,8 +10,8 @@ overriding both, rather than as a bare ``HTTPException`` at the raise site.
 from typing import Any
 
 
-class SkyulfException(Exception):
-    """Base exception for all Skyulf application errors."""
+class AutoMLException(Exception):
+    """Base exception for all AutoML application errors."""
 
     status_code: int = 500
     error_code: str = "INTERNAL_SERVER_ERROR"
@@ -32,42 +32,42 @@ class SkyulfException(Exception):
         super().__init__(self.message)
 
 
-class ResourceNotFoundException(SkyulfException):
+class ResourceNotFoundException(AutoMLException):
     """Raised when a requested resource (dataset, pipeline, etc.) is not found."""
 
     status_code = 404
     error_code = "RESOURCE_NOT_FOUND"
 
 
-class InvalidRequestException(SkyulfException):
+class InvalidRequestException(AutoMLException):
     """Raised when a user request is invalid or malformed."""
 
     status_code = 400
     error_code = "BAD_REQUEST"
 
 
-class PipelineExecutionException(SkyulfException):
+class PipelineExecutionException(AutoMLException):
     """Raised when a pipeline execution fails during running/training."""
 
     status_code = 422
     error_code = "PIPELINE_EXECUTION_ERROR"
 
 
-class DataIngestionException(SkyulfException):
+class DataIngestionException(AutoMLException):
     """Raised when ingesting data from a source fails."""
 
     status_code = 400
     error_code = "DATA_INGESTION_ERROR"
 
 
-class UnauthorizedException(SkyulfException):
+class UnauthorizedException(AutoMLException):
     """Raised when the user is unauthorized to access or perform an action."""
 
     status_code = 401
     error_code = "UNAUTHORIZED"
 
 
-class ForbiddenException(SkyulfException):
+class ForbiddenException(AutoMLException):
     """Raised when the user's action is forbidden."""
 
     status_code = 403

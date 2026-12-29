@@ -17,8 +17,8 @@ from sqlalchemy.orm import Session
 
 from backend.config import get_settings
 from backend.database.models import Base, DataSource, ErrorEvent
-from backend.exceptions.core import SkyulfException
-from backend.exceptions.handlers import skyulf_exception_handler
+from backend.exceptions.core import AutoMLException
+from backend.exceptions.handlers import automl_exception_handler
 from backend.ml_pipeline._internal._routers import preview as preview_mod
 from tests.integration.test_node_inspection import _node
 
@@ -81,11 +81,11 @@ async def preview_execution(monkeypatch, tmp_path, request):
     monkeypatch.setattr(preview_mod.db_engine, "sync_session_factory", PreviewSession)
     monkeypatch.setattr(preview_mod.db_engine, "async_session_factory", sessions)
     monkeypatch.setattr(get_settings(), "AWS_BUCKET_NAME", None)
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", request.param)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", request.param)
     app = FastAPI()
     app.include_router(preview_mod.router, prefix="/pipeline")
     app.add_api_route("/heartbeat", heartbeat)
-    app.add_exception_handler(SkyulfException, skyulf_exception_handler)
+    app.add_exception_handler(AutoMLException, automl_exception_handler)
     app.dependency_overrides[preview_mod.get_async_session] = request_session
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://testserver"

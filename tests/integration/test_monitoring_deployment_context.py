@@ -38,9 +38,9 @@ def _job(artifact_uri="unused"):
 @pytest.mark.asyncio
 async def test_concurrent_postgres_promotions_keep_drift_context(tmp_path, monkeypatch):
     """Real overlapping deploy transactions must not erase drift links or model versions."""
-    url = os.environ.get("SKYULF_TEST_POSTGRES_URL")
+    url = os.environ.get("AUTOML_TEST_POSTGRES_URL")
     if not url:
-        pytest.skip("Set SKYULF_TEST_POSTGRES_URL to an isolated PostgreSQL test database")
+        pytest.skip("Set AUTOML_TEST_POSTGRES_URL to an isolated PostgreSQL test database")
     schema = f"qw114_{uuid4().hex}"
     admin = create_async_engine(url)
     async with admin.begin() as connection:

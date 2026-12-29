@@ -61,7 +61,7 @@ export type EvaluationData =
 export type YProba = NonNullable<EvaluationSplit['y_proba']>;
 
 /** A single sampled row's SHAP explanation, as produced by
- * `skyulf.modeling._explainability.compute_shap_explanation`. */
+ * `automl.modeling._explainability.compute_shap_explanation`. */
 export interface ShapSample {
   base_value: number;
   feature_values: Record<string, number>;

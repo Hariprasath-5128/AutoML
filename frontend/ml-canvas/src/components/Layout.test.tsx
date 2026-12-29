@@ -78,7 +78,7 @@ describe('Layout routes and content', () => {
     const { container } = await renderLayout(path);
     expect(container.querySelector('aside')).toHaveClass('w-16');
     expect(screen.getByAltText('AutoML logo')).toBeVisible();
-    expect(screen.queryByText('by Skyulf')).not.toBeInTheDocument();
+    expect(screen.queryByText('by AutoML')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('title', 'Dashboard');
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveTextContent('');
     window.innerWidth = 390;
@@ -278,9 +278,9 @@ describe('Layout monitoring and theme', () => {
     await renderLayout();
     fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
     expect(document.documentElement).not.toHaveClass('dark');
-    expect(localStorage.getItem('skyulf-theme')).toBe('light');
+    expect(localStorage.getItem('automl-theme')).toBe('light');
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
-    expect(localStorage.getItem('skyulf-theme')).toBe('dark');
+    expect(localStorage.getItem('automl-theme')).toBe('dark');
     expect(document.documentElement).toHaveClass('dark');
   });
 

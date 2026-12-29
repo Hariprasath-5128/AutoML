@@ -7,8 +7,8 @@ import pytest
 from backend.ml_pipeline._execution._schema_graph import predict_schemas
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline._internal._schemas import PipelineConfigModel
-from skyulf.core.schema import SkyulfSchema
-from skyulf.registry import NodeRegistry
+from automl.core.schema import AutoMLSchema
+from automl.registry import NodeRegistry
 
 
 @pytest.mark.parametrize("engine", ["pandas", "polars"])
@@ -59,7 +59,7 @@ def test_group_options_wire_roundtrip_and_schema(engine):
         {"region": ["a", "a", "a"], "industry": ["x", "x", "y"], "value": [2.0, 4.0, None]}
     )
     frame = pl.from_pandas(frame) if engine == "polars" else frame
-    predicted = predict_schemas(config, {"source": SkyulfSchema.from_dataframe(frame)})
+    predicted = predict_schemas(config, {"source": AutoMLSchema.from_dataframe(frame)})
     assert restored.nodes[1].params == fill
     assert restored.nodes[2].params == deviation
     assert predicted["fill"] is not None and predicted["fill"].dtypes["value"] == "float64"

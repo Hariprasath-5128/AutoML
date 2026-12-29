@@ -15,8 +15,8 @@ async function openOutlier(page: Page) {
   } }));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
-  await page.evaluate(() => window.__skyulfTest!.graphStore.getState().setGraph([
+  await page.waitForFunction(() => '__automlTest' in window);
+  await page.evaluate(() => window.__automlTest!.graphStore.getState().setGraph([
     {
       id: 'dataset', type: 'custom', position: { x: 0, y: 100 },
       data: { definitionType: 'dataset_node', datasetId: 'iris-demo', datasetName: 'Iris (demo)' },
@@ -107,7 +107,7 @@ test('manual bounds excludes a separated target while a stale selection remains 
     } });
   });
   await page.evaluate(() => {
-    const store = window.__skyulfTest!.graphStore.getState();
+    const store = window.__automlTest!.graphStore.getState();
     store.setGraph([
       ...store.nodes.map(node => node.id === 'outlier' ? { ...node, data: { ...node.data, method: 'manual_bounds' } } : node),
       {
@@ -132,7 +132,7 @@ test('manual bounds excludes a separated target while a stale selection remains 
   await page.getByRole('button', { name: 'Close settings panel', exact: true }).click();
   await issue.press('Enter');
   await expect(page.getByRole('spinbutton', { name: 'Lower bound for age', exact: true })).toBeFocused();
-  expect(await page.evaluate(() => window.__skyulfTest!.graphStore.getState().nodes.find(node => node.id === 'outlier')!.data.columns))
+  expect(await page.evaluate(() => window.__automlTest!.graphStore.getState().nodes.find(node => node.id === 'outlier')!.data.columns))
     .toEqual(['age', 'score']);
   await page.getByRole('button', { name: 'Remove bounds for score', exact: true }).press('Enter');
   await expect(page.getByRole('spinbutton', { name: 'Upper bound for score', exact: true })).toHaveCount(0);

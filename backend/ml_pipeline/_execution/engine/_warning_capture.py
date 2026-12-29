@@ -1,10 +1,10 @@
 """Per-run capture of node-level `logger.warning(...)` calls.
 
-The skyulf-core nodes (TargetEncoder, OneHotEncoder, Resampling, ...) emit
+The automl-core nodes (TargetEncoder, OneHotEncoder, Resampling, ...) emit
 soft advisories via the standard ``logging`` module. Until now those went
 straight to the server log and the user never saw them. This module
 provides a lightweight ``logging.Handler`` that buffers warnings emitted
-under the ``skyulf.*`` logger tree while a pipeline is running, tagged
+under the ``automl.*`` logger tree while a pipeline is running, tagged
 with the currently-executing node id, so the engine can return them on
 ``PipelineExecutionResult.node_warnings`` and the UI can surface them as
 toasts / a notification panel.
@@ -18,16 +18,16 @@ import logging
 from contextvars import ContextVar, Token
 from typing import Any
 
-# Logger trees we want to mirror to the user. ``skyulf`` covers all
+# Logger trees we want to mirror to the user. ``automl`` covers all
 # preprocessing / modeling node logs; ``backend.ml_pipeline`` covers
 # engine-level advisories that aren't already routed via merge_warnings.
-_CAPTURED_LOGGERS = ("skyulf", "backend.ml_pipeline")
+_CAPTURED_LOGGERS = ("automl", "backend.ml_pipeline")
 logger = logging.getLogger(__name__)
 _active_capture: ContextVar[object | None] = ContextVar("pipeline_warning_capture", default=None)
 
 
 class WarningCaptureHandler(logging.Handler):
-    """Buffer ``WARNING``+ records emitted by skyulf-core during a run.
+    """Buffer ``WARNING``+ records emitted by automl-core during a run.
 
     Usage::
 

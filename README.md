@@ -5,8 +5,8 @@ An end-to-end AutoML platform covering data ingestion, feature engineering, mode
 ## Core Structure
 
 - `backend/` — FastAPI & Celery API service for ingestion, pipelines, experiments, registry, and project export.
-- `skyulf-core/` — Core machine learning library (preprocessing, modeling, evaluation, inference).
+- `automl-core/` — Core machine learning library (preprocessing, modeling, evaluation, inference).
 - `frontend/ml-canvas/` — Visual pipeline canvas frontend (React + TypeScript).
 - `static/ml_canvas/` — Pre-built frontend bundle served by the backend.
-- `run_skyulf.py` / `celery_worker.py` — Application and worker entry points.
+- `run_automl.py` / `celery_worker.py` — Application and worker entry points.
 - `tests/` — Unit and integration test suites.

@@ -12,7 +12,7 @@ from fastapi import UploadFile
 from starlette.requests import Request
 
 from backend.data.catalog import FileSystemCatalog
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
@@ -125,7 +125,7 @@ async def test_training_with_pre_split_log_accepts_the_same_raw_upload(tmp_path,
     """The production training-to-drift path must not report the preprocessing itself as drift."""
     from backend.config import get_settings
 
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas")
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas")
     raw = _raw()
     source = tmp_path / "source.csv"
     raw.to_csv(source, index=False)
@@ -228,7 +228,7 @@ async def test_unavailable_or_ambiguous_source_records_failure(saved_job, failur
     else:
         graph["nodes"][1]["inputs"] = ["unknown-node"]
     recorded = AsyncMock(return_value=None)
-    with pytest.raises(SkyulfException):
+    with pytest.raises(AutoMLException):
         await _report(store, graph, raw, recorded)
     outcomes = [call.kwargs["evaluation_status"] for call in recorded.await_args_list]
     assert outcomes == ["failed"]

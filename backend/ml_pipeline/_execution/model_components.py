@@ -1,6 +1,6 @@
 """Resolve model aliases identically for training and data-free capability inspection."""
 
-from skyulf.registry import NodeRegistry
+from automl.registry import NodeRegistry
 
 
 def get_model_components(algorithm: str, *, task_type: str | None = None):

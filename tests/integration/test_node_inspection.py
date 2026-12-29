@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from backend.config import get_settings
 from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._internal._routers import preview as preview_mod
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 def _node(node_id, step_type="StandardScaler", inputs=None, params=None):
@@ -207,7 +207,7 @@ def test_samples_are_bounded_with_actual_shape(preview_client, engine, monkeypat
     """Wide or long data must retain true preview counts while bounding the receipt."""
     # A real catalog honors the configured engine; this mock must do so too,
     # independently of the outer CI engine matrix or a developer's .env.
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     data = {f"column_{i}": ["x" * 1000] * 60 for i in range(105)}
     preview_client.catalog.load.return_value = (
         pd.DataFrame(data) if engine == "pandas" else pl.DataFrame(data)

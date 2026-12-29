@@ -11,9 +11,9 @@ from sklearn.ensemble import RandomForestClassifier
 from backend.config import get_settings
 from backend.ml_pipeline._execution.engine._node_runners import NodeRunnersMixin
 from backend.ml_pipeline._execution.schemas import NodeConfig
-from skyulf.modeling._tuning.engine import TuningCalculator
-from skyulf.modeling.classification import CalibratedClassifierCalculator
-from skyulf.preprocessing.fold_adapter import FeatureEngineerFoldAdapter
+from automl.modeling._tuning.engine import TuningCalculator
+from automl.modeling.classification import CalibratedClassifierCalculator
+from automl.preprocessing.fold_adapter import FeatureEngineerFoldAdapter
 
 
 @pytest.mark.parametrize("strategy", ["grid", "optuna"])

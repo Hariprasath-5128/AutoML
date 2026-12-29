@@ -17,8 +17,8 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from skyulf.data.dataset import SplitDataset
-from skyulf.modeling._explainability import compute_shap_explanation
+from automl.data.dataset import SplitDataset
+from automl.modeling._explainability import compute_shap_explanation
 
 if TYPE_CHECKING:
     from ...artifacts.store import ArtifactStore
@@ -118,7 +118,7 @@ class ArtifactsMixin:
         Resolves the pipeline-specific data shape (`SplitDataset`, `(X, y)`
         tuple, or plain DataFrame) into a feature-only DataFrame, then
         delegates the actual SHAP computation to
-        :func:`skyulf.modeling._explainability.compute_shap_explanation`.
+        :func:`automl.modeling._explainability.compute_shap_explanation`.
         Best-effort: returns `None` if `shap` isn't installed, the model
         type is unsupported, or computation fails for any reason.
 

@@ -255,11 +255,11 @@ def test_cv_allows_duplicate_edges_on_a_linear_preprocessing_path():
 
 
 def test_step_type_lists_are_derived_from_the_core_registry():
-    """G2: the backend gate consumes the skyulf-core registry-derived lists;
+    """G2: the backend gate consumes the automl-core registry-derived lists;
     there is no second hand-maintained copy to drift.
     """
     from backend.ml_pipeline._execution import _leakage_validation
-    from skyulf.leakage import data_dependent_transformers, train_test_splitters
+    from automl.leakage import data_dependent_transformers, train_test_splitters
 
     assert _leakage_validation.data_dependent_step_types() == data_dependent_transformers()
     assert _leakage_validation.train_test_split_step_types() == train_test_splitters()

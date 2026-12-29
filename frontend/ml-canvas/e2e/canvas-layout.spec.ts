@@ -19,9 +19,9 @@ async function openPopulatedCanvas(page: Page) {
   await page.route('**/api/pipeline/registry', route => route.fulfill({ json: [] }));
   await page.route('**/api/pipeline/hyperparameters/*', route => route.fulfill({ json: [] }));
   await page.goto('/canvas');
-  await page.waitForFunction(() => Boolean((window as unknown as { __skyulfTest?: unknown }).__skyulfTest));
+  await page.waitForFunction(() => Boolean((window as unknown as { __automlTest?: unknown }).__automlTest));
   await page.evaluate(() => {
-    const hook = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest;
+    const hook = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest;
     const setGraph = hook.graphStore.getState().setGraph as (nodes: unknown[], edges: unknown[]) => void;
     setGraph([
       { id: 'source', type: 'custom', position: { x: 0, y: 0 }, data: { definitionType: 'dataset_node', datasetName: 'Quarterly customer retention training dataset with a very long name' } },
@@ -96,7 +96,7 @@ test('compact overflow actions and menus remain reachable above results', async 
 test('legend and notification menus stay within a dark phone viewport', async ({ page }) => {
   // Small screens must expose complete popovers with scrolling instead of clipping controls beyond the screen.
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'dark'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'dark'));
   await page.setViewportSize({ width: 390, height: 700 });
   await openPopulatedCanvas(page);
   await page.getByRole('button', { name: 'More canvas tools', exact: true }).press('Enter');

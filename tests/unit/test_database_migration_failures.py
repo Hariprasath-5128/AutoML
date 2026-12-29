@@ -20,9 +20,9 @@ async def migration_engine(monkeypatch, request, tmp_path):
     admin = None
     schema = f"qw88_{uuid4().hex}"
     if request.param == "postgresql":
-        url = os.environ.get("SKYULF_TEST_POSTGRES_URL")
+        url = os.environ.get("AUTOML_TEST_POSTGRES_URL")
         if not url:
-            pytest.skip("Set SKYULF_TEST_POSTGRES_URL to an isolated PostgreSQL test database")
+            pytest.skip("Set AUTOML_TEST_POSTGRES_URL to an isolated PostgreSQL test database")
         admin = create_async_engine(url)
         async with admin.begin() as conn:
             await conn.execute(text(f'CREATE SCHEMA "{schema}"'))

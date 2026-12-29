@@ -5,7 +5,7 @@ import { useGraphStore } from '../../core/store/useGraphStore';
 import { saveCanvasSnapshot } from '../../core/utils/canvasPersistence';
 import { FIT_VIEW_EVENT } from '../../core/hooks/useKeyboardShortcuts';
 
-const LS_KEY = 'skyulf:canvas:autosave:v1';
+const LS_KEY = 'automl:canvas:autosave:v1';
 
 const sampleNodes = [
   { id: 'a', type: 'custom', position: { x: 0, y: 0 }, data: { definitionType: 'imputation_node' } },

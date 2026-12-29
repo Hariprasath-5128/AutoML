@@ -109,7 +109,7 @@ def _requests(outlier):
 @pytest.mark.parametrize("filter_type", sorted(FILTERS))
 def test_excluded_rows_keep_position_and_reason(tmp_path, monkeypatch, engine, filter_type):
     """A filtered row must stay in place with a null prediction, never vanish or shift rows."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     params, outlier, prefix = FILTERS[filter_type]
     bundle = _train(tmp_path, filter_type, params)
     predictor, _, _ = _export(tmp_path, bundle)

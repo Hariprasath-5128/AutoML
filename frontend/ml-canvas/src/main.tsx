@@ -7,7 +7,7 @@ import { initializeRegistry } from './core/registry/init'
 import { registryApi } from './core/api/registry'
 import { applyRegistryLeakageFlags } from './core/utils/pipelineLeakageValidation'
 import { ErrorBoundary, ConfirmProvider } from './components/shared'
-// Dev-only side-effect import: exposes `window.__skyulfTest` for
+// Dev-only side-effect import: exposes `window.__automlTest` for
 // Playwright. Stripped from production by Vite's DCE on the
 // `import.meta.env.DEV` guard inside the module.
 import './test/devHooks'
@@ -27,7 +27,7 @@ const ReactQueryDevtools = import.meta.env.DEV
 initializeRegistry();
 
 // Sync the canvas leakage gate with the backend node registry (each node's
-// `learns_from_data` / `is_splitter` flags, single-sourced from skyulf-core
+// `learns_from_data` / `is_splitter` flags, single-sourced from automl-core
 // `@node_meta`). Until this lands — or if it fails — the bundled fallback
 // lists in pipelineLeakageValidation.ts stay active.
 registryApi

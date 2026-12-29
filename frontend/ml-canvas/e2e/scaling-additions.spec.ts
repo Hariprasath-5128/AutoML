@@ -10,9 +10,9 @@ test('scaling options support keyboard validation, preview and mobile persistenc
   } } }));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const id = await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const source = state.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'numeric', datasetName: 'Numeric' });
     const id = state.addNode('scale_numeric_features', { x: 250, y: 100 }, { method: 'minmax', columns: ['x', 'z'] });

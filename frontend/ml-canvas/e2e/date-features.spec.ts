@@ -10,9 +10,9 @@ test('local calendar settings support keyboard validation, preview and mobile pe
   } } }));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const id = await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const source = state.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'dates', datasetName: 'Dates' });
     const id = state.addNode('TimeSeriesNode', { x: 250, y: 100 }, { method: 'date', columns: ['date'], features: ['second'] });

@@ -331,7 +331,7 @@ def test_merged_fold_row_contract_reaches_production_scoring_gate(
     tmp_path, monkeypatch, engine_name, mode, operation, reason
 ):
     """Unsupported positional joins must block CV unless legacy fallback is explicitly chosen."""
-    monkeypatch.setenv("SKYULF_ENGINE", engine_name)
+    monkeypatch.setenv("AUTOML_ENGINE", engine_name)
     result, logs, _store = _run(
         tmp_path,
         [

@@ -13,7 +13,7 @@ from functools import lru_cache
 from importlib.metadata import Distribution, distribution, distributions
 from pathlib import Path
 
-import skyulf
+import automl
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ class CoreWheel:
 
 def _package_root() -> Path:
     """Use the actual imported Core, including editable development installations."""
-    return Path(skyulf.__file__).resolve().parent
+    return Path(automl.__file__).resolve().parent
 
 
 def _contained_file(root: Path, path: Path) -> bytes:
@@ -47,10 +47,10 @@ def _package_files(root: Path) -> dict[str, bytes]:
         for name in names:
             if not name.startswith(".") and Path(name).suffix not in {".pyc", ".pyo"}:
                 path = parent / name
-                files["skyulf/" + path.relative_to(root).as_posix()] = _contained_file(root, path)
+                files["automl/" + path.relative_to(root).as_posix()] = _contained_file(root, path)
     if any(Path(name).suffix in {".so", ".pyd", ".dll", ".dylib"} for name in files):
-        raise ValueError("Standalone export requires a pure-Python skyulf-core installation.")
-    if "skyulf/__init__.py" not in files:
+        raise ValueError("Standalone export requires a pure-Python automl-core installation.")
+    if "automl/__init__.py" not in files:
         raise ValueError("The installed Core package is missing its Python source.")
     return files
 
@@ -72,13 +72,13 @@ def _package_directories(root: Path, parent: Path, children: list[str]) -> list[
 
 def _core_distribution() -> Distribution:
     """Prefer installed wheel metadata when a source checkout also exposes egg-info."""
-    installed = distribution("skyulf-core")
+    installed = distribution("automl-core")
     if installed.read_text("WHEEL") is not None:
         return installed
-    for candidate in distributions(name="skyulf-core"):
+    for candidate in distributions(name="automl-core"):
         if candidate.version == installed.version and candidate.read_text("WHEEL") is not None:
             return candidate
-    raise ValueError("Reinstall skyulf-core to provide wheel metadata for standalone export.")
+    raise ValueError("Reinstall automl-core to provide wheel metadata for standalone export.")
 
 
 def _metadata_root(installed: Distribution) -> Path:
@@ -102,9 +102,9 @@ def _validate_distribution(installed: Distribution, root: Path) -> None:
         and wheel.get_all("Tag") == ["py3-none-any"]
     )
     top_level = installed.read_text("top_level.txt")
-    valid_package = top_level is None or top_level.split() == ["skyulf"]
+    valid_package = top_level is None or top_level.split() == ["automl"]
     if not valid_wheel or not valid_package:
-        raise ValueError("Standalone export requires a pure-Python skyulf-core installation.")
+        raise ValueError("Standalone export requires a pure-Python automl-core installation.")
     if not re.fullmatch(r"[A-Za-z0-9.+!_]+", installed.version):
         raise ValueError("Installed Core version cannot be represented in a wheel filename.")
 
@@ -113,7 +113,7 @@ def _metadata_files(installed: Distribution) -> dict[str, bytes]:
     """Retain dependencies, entry points and licenses without local install provenance."""
     root = _metadata_root(installed)
     _validate_distribution(installed, root)
-    metadata = f"skyulf_core-{installed.version}.dist-info"
+    metadata = f"automl_core-{installed.version}.dist-info"
     names = {"METADATA", "WHEEL", "entry_points.txt", "top_level.txt"}
     for license_name in installed.metadata.get_all("License-File") or ():
         relative = Path(license_name)
@@ -156,12 +156,12 @@ def _build_wheel(
     version: str, source_sha256: str, entries: tuple[tuple[str, bytes], ...]
 ) -> CoreWheel:
     """Cache two immutable snapshots, rebuilding only after content or version changes."""
-    prefix = f"skyulf_core-{version}"
+    prefix = f"automl_core-{version}"
     build = "1" + source_sha256[:16]
     filename = f"{prefix}-{build}-py3-none-any.whl"
     files = dict(entries)
     files[f"{prefix}.dist-info/WHEEL"] = (
-        "Wheel-Version: 1.0\nGenerator: Skyulf project export\n"
+        "Wheel-Version: 1.0\nGenerator: AutoML project export\n"
         f"Root-Is-Purelib: true\nTag: py3-none-any\nBuild: {build}\n"
     ).encode()
     records = io.StringIO(newline="")

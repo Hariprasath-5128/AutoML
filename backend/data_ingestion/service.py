@@ -29,7 +29,7 @@ from backend.data_ingestion.schemas.ingestion import (
 )
 from backend.data_ingestion.tasks import ingest_data_task
 from backend.database.models import DataSource
-from backend.exceptions.core import ForbiddenException, ResourceNotFoundException, SkyulfException
+from backend.exceptions.core import ForbiddenException, ResourceNotFoundException, AutoMLException
 from backend.pagination import MAX_SAMPLE_ROWS, validate_limit, validate_page_bounds
 from backend.services.data_service import DataService
 from backend.utils import sanitize_for_log
@@ -214,7 +214,7 @@ class DataIngestionService:
             logger.error(
                 "Failed to get S3 sample: %s", sanitize_for_log(redact_credentials(diagnostic))
             )
-            raise SkyulfException(message="Failed to read S3 data sample") from e
+            raise AutoMLException(message="Failed to read S3 data sample") from e
 
     async def _sample_local_file(self, file_path: Any, limit: int) -> list[dict]:
         """Sample rows from a source whose type is 'file', 'csv' or 'txt'."""
@@ -250,7 +250,7 @@ class DataIngestionService:
             raise HTTPException(status_code=400, detail="Invalid file path") from e
         except Exception as e:
             logger.error(f"Failed to get sample: {e}")
-            raise SkyulfException(message="Failed to read data sample") from e
+            raise AutoMLException(message="Failed to read data sample") from e
 
     @staticmethod
     async def _sample_local_parquet(file_path: Any, limit: int) -> list[dict]:
@@ -270,7 +270,7 @@ class DataIngestionService:
             raise HTTPException(status_code=400, detail="Invalid file path") from e
         except Exception:
             logger.exception("Failed to read local parquet: %s", file_path)
-            raise SkyulfException(message="Failed to read local parquet file") from None
+            raise AutoMLException(message="Failed to read local parquet file") from None
 
     async def _sample_s3_or_parquet(
         self, file_path: Any, config: dict[str, Any], limit: int
@@ -421,7 +421,7 @@ class DataIngestionService:
         except Exception as e:
             safe_error = redact_credentials(e)
             logger.error("Database error: %s", sanitize_for_log(safe_error))
-            raise SkyulfException(message=f"Database error: {safe_error}") from e
+            raise AutoMLException(message=f"Database error: {safe_error}") from e
 
     @staticmethod
     def _check_declared_upload_size(file: UploadFile, settings: Any) -> None:
@@ -492,7 +492,7 @@ class DataIngestionService:
         except Exception as e:
             file_path.unlink(missing_ok=True)
             logger.error(f"Failed to save file: {e}")
-            raise SkyulfException(message="Failed to save file") from e
+            raise AutoMLException(message="Failed to save file") from e
 
     async def _create_file_source_and_ingest(
         self,
@@ -545,7 +545,7 @@ class DataIngestionService:
             # Cleanup file if DB fails
             if file_path.exists():
                 file_path.unlink()
-            raise SkyulfException(message=f"Database error: {safe_error}") from e
+            raise AutoMLException(message=f"Database error: {safe_error}") from e
 
     async def handle_file_upload(
         self,

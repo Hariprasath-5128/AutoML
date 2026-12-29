@@ -17,10 +17,10 @@ async function openInspection(page: Page, dark = false) {
     pipeline_id: 'schema', predicted_schemas: { scale: { columns: ['age'], dtypes: { age: 'float64' } } }, broken_references: [],
   } }));
   await page.goto('/canvas');
-  await page.waitForFunction(() => Boolean(window.__skyulfTest));
+  await page.waitForFunction(() => Boolean(window.__automlTest));
   await page.evaluate(isDark => {
     document.documentElement.classList.toggle('dark', isDark);
-    window.__skyulfTest!.graphStore.getState().setGraph([
+    window.__automlTest!.graphStore.getState().setGraph([
       { id: 'ds', type: 'custom', position: { x: 80, y: 140 }, data: { definitionType: 'dataset_node', datasetId: 'iris-demo' } },
       { id: 'scale', type: 'custom', position: { x: 380, y: 140 }, selected: true,
         data: { definitionType: 'scale_numeric_features', columns: ['age'], method: 'standard' } },
@@ -88,7 +88,7 @@ for (const dark of [false, true]) {
     await expect(panel.getByRole('tab', { name: 'Input', exact: true })).toBeFocused();
     await expect(panel.getByRole('combobox', { name: 'Data path', exact: true })).toHaveValue('b');
     await expect(panel.getByRole('cell', { name: '200', exact: true })).toBeVisible();
-    await page.evaluate(() => window.__skyulfTest!.graphStore.getState().onNodesChange([
+    await page.evaluate(() => window.__automlTest!.graphStore.getState().onNodesChange([
       { id: 'scale', type: 'position', position: { x: 450, y: 180 } },
     ]));
     await expect(panel.getByText('Stale preview.', { exact: true })).toHaveCount(0);
@@ -125,7 +125,7 @@ test('selection changes during preview do not mix nodes and request failures rem
   await panel.getByRole('tab', { name: 'Output', exact: true }).click();
   await page.getByRole('button', { name: 'Preview data', exact: true }).click();
   await expect(panel.getByText('Running preview…', { exact: true })).toBeVisible();
-  await page.evaluate(() => window.__skyulfTest!.graphStore.getState().selectNode('ds'));
+  await page.evaluate(() => window.__automlTest!.graphStore.getState().selectNode('ds'));
   await expect(page.getByRole('button', { name: 'Previewing data...', exact: true })).toBeDisabled();
   await expect(panel.getByRole('button', { name: /preview/i })).toHaveCount(0);
   release();
@@ -134,7 +134,7 @@ test('selection changes during preview do not mix nodes and request failures rem
   await expect(panel.getByRole('cell', { name: '100', exact: true })).toBeVisible();
   await expect(panel.getByText('Preview run: slow-run', { exact: true })).toBeVisible();
   expect(requests).toBe(1);
-  await page.evaluate(() => window.__skyulfTest!.graphStore.getState().selectNode('scale'));
+  await page.evaluate(() => window.__automlTest!.graphStore.getState().selectNode('scale'));
   await expect(panel.getByRole('table', { name: 'Measured output sample', exact: true })).toBeVisible();
   await expect(panel.getByRole('cell', { name: '0.5', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Preview data', exact: true }).click();
@@ -162,19 +162,19 @@ test('one preview groups repeated model paths locally and browsing preserves res
   await expect(panel.getByRole('cell', { name: '0.5', exact: true })).toBeVisible();
   await expect(panel.getByRole('combobox', { name: 'Data path', exact: true }).getByRole('option')).toHaveCount(2);
   await expect(panel.getByRole('combobox', { name: 'Data path', exact: true })).toHaveValue('a');
-  await page.evaluate(() => window.__skyulfTest!.graphStore.getState().selectNode('ds'));
+  await page.evaluate(() => window.__automlTest!.graphStore.getState().selectNode('ds'));
   await expect(panel.getByRole('cell', { name: '100', exact: true })).toBeVisible();
   await expect(panel.getByText('Preview run: run-1', { exact: true })).toBeVisible();
   await expect(panel.getByRole('combobox', { name: /Data path|Branch/ })).toHaveCount(0);
   await expect(panel.getByRole('button', { name: /preview/i })).toHaveCount(0);
   expect(requests).toBe(1);
   await page.getByRole('button', { name: 'Collapse results panel', exact: true }).click();
-  await page.evaluate(() => window.__skyulfTest!.graphStore.getState().selectNode('scale'));
+  await page.evaluate(() => window.__automlTest!.graphStore.getState().selectNode('scale'));
   await panel.getByRole('tab', { name: 'Input', exact: true }).click();
   await expect(panel.getByText('Preview run: run-1', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Expand results panel', exact: true })).toBeVisible();
   await closeResults.click();
-  await page.evaluate(() => window.__skyulfTest!.graphStore.getState().selectNode('ds'));
+  await page.evaluate(() => window.__automlTest!.graphStore.getState().selectNode('ds'));
   await panel.getByRole('tab', { name: 'Output', exact: true }).click();
   await expect(panel.getByText('Preview run: run-1', { exact: true })).toBeVisible();
   await expect(closeResults).toHaveCount(0);

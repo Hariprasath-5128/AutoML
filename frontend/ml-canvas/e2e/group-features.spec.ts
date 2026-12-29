@@ -8,9 +8,9 @@ test('constant imputation keeps exact text in the real preview payload', async (
   await page.route('**/api/pipeline/datasets/*/schema', route => route.fulfill({ json: { columns: { value: { name: 'value', dtype: 'float64' } } } }));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const id = await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const source = state.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'constants', datasetName: 'Constants' });
     const id = state.addNode('imputation_node', { x: 250, y: 100 }, { method: 'simple', columns: ['value'], strategy: 'constant', fill_value: 0 });
@@ -39,9 +39,9 @@ test('ordered group controls retain key order through keyboard, preview and mobi
   } } }));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const id = await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const source = state.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'groups', datasetName: 'Groups' });
     const id = state.addNode('imputation_node', { x: 250, y: 100 }, { method: 'group', columns: ['value'], group_by: 'region', strategy: 'mean' });

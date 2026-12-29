@@ -16,9 +16,9 @@ import pandas as pd
 from sklearn import config_context
 from sklearn.base import is_classifier
 
-from skyulf.engines.sklearn_bridge import SklearnBridge
-from skyulf.modeling import apply_thresholds
-from skyulf.preprocessing._exclusion import is_exclusion_step
+from automl.engines.sklearn_bridge import SklearnBridge
+from automl.modeling import apply_thresholds
+from automl.preprocessing._exclusion import is_exclusion_step
 
 
 def _dtype_spec(dtype: str) -> tuple[str, str]:

@@ -75,7 +75,7 @@ _DROP_PARAMS = {
     "label",
     "title",
     "node_id",
-    # Skyulf routing keys — consumed by the engine, not by the underlying estimator.
+    # AutoML routing keys — consumed by the engine, not by the underlying estimator.
     # Passing them through causes XGBoost/sklearn warnings ("Parameters not used").
     "algorithm",
     "execution_mode",
@@ -90,18 +90,18 @@ def strip_internal_params(params: dict[str, Any]) -> dict[str, Any]:
 def metrics_helper_cell() -> dict[str, Any]:
     """Notebook cell defining `_summarize_metrics(m)`.
 
-    Skyulf's `evaluate()` and `SkyulfPipeline.fit()` return deeply-nested
+    AutoML's `evaluate()` and `AutoMLPipeline.fit()` return deeply-nested
     dicts (per-split classification reports, residuals, ...). This helper
     flattens them into a tidy DataFrame (rows=split, cols=metric, numeric
     only) so styling never trips on nested values.
     """
     return code_cell(
         "def _summarize_metrics(m):\n"
-        '    """Flatten a Skyulf metrics dict into rows=split, cols=metric (numeric only)."""\n'
+        '    """Flatten a AutoML metrics dict into rows=split, cols=metric (numeric only)."""\n'
         "    import pandas as pd\n"
         "    if not isinstance(m, dict):\n"
         "        return pd.DataFrame()\n"
-        "    # SkyulfPipeline.fit wraps eval in {'preprocessing': ..., 'modeling': <eval>}\n"
+        "    # AutoMLPipeline.fit wraps eval in {'preprocessing': ..., 'modeling': <eval>}\n"
         "    if isinstance(m.get('modeling'), dict):\n"
         "        m = m['modeling']\n"
         "    splits = m.get('splits') if isinstance(m.get('splits'), dict) else None\n"
@@ -169,7 +169,7 @@ def _is_tuning_model(model: _NodeIn) -> bool:
 
 
 def _build_modeling_block(model: _NodeIn) -> dict[str, Any]:
-    """Map a model `_NodeIn` to a SkyulfPipeline-compatible modeling dict.
+    """Map a model `_NodeIn` to a AutoMLPipeline-compatible modeling dict.
 
     Re-injects ``type`` from ``params.algorithm`` (the engine's routing key,
     stripped from runtime params) so ``_init_model_estimator`` can resolve
@@ -230,8 +230,8 @@ def _canvas_modeling_block(model: _NodeIn) -> dict[str, Any]:
     return {"type": "hyperparameter_tuner", "base_model": {"type": algorithm}, **params}
 
 
-def build_skyulf_config(preprocess: list[_NodeIn], model: _NodeIn | None) -> dict[str, Any]:
-    """Convert engine `NodeConfig` shape -> SkyulfPipeline shape."""
+def build_automl_config(preprocess: list[_NodeIn], model: _NodeIn | None) -> dict[str, Any]:
+    """Convert engine `NodeConfig` shape -> AutoMLPipeline shape."""
     steps = [
         {
             "name": f"{n.step_type}_{index}",
@@ -274,7 +274,7 @@ def full_training_cells(
         or "<target_column>"
     )
     chain = training_chain(preprocess, feat_target, train_test)
-    config = build_skyulf_config(chain, model)
+    config = build_automl_config(chain, model)
     cells = [
         md_cell(
             "### Configure preprocessing and partitions\n\n"
@@ -283,14 +283,14 @@ def full_training_cells(
             "inside each training fold. Shared canvas nodes are fitted independently "
             "for each model branch. If no split is configured, an 80/20 split is used.\n"
         ),
-        code_cell("from skyulf.pipeline import SkyulfPipeline\n"),
+        code_cell("from automl.pipeline import AutoMLPipeline\n"),
         code_cell(f"{var}_config = {_to_py_literal(config)}\n"),
     ]
     cells.extend(
         [
             md_cell(f"### Train & evaluate — `{_model_algorithm(model)}`\n"),
             code_cell(
-                f"{var} = SkyulfPipeline({var}_config)\n"
+                f"{var} = AutoMLPipeline({var}_config)\n"
                 f"{var}_metrics = {var}.fit(df.copy(), target_column={target!r})\n"
                 f"_summarize_metrics({var}_metrics)\n"
             ),
@@ -308,8 +308,8 @@ def full_training_cells(
                 "Pass raw feature rows to the prediction function.\n"
             ),
             code_cell(
-                f"{var}.save('skyulf_{var}.pkl')\n"
-                f"loaded{suffix} = SkyulfPipeline.load('skyulf_{var}.pkl')\n"
+                f"{var}.save('automl_{var}.pkl')\n"
+                f"loaded{suffix} = AutoMLPipeline.load('automl_{var}.pkl')\n"
                 f"def predict_new{suffix}(new_df):\n"
                 f"    return loaded{suffix}.predict(new_df)\n"
                 f"# predictions{suffix} = predict_new{suffix}(new_df)\n"
@@ -323,9 +323,9 @@ def pipeline_diagram_md(preprocess: list[_NodeIn], model: _NodeIn | None) -> str
     """Markdown cell with a mermaid flowchart of the exported topology.
 
     Reuses the core builder so the notebook diagram matches
-    `SkyulfPipeline.to_mermaid()` and the Experiments page exactly.
+    `AutoMLPipeline.to_mermaid()` and the Experiments page exactly.
     """
-    from skyulf.pipeline.diagram import build_mermaid_diagram, mermaid_markdown
+    from automl.pipeline.diagram import build_mermaid_diagram, mermaid_markdown
 
     def display_name(n: _NodeIn) -> str:
         display = n.params.get("_display_name")
@@ -361,7 +361,7 @@ def compact_summary_md(
         f"# AutoML pipeline — `{dataset_name or dataset_id}` (compact)\n\n"
         f"_Auto-exported from the AutoML canvas. Config fingerprint: "
         f"`{config_fingerprint(cfg)}`._\n\n"
-        f"This notebook runs the saved pipeline end-to-end via `SkyulfPipeline`. "
+        f"This notebook runs the saved pipeline end-to-end via `AutoMLPipeline`. "
         f"It is meant for **production / inference handoff**: fit once on the training set, "
         f"persist the artifact, then `predict()` on new data.\n\n"
         f"**Graph summary:** {len(preprocess)} preprocessing step(s) · "
@@ -375,10 +375,10 @@ _FASTAPI_SNIPPET_CELL = code_cell(
     "FASTAPI_SNIPPET = '''\n"
     "from fastapi import FastAPI\n"
     "import pandas as pd\n"
-    "from skyulf.pipeline import SkyulfPipeline\n"
+    "from automl.pipeline import AutoMLPipeline\n"
     "\n"
     "app = FastAPI()\n"
-    'pipeline = SkyulfPipeline.load("skyulf_pipeline.pkl")\n'
+    'pipeline = AutoMLPipeline.load("automl_pipeline.pkl")\n'
     "\n"
     '@app.post("/predict")\n'
     "def predict(rows: list[dict]):\n"
@@ -397,8 +397,8 @@ def compact_load_cells(
         md_cell("## 1. Imports\n"),
         code_cell(
             "import pandas as pd\n"
-            "import skyulf  # noqa: F401  # populates the NodeRegistry\n"
-            "from skyulf.pipeline import SkyulfPipeline\n"
+            "import automl  # noqa: F401  # populates the NodeRegistry\n"
+            "from automl.pipeline import AutoMLPipeline\n"
         ),
         md_cell(_data_path_guidance_md(data_path, resolved_from_db)),
         code_cell(
@@ -425,7 +425,7 @@ def compact_run_cells(config_json: str) -> list[dict[str, Any]]:
         code_cell(f"pipeline_config = {config_json}\n"),
         md_cell("## 4. Fit + evaluate\n"),
         code_cell(
-            "pipeline = SkyulfPipeline(pipeline_config)\n"
+            "pipeline = AutoMLPipeline(pipeline_config)\n"
             "metrics = pipeline.fit(df, target_column=TARGET_COLUMN)\n"
             "_summarize_metrics(metrics).style.format('{:.4f}', na_rep='-')"
             ".background_gradient(cmap='RdYlGn', axis=0)"
@@ -445,13 +445,13 @@ def compact_persist_cells() -> list[dict[str, Any]]:
     return [
         md_cell(
             "## 6. Persist for production\n\n"
-            "`SkyulfPipeline.save()` pickles the fitted pipeline (preprocessing artifacts "
-            "+ model) into a single file. Reload with `SkyulfPipeline.load(path)`.\n"
+            "`AutoMLPipeline.save()` pickles the fitted pipeline (preprocessing artifacts "
+            "+ model) into a single file. Reload with `AutoMLPipeline.load(path)`.\n"
         ),
         code_cell(
-            'ARTIFACT_PATH = "skyulf_pipeline.pkl"\n'
+            'ARTIFACT_PATH = "automl_pipeline.pkl"\n'
             "pipeline.save(ARTIFACT_PATH)\n"
-            "loaded = SkyulfPipeline.load(ARTIFACT_PATH)\n"
+            "loaded = AutoMLPipeline.load(ARTIFACT_PATH)\n"
             "# loaded.predict(new_df)\n"
         ),
         md_cell(
@@ -569,9 +569,9 @@ def _no_model_cells(in_branch: bool = False) -> list[dict[str, Any]]:
 
 def _modeling_cell_basic(model: _NodeIn, algo: str, config_json: str, metrics_var: str) -> str:
     return (
-        "from skyulf.data.dataset import SplitDataset\n"
-        "from skyulf.modeling.base import StatefulEstimator\n"
-        "from skyulf.registry import NodeRegistry\n"
+        "from automl.data.dataset import SplitDataset\n"
+        "from automl.modeling.base import StatefulEstimator\n"
+        "from automl.registry import NodeRegistry\n"
         "\n"
         f"model_config = {config_json}\n"
         f"# Registry key: algorithm name (e.g. 'xgboost_classifier'); the\n"
@@ -619,10 +619,10 @@ def _modeling_cell_tuning(model: _NodeIn, algo: str, config_json: str, metrics_v
     visible in the notebook output.
     """
     return (
-        "from skyulf.data.dataset import SplitDataset\n"
-        "from skyulf.modeling.base import StatefulEstimator\n"
-        "from skyulf.modeling._tuning.engine import TuningApplier, TuningCalculator\n"
-        "from skyulf.registry import NodeRegistry\n\n"
+        "from automl.data.dataset import SplitDataset\n"
+        "from automl.modeling.base import StatefulEstimator\n"
+        "from automl.modeling._tuning.engine import TuningApplier, TuningCalculator\n"
+        "from automl.registry import NodeRegistry\n\n"
         f"tuning_config = {config_json}\n"
         f"# Registry key: algorithm name; canvas step_type ({model.step_type!r}) is\n"
         "# a job-router label, not a registry key.\n"
@@ -759,7 +759,7 @@ def persist_cells(preprocess: list[_NodeIn]) -> list[dict[str, Any]]:
         code_cell(
             "import pickle\n\n"
             "artifacts = {\n" + artifact_dict + "}\n"
-            'with open("skyulf_artifacts.pkl", "wb") as fh:\n'
+            'with open("automl_artifacts.pkl", "wb") as fh:\n'
             '    pickle.dump({"artifacts": artifacts}, fh)\n'
         ),
         md_cell(
@@ -788,8 +788,8 @@ def full_intro_cells(data_path: str, resolved_from_db: bool = False) -> list[dic
         code_cell(
             "import pandas as pd\n"
             "import numpy as np  # noqa: F401\n"
-            "import skyulf  # noqa: F401  # populates the registry\n"
-            "from skyulf.registry import NodeRegistry\n"
+            "import automl  # noqa: F401  # populates the registry\n"
+            "from automl.registry import NodeRegistry\n"
         ),
         md_cell(_data_path_guidance_md(data_path, resolved_from_db)),
         code_cell(

@@ -8,9 +8,9 @@ test('per-column vocabularies retain keyboard selection and actual preview confi
   await page.route('**/api/pipeline/datasets/*/schema', route => route.fulfill({ json: { columns: { title: { name: 'title', dtype: 'object' }, body: { name: 'body', dtype: 'object' } } } }));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const id = await page.evaluate(() => {
-    const graph = window.__skyulfTest!.graphStore.getState();
+    const graph = window.__automlTest!.graphStore.getState();
     graph.setGraph([], []);
     const dataset = graph.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'documents', datasetName: 'Documents' });
     const vectorizer = graph.addNode('count_vectorizer', { x: 250, y: 100 }, { columns: ['title', 'body'] });

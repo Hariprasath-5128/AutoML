@@ -26,7 +26,7 @@ from backend.data_ingestion.service import DataIngestionService
 from backend.data_ingestion.tasks import _handle_ingestion_failure
 from backend.database.models import Base, DataSource, ErrorEvent
 from backend.exceptions import handlers
-from backend.exceptions.core import ForbiddenException, SkyulfException
+from backend.exceptions.core import ForbiddenException, AutoMLException
 from backend.monitoring.router import ErrorEventResponse
 
 ACCESS_KEY = "AKIAIOSFODNN7EXAMPLE"
@@ -73,7 +73,7 @@ async def test_ingestion_db_failure_redacts_http_persistence_and_logs(
     failed_session.commit = AsyncMock(side_effect=_db_failure())
     service = DataIngestionService(failed_session, upload_dir=str(tmp_path))
     app = FastAPI()
-    app.add_exception_handler(SkyulfException, handlers.skyulf_exception_handler)
+    app.add_exception_handler(AutoMLException, handlers.automl_exception_handler)
 
     @app.post("/probe")
     async def fail():
@@ -124,9 +124,9 @@ async def test_custom_error_details_keep_shape_and_hide_nested_credentials(
         "missing": None,
     }
     original = deepcopy(details)
-    exc = SkyulfException(f"Database error: secret={SECRET}", details)
+    exc = AutoMLException(f"Database error: secret={SECRET}", details)
     exc.status_code = status_code
-    response = await handlers.skyulf_exception_handler(
+    response = await handlers.automl_exception_handler(
         Request({"type": "http", "path": "/probe", "headers": []}), exc
     )
     body = json.loads(response.body)
@@ -301,7 +301,7 @@ async def test_s3_sample_logs_redact_provider_exception_chain(
     monkeypatch.setattr(
         "backend.data_ingestion.connectors.s3.S3Connector", lambda *a, **kw: connector
     )
-    with pytest.raises((HTTPException, SkyulfException)):
+    with pytest.raises((HTTPException, AutoMLException)):
         await DataIngestionService._fetch_s3_sample(
             "s3://probe/data.csv", {}, 10, log_exc_info=log_exc_info
         )

@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.data_ingestion.demo import demo_dataset_ids
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.utils.logging_utils import redact_credentials, sanitize_for_log
 
 logger = logging.getLogger(__name__)
@@ -66,4 +66,4 @@ async def list_job_artifacts(job_id: str, session: AsyncSession = Depends(get_as
             sanitize_for_log(redact_credentials(job_id)),
             safe_traceback,
         )
-        raise SkyulfException(message="Failed to retrieve job artifacts") from None
+        raise AutoMLException(message="Failed to retrieve job artifacts") from None

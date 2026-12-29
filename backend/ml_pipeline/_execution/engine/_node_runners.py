@@ -30,19 +30,19 @@ from backend.config import get_settings
 from backend.ml_pipeline._internal._code_only_nodes import reject_code_only_steps
 from backend.realtime.events import JobEvent, publish_job_event
 from backend.realtime.trial_buffer import record_iteration, record_trial
-from skyulf.data.catalog import DataCatalog
-from skyulf.data.dataset import SplitDataset
-from skyulf.engines.registry import EngineName, EngineRegistry
-from skyulf.engines.sklearn_bridge import SklearnBridge
-from skyulf.modeling._tuning.cv_policy import validate_holdout_metadata
-from skyulf.modeling._tuning.engine import TuningApplier, TuningCalculator
-from skyulf.modeling._tuning.schemas import TuningConfig
-from skyulf.modeling.base import StatefulEstimator
-from skyulf.modeling.clustering import _select_numeric_features
-from skyulf.modeling.cross_validation import _detect_datetime_columns
-from skyulf.preprocessing import AuditedFoldPreprocessor, frame_rows
-from skyulf.preprocessing.pipeline import FeatureEngineer
-from skyulf.types import DEFAULT_RANDOM_STATE
+from automl.data.catalog import DataCatalog
+from automl.data.dataset import SplitDataset
+from automl.engines.registry import EngineName, EngineRegistry
+from automl.engines.sklearn_bridge import SklearnBridge
+from automl.modeling._tuning.cv_policy import validate_holdout_metadata
+from automl.modeling._tuning.engine import TuningApplier, TuningCalculator
+from automl.modeling._tuning.schemas import TuningConfig
+from automl.modeling.base import StatefulEstimator
+from automl.modeling.clustering import _select_numeric_features
+from automl.modeling.cross_validation import _detect_datetime_columns
+from automl.preprocessing import AuditedFoldPreprocessor, frame_rows
+from automl.preprocessing.pipeline import FeatureEngineer
+from automl.types import DEFAULT_RANDOM_STATE
 
 from ..model_components import get_model_components
 from ..schemas import NodeConfig
@@ -195,13 +195,13 @@ class NodeRunnersMixin:
     def _assert_loader_frame(df: Any, dataset_id: str) -> None:
         """Reject catalog outputs unsupported by the configured execution engine."""
         # Frame-type guard at the single choke point where data enters the
-        # engine. Catalogs honor SKYULF_ENGINE, so the loaded frame must
+        # engine. Catalogs honor AUTOML_ENGINE, so the loaded frame must
         # match the configured engine; dozens of downstream `isinstance(x,
         # pd.DataFrame)` checks (SHAP extraction, drift-reference capture,
         # merge, summary) depend on knowing exactly which engine is running.
         # A mismatch or a non-frame object fails loudly here instead of
         # silently no-op-ing downstream.
-        engine = get_settings().SKYULF_ENGINE
+        engine = get_settings().AUTOML_ENGINE
         frame_ok = isinstance(df, pd.DataFrame) or (
             engine == "polars" and isinstance(df, pl.DataFrame)
         )
@@ -209,7 +209,7 @@ class NodeRunnersMixin:
             expected = "pandas" if engine == "pandas" else "pandas or Polars"
             raise TypeError(
                 f"Dataset {dataset_id} loaded as {type(df).__name__}, but the pipeline "
-                f"execution engine (SKYULF_ENGINE={engine}) requires a {expected} DataFrame. "
+                f"execution engine (AUTOML_ENGINE={engine}) requires a {expected} DataFrame. "
                 "Catalogs must return frames matching the configured engine."
             )
 
@@ -399,13 +399,13 @@ class NodeRunnersMixin:
 
         Recorded in the deployment bundle so serving can detect a
         trained-on-polars/served-on-pandas mismatch instead of silently
-        assuming pandas. Falls back to the configured ``SKYULF_ENGINE``
+        assuming pandas. Falls back to the configured ``AUTOML_ENGINE``
         when no frame is available to inspect (e.g. numpy-only inputs).
         """
         frame = self._resolve_train_frame(data) if data is not None else None
         if frame is not None and hasattr(frame, "columns"):
             return str(EngineRegistry.resolve(frame).name)
-        return get_settings().SKYULF_ENGINE
+        return get_settings().AUTOML_ENGINE
 
     @staticmethod
     def _numeric_feature_columns(train_frame: Any, columns: list[str]) -> list[str]:
@@ -438,7 +438,7 @@ class NodeRunnersMixin:
 
         ``numeric_only`` mirrors clustering models (e.g. K-Means) dropping
         non-numeric columns before fitting — see ``_select_numeric_features``
-        in ``skyulf.modeling.clustering`` — so the persisted list matches
+        in ``automl.modeling.clustering`` — so the persisted list matches
         exactly what the model was fit on. ``exclude_columns`` additionally
         drops named columns (e.g. a clustering "reference column") regardless
         of dtype, since those are excluded by name, not by numeric-ness.
@@ -669,7 +669,7 @@ class NodeRunnersMixin:
         Maps every user-chosen hyperparameter to a single-item search-space
         list (``{"n_estimators": [50]}``) rather than leaving the search
         space empty — proven necessary by the Phase 2b characterization
-        tests in ``skyulf-core/tests/test_tuning_engine.py``
+        tests in ``automl-core/tests/test_tuning_engine.py``
         (``test_empty_search_space_silently_ignores_user_hyperparams``): an
         empty search space silently falls back to the calculator's built-in
         defaults instead of the hyperparameters the user actually chose.
@@ -777,7 +777,7 @@ class NodeRunnersMixin:
         """
         # Clustering (segmentation) nodes have no target column to predict —
         # `""` is the established "no target" sentinel `_get_input`/`_extract_xy`
-        # already understand (see `skyulf.modeling.base.StatefulEstimator._extract_xy`).
+        # already understand (see `automl.modeling.base.StatefulEstimator._extract_xy`).
         target_col = node.params.get("target_column") or ""
         data = self._get_training_input(node, target_col)
 
@@ -1041,7 +1041,7 @@ class NodeRunnersMixin:
         engine to a single, user-chosen-hyperparameter candidate (built by
         ``_build_fixed_run_params``) — proven equivalent to a direct
         ``calculator.fit()`` call by the Phase 2b characterization tests in
-        ``skyulf-core/tests/test_tuning_engine.py``.
+        ``automl-core/tests/test_tuning_engine.py``.
         """
         # Input: SplitDataset — supports multiple inputs via merge. Fixed mode
         # reuses Basic Training's Model-artifact safety check; tuned mode

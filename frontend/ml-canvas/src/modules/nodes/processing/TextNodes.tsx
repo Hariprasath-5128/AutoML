@@ -244,7 +244,7 @@ const SentenceEmbedderSettings: React.FC<NodeSettingsProps<SentenceEmbedderConfi
         >
           <InfoBox
             defaultOpen={isExpanded ?? false}
-            text="Encodes text into dense semantic embeddings using a sentence-transformers model. Requires the optional 'sentence-transformers' package on the backend (install skyulf[nlp])."
+            text="Encodes text into dense semantic embeddings using a sentence-transformers model. Requires the optional 'sentence-transformers' package on the backend (install automl[nlp])."
           />
 
           <div>

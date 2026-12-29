@@ -1,6 +1,6 @@
-# Data Splitting Strategies in Skyulf Pipeline
+# Data Splitting Strategies in AutoML Pipeline
 
-This document explains the two supported workflows for splitting data within the Skyulf ML Pipeline and their implications for **Data Leakage**.
+This document explains the two supported workflows for splitting data within the AutoML ML Pipeline and their implications for **Data Leakage**.
 
 ## Overview
 
@@ -8,7 +8,7 @@ In machine learning, there are two common sequences for preparing data for model
 1.  **Separate X/y first**, then split into Train/Test sets.
 2.  **Split rows into Train/Test first**, then separate X/y.
 
-Both methods are mathematically valid, but they have different implications for data safety and pipeline architecture. Skyulf supports both.
+Both methods are mathematically valid, but they have different implications for data safety and pipeline architecture. AutoML supports both.
 
 ---
 
@@ -50,9 +50,9 @@ This is the preferred approach for robust production pipelines and ETL processes
 
 ---
 
-## How Skyulf Handles This
+## How AutoML Handles This
 
-The Skyulf engine (`core/ml_pipeline`) is designed to support **both** workflows seamlessly.
+The AutoML engine (`core/ml_pipeline`) is designed to support **both** workflows seamlessly.
 
 *   **Smart Splitters:** The `TrainTestSplitter` and `FeatureTargetSplitter` nodes detect the shape of the incoming data.
     *   If they receive a Table, they split it.

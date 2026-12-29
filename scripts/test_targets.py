@@ -12,9 +12,9 @@ affected  Changed files from ``git diff --name-only <base>`` plus untracked file
           - a changed test file runs itself, and any module in a tests directory
             also selects the test files importing it by name
             (``from test_databricks_bundle_generation import``);
-          - a Python module under skyulf-core/skyulf/ or backend/ selects the test
-            files that name its dotted path (``skyulf.inference.spark`` or
-            ``from skyulf.inference import spark``);
+          - a Python module under automl-core/automl/ or backend/ selects the test
+            files that name its dotted path (``automl.inference.spark`` or
+            ``from automl.inference import spark``);
           - a template file selects the tests naming its rendered path
             (``src/tools/preview.py``) plus the render snapshots; schema sources
             also select the schema build test;
@@ -36,9 +36,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TEST_ROOTS = ("tests/", "skyulf-core/tests/")
-PLATFORMS = "skyulf-core/tests/integration/platforms"
-TEMPLATE = "skyulf-core/templates/databricks/"
+TEST_ROOTS = ("tests/", "automl-core/tests/")
+PLATFORMS = "automl-core/tests/integration/platforms"
+TEMPLATE = "automl-core/templates/databricks/"
 RENDERED = "template/{{.project_name}}/"
 SNAPSHOTS = f"{PLATFORMS}/test_databricks_render_snapshots.py"
 SCHEMA_TESTS = (f"{PLATFORMS}/test_databricks_schema_build.py",)
@@ -46,18 +46,18 @@ SMOKE_TESTS = (
     *SCHEMA_TESTS,
     f"{PLATFORMS}/test_databricks_documentation_contracts.py",
     f"{PLATFORMS}/test_training_config_documentation.py",
-    "skyulf-core/tests/unit/test_registry_admission.py",
+    "automl-core/tests/unit/test_registry_admission.py",
     SNAPSHOTS,
 )
 FULL_COMMANDS = (
-    "python skyulf-core/templates/databricks/build_schema.py --check",
-    "ruff check . && ruff format --check backend skyulf-core tests run_skyulf.py celery_worker.py",
-    "ty check backend skyulf-core/skyulf skyulf-core/tests run_skyulf.py celery_worker.py",
-    "pytest tests  # backend, once per SKYULF_ENGINE=polars|pandas",
-    "python .github/scripts/run_core_shard.py --shard-index N --shard-count 8 skyulf-core/tests",
-    "pytest skyulf-core/tests/spark -o addopts=  # with requirements-spark.txt",
-    "python skyulf-core/templates/databricks/build_example_project.py --check",
-    f"SKYULF_BUNDLE_OFFLINE_CLI=1 pytest {SNAPSHOTS}",
+    "python automl-core/templates/databricks/build_schema.py --check",
+    "ruff check . && ruff format --check backend automl-core tests run_automl.py celery_worker.py",
+    "ty check backend automl-core/automl automl-core/tests run_automl.py celery_worker.py",
+    "pytest tests  # backend, once per AUTOML_ENGINE=polars|pandas",
+    "python .github/scripts/run_core_shard.py --shard-index N --shard-count 8 automl-core/tests",
+    "pytest automl-core/tests/spark -o addopts=  # with requirements-spark.txt",
+    "python automl-core/templates/databricks/build_example_project.py --check",
+    f"AUTOML_BUNDLE_OFFLINE_CLI=1 pytest {SNAPSHOTS}",
 )
 
 
@@ -93,7 +93,7 @@ def read_test_files() -> dict[str, str]:
 def _module_pattern(path: str) -> re.Pattern[str] | None:
     """Match the dotted import of a library or backend module, or None for other files."""
     parts = Path(path).with_suffix("").parts
-    if parts[:2] == ("skyulf-core", "skyulf"):
+    if parts[:2] == ("automl-core", "automl"):
         parts = parts[1:]
     elif parts[0] != "backend":
         return None
@@ -156,8 +156,8 @@ def _run(command: list[str]) -> int:
     print("+", " ".join(command), flush=True)
     environment = os.environ.copy()
     # Templates render offline when the CLI is installed and no profile was chosen.
-    if shutil.which("databricks") and not environment.get("SKYULF_BUNDLE_CLI_TEST_PROFILE"):
-        environment.setdefault("SKYULF_BUNDLE_OFFLINE_CLI", "1")
+    if shutil.which("databricks") and not environment.get("AUTOML_BUNDLE_CLI_TEST_PROFILE"):
+        environment.setdefault("AUTOML_BUNDLE_OFFLINE_CLI", "1")
     return subprocess.run(command, cwd=ROOT, env=environment, check=False).returncode
 
 

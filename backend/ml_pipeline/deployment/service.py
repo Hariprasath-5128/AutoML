@@ -21,10 +21,10 @@ from backend.ml_pipeline._services.prediction_utils import extract_target_label_
 from backend.ml_pipeline.artifacts.factory import ArtifactFactory
 from backend.ml_pipeline.artifacts.s3 import S3ArtifactStore
 from backend.utils import sanitize_for_log
-from skyulf.core.validation import prediction_row_count, validate_prediction_rows
-from skyulf.engines.sklearn_bridge import SklearnBridge
-from skyulf.preprocessing.pipeline import FeatureEngineer
-from skyulf.preprocessing.time_series.history import TemporalHistorySession
+from automl.core.validation import prediction_row_count, validate_prediction_rows
+from automl.engines.sklearn_bridge import SklearnBridge
+from automl.preprocessing.pipeline import FeatureEngineer
+from automl.preprocessing.time_series.history import TemporalHistorySession
 
 logger = logging.getLogger(__name__)
 
@@ -432,7 +432,7 @@ class DeploymentService:
         SklearnBridge.validate_features(X_transformed)
         try:
             if thresholds is not None:
-                from skyulf.modeling import apply_thresholds
+                from automl.modeling import apply_thresholds
 
                 y_proba = estimator.predict_proba(X_transformed)
                 # apply_thresholds requires dict keys that exactly match

@@ -28,7 +28,7 @@ class TestFileSystemCatalog:
         # is covered by tests/integration/test_catalog_polars_ingestion.py.
         from backend.config import get_settings
 
-        monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas", raising=False)
+        monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas", raising=False)
 
     @pytest.fixture
     def catalog(self):

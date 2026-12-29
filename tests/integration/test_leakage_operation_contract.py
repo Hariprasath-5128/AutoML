@@ -14,7 +14,7 @@ from tests.integration.test_leakage_submission import (
 _FIXTURE = json.loads(
     (
         Path(__file__).resolve().parents[2]
-        / "skyulf-core/tests/test_cases/leakage/operation_modes.json"
+        / "automl-core/tests/test_cases/leakage/operation_modes.json"
     ).read_text(encoding="utf-8")
 )
 _CASES = [case for case in _FIXTURE["cases"] if case["transformer"] != "UnknownLeakagePlugin"]

@@ -1,7 +1,7 @@
 """The EDA job body: load a dataset, profile it, persist the profile.
 
 ``run_eda_analysis`` is the whole job — resolve the ``DataSource`` file path, load
-it (polars forced), run ``skyulf``'s ``EDAAnalyzer`` over the frame and store the
+it (polars forced), run ``automl``'s ``EDAAnalyzer`` over the frame and store the
 resulting profile on ``EDAReport`` as JSON. Each fallible step marks the report
 ``FAILED`` with the reason and returns rather than raising, because both callers
 are background tasks with nobody left to propagate to.
@@ -23,7 +23,7 @@ from backend.config import get_settings
 from backend.database.models import DataSource, EDAReport, get_database_session
 from backend.services.data_service import DataService
 from backend.utils.file_utils import extract_file_path_from_source
-from skyulf.profiling.analyzer import EDAAnalyzer
+from automl.profiling.analyzer import EDAAnalyzer
 
 logger = logging.getLogger(__name__)
 

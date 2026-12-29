@@ -629,7 +629,7 @@ def extract_job_details(
 
 @lru_cache(maxsize=1)
 def model_registry_tags() -> dict[str, list[str]]:
-    """Cache `{model_type_id: tags}` for every skyulf-core registered model node.
+    """Cache `{model_type_id: tags}` for every automl-core registered model node.
 
     Imported lazily to avoid a module-load cycle with the meta router.
     """

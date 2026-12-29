@@ -19,7 +19,7 @@ describe('describeAutosaveUnavailable (CAN-003)', () => {
     const result = describeAutosaveUnavailable({ status: 'corrupt' });
     expect(result?.status).toBe('corrupt');
     expect(result?.message).toMatch(/corrupted/i);
-    expect(result?.message).not.toMatch(/localStorage|JSON|skyulf:canvas/i);
+    expect(result?.message).not.toMatch(/localStorage|JSON|automl:canvas/i);
   });
 
   it('explains a version-mismatched snapshot', () => {

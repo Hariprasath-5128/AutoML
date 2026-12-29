@@ -15,8 +15,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.config.base import Settings
-from backend.exceptions.core import SkyulfException
-from backend.exceptions.handlers import generic_http_exception_handler, skyulf_exception_handler
+from backend.exceptions.core import AutoMLException
+from backend.exceptions.handlers import generic_http_exception_handler, automl_exception_handler
 from backend.main import app
 from backend.middleware.rate_limiter import limiter
 
@@ -114,7 +114,7 @@ def test_health_endpoint_reports_environment_name(client, monkeypatch):
 # ── Exception handler traceback source ───────────────────────────────────
 
 
-async def _run_skyulf_handler_with_poisoned_ambient_exc_info():
+async def _run_automl_handler_with_poisoned_ambient_exc_info():
     """Poison sys.exc_info() with an unrelated exception, then invoke the handler
     with a *different*, fresh exception and verify the recorded traceback matches
     the fresh exception, not the poisoned ambient one.
@@ -127,8 +127,8 @@ async def _run_skyulf_handler_with_poisoned_ambient_exc_info():
 
     # Step 2: raise+catch a fresh, distinct exception to hand to the handler.
     try:
-        raise SkyulfException(message="fresh exception - SHOULD appear in traceback")
-    except SkyulfException as fresh_exc:
+        raise AutoMLException(message="fresh exception - SHOULD appear in traceback")
+    except AutoMLException as fresh_exc:
         captured = {}
 
         async def fake_record_error(**kwargs):
@@ -140,7 +140,7 @@ async def _run_skyulf_handler_with_poisoned_ambient_exc_info():
         handlers_module._record_error = fake_record_error
         try:
             request = _make_fake_request()
-            await skyulf_exception_handler(request, fresh_exc)
+            await automl_exception_handler(request, fresh_exc)
         finally:
             handlers_module._record_error = original_record_error
 
@@ -165,9 +165,9 @@ def _make_fake_request():
 
 
 @pytest.mark.asyncio
-async def test_skyulf_handler_uses_fresh_exception_traceback_not_ambient():
+async def test_automl_handler_uses_fresh_exception_traceback_not_ambient():
     """Regression test for the ambient sys.exc_info() traceback bug."""
-    captured, fresh_exc = await _run_skyulf_handler_with_poisoned_ambient_exc_info()
+    captured, fresh_exc = await _run_automl_handler_with_poisoned_ambient_exc_info()
 
     assert "message" in captured
     assert captured["message"] == "fresh exception - SHOULD appear in traceback"
@@ -178,7 +178,7 @@ async def test_skyulf_handler_uses_fresh_exception_traceback_not_ambient():
         traceback.format_exception(type(fresh_exc), fresh_exc, fresh_exc.__traceback__)
     )
     assert captured["traceback"] == expected_tb
-    assert "SkyulfException" in captured["traceback"]
+    assert "AutoMLException" in captured["traceback"]
 
 
 @pytest.mark.asyncio

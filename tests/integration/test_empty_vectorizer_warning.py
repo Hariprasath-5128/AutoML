@@ -17,7 +17,7 @@ def test_empty_vocabulary_preserves_data_and_reaches_node_warnings(
     node_type: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Preview must return a usable result and a node-tagged warning for an empty vocabulary."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas")
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas")
     source = pd.DataFrame({"text": ["the and", "is of"], "value": [3, 7], "target": [0, 1]})
     csv_path = tmp_path / "text.csv"
     source.to_csv(csv_path, index=False)

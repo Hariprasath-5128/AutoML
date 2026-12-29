@@ -18,9 +18,9 @@ test('a saved invalid search draft stays blocked after reload and an intentional
   await page.route('**/api/pipeline/run', route => { submissions += 1; return route.fulfill({ json: {} }); });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const dataset = state.addNode('dataset_node', { x: 0, y: 0 }, { datasetId: 'data', datasetName: 'Data' });
     const config = JSON.parse(JSON.stringify({ run_mode: 'advanced', model_type: 'random_forest_classifier', target_column: 'target',
@@ -52,9 +52,9 @@ test('clearing a real split ratio blocks execution and its issue focuses the inv
   await page.route('**/api/pipeline/preview', route => { submissions += 1; return route.fulfill({ json: {} }); });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const dataset = state.addNode('dataset_node', { x: 0, y: 0 }, { datasetId: 'data', datasetName: 'Data' });
     const split = state.addNode('TrainTestSplitter', { x: 260, y: 0 });

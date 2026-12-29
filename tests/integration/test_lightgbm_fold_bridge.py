@@ -18,7 +18,7 @@ from backend.ml_pipeline.deployment.service import DeploymentService
 @pytest.mark.parametrize("model_type", ["lgbm_classifier", "lgbm_regressor"])
 def test_polars_imputation_then_lightgbm_trains_and_replays(tmp_path, monkeypatch, model_type):
     """A normal canvas learner before LightGBM must not trigger a read-only feature-name error."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars")
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars")
     rng = np.random.default_rng(42)
     x = rng.normal(size=120)
     frame = pd.DataFrame({"x": x, "z": rng.normal(size=120), "target": (x > 0).astype(int)})

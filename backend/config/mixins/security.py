@@ -81,7 +81,7 @@ class SecurityMixin:
     API_DOCS_ENABLE_FILTER: bool = True
     API_DOCS_ENABLE_TRY_IT_OUT: bool = True
     API_DOCS_SERVERS: list[str] = []
-    API_CONTACT_NAME: str | None = "Skyulf Support"
+    API_CONTACT_NAME: str | None = "AutoML Support"
     API_CONTACT_EMAIL: str | None = None
     API_CONTACT_URL: str | None = None
     API_TOS_URL: str | None = None

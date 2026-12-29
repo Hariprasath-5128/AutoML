@@ -11,11 +11,11 @@ async function prepareVectorizers(page: Page, width: number) {
     rating: { name: 'rating', dtype: 'int64' },
   } } }));
   await page.setViewportSize({ width, height: 900 });
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'light'));
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   return page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const dataset = state.addNode('dataset_node', { x: 0, y: 100 });
     state.updateNodeData(dataset, { datasetId: 'reviews-demo', datasetName: 'Reviews' });
@@ -24,7 +24,7 @@ async function prepareVectorizers(page: Page, width: number) {
       state.onConnect({ source: dataset, sourceHandle: 'data', target: id, targetHandle: 'in' });
       return id;
     });
-    state.onNodesChange(window.__skyulfTest!.graphStore.getState().nodes.map(node => ({
+    state.onNodesChange(window.__automlTest!.graphStore.getState().nodes.map(node => ({
       id: node.id, type: 'select', selected: node.id === ids[0],
     })));
     return { count: ids[0]!, tfidf: ids[1]!, hashing: ids[2]! };
@@ -34,7 +34,7 @@ async function prepareVectorizers(page: Page, width: number) {
 /** Revisit settings through the same graph selection action as a canvas click. */
 async function selectNode(page: Page, id: string) {
   await page.evaluate(id => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.onNodesChange(state.nodes.map(node => ({ id: node.id, type: 'select', selected: node.id === id })));
   }, id);
 }

@@ -8,9 +8,9 @@ async function seed(page: Page, types: string[], edges: unknown[] = []) {
   await page.route('**/api/pipeline/hyperparameters/*', route => route.fulfill({ json: [] }));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(({ types, edges }) => {
-    const store = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore;
+    const store = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore;
     const state = store.getState();
     (state.setGraph as (nodes: unknown[], edges: unknown[]) => void)([], []);
     types.forEach((type, index) => (state.addNode as (type: string, position: unknown) => string)(type, { x: index === 0 ? 0 : 400, y: index > 1 ? 240 : 0 }));
@@ -45,7 +45,7 @@ test('keyboard next-step insertion groups active split ports and undoes both nod
   await expect(page.locator('.react-flow__edge')).toHaveCount(1);
   await expect(page.locator('.react-flow').locator('..')).toBeFocused();
   const handles = await page.evaluate(() => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => { edges: { sourceHandle: string }[] } } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => { edges: { sourceHandle: string }[] } } } }).__automlTest.graphStore.getState();
     return state.edges.map(edge => edge.sourceHandle);
   });
   expect(handles).toEqual(['train']);
@@ -144,7 +144,7 @@ test('reverse dragging explains a cycle and does not commit the rejected edge', 
 
 test('model suggestions stay bounded in a dark laptop and disappear in read-only mode', async ({ page }) => {
   // Model output offers only compatible steps, and resizing must close mutation UI.
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'dark'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'dark'));
   await seed(page, ['classification']);
   await page.setViewportSize({ width: 1100, height: 800 });
   await page.locator('.react-flow__controls-fitview').click();
@@ -176,7 +176,7 @@ for (const split of [
     page.on('dialog', dialog => { void dialog.accept(); });
     await seed(page, [split.type, 'imputation_node']);
     const updateValidation = async (value: number) => page.evaluate(value => {
-      const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => { updateNodeData: (id: string, data: unknown) => void } } } }).__skyulfTest.graphStore.getState();
+      const state = (window as unknown as { __automlTest: { graphStore: { getState: () => { updateNodeData: (id: string, data: unknown) => void } } } }).__automlTest.graphStore.getState();
       state.updateNodeData('node-0', { validation_size: value });
     }, value);
     if (split.type === 'TrainTestSplitter') await updateValidation(0.1);
@@ -254,7 +254,7 @@ for (const split of [
     await page.keyboard.press('Control+z');
     await expect(page.locator('[data-split-handle]')).toHaveCount(split.handles.length);
     await page.evaluate(() => {
-      const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => { onNodesChange: (changes: unknown[]) => void } } } }).__skyulfTest.graphStore.getState();
+      const state = (window as unknown as { __automlTest: { graphStore: { getState: () => { onNodesChange: (changes: unknown[]) => void } } } }).__automlTest.graphStore.getState();
       state.onNodesChange(['node-0', 'node-1'].map(id => ({ id, type: 'select', selected: true })));
     });
     await page.locator('.react-flow').locator('..').focus();

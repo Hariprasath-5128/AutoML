@@ -7,7 +7,7 @@ quickly traceable.
 import pandas as pd
 
 from backend.ml_pipeline._execution.summary import build_summary
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 # ---------------------------------------------------------------------------
 # Snapshot / loaders / unknown family — pure shape line

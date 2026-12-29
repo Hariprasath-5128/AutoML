@@ -130,7 +130,7 @@ describe('useKeyboardShortcuts', () => {
   });
 
   it('exports stable custom-event names', () => {
-    expect(RUN_PREVIEW_EVENT).toBe('skyulf:run-preview');
-    expect(SHOW_SHORTCUTS_EVENT).toBe('skyulf:show-shortcuts');
+    expect(RUN_PREVIEW_EVENT).toBe('automl:run-preview');
+    expect(SHOW_SHORTCUTS_EVENT).toBe('automl:show-shortcuts');
   });
 });

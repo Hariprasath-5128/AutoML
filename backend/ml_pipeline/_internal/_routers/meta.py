@@ -23,17 +23,17 @@ from backend.database.models import (
     Deployment,
     TrainingJob,
 )
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.ml_pipeline._internal._advisor import AnalysisProfile, DataProfiler
 from backend.ml_pipeline._internal._code_only_nodes import code_only_step_types
 from backend.ml_pipeline._internal._schemas import RegistryItem
 from backend.ml_pipeline.constants import StepType
 from backend.utils.file_utils import extract_file_path_from_source
-from skyulf.modeling.hyperparameters import (
+from automl.modeling.hyperparameters import (
     get_default_search_space,
     get_hyperparameters,
 )
-from skyulf.registry import NodeRegistry as SkyulfRegistry
+from automl.registry import NodeRegistry as AutoMLRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ router = APIRouter(tags=["ML Pipeline"])
 
 @lru_cache(maxsize=1)
 def _build_node_registry() -> list[RegistryItem]:
-    """Merge the static DATA_LOADER entry with all skyulf-core registered nodes.
+    """Merge the static DATA_LOADER entry with all automl-core registered nodes.
 
     Result is cached so the dict scan runs only once per process lifetime.
     """
@@ -57,7 +57,7 @@ def _build_node_registry() -> list[RegistryItem]:
     ]
     dynamic: list[RegistryItem] = []
     seen_ids: set[str] = set()
-    all_metadata = SkyulfRegistry.get_all_metadata()
+    all_metadata = AutoMLRegistry.get_all_metadata()
     # Reverse map: logical node id -> extra registration names (aliases).
     # Dedupe below keeps one card per id, but saved graphs may reference a
     # node by any of its registration names, so expose them all.
@@ -74,7 +74,7 @@ def _build_node_registry() -> list[RegistryItem]:
         if "id" not in item_data:
             item_data["id"] = node_id
         item_id = item_data["id"]
-        # Some skyulf-core nodes are registered under multiple aliases for
+        # Some automl-core nodes are registered under multiple aliases for
         # backward-compatible calculator/applier lookup (e.g.
         # "Split"/"TrainTestSplitter", "PolynomialFeatures"/"PolynomialFeaturesNode"),
         # all sharing the same underlying metadata id. Without this guard,
@@ -185,7 +185,7 @@ def _profile_from_sample(ds: Any, dataset_id: int) -> Any:
         raise
     except Exception:
         logger.exception("Failed to profile dataset %s", dataset_id)
-        raise SkyulfException(message="Failed to profile dataset") from None
+        raise AutoMLException(message="Failed to profile dataset") from None
 
 
 @router.get("/datasets/{dataset_id}/schema", response_model=AnalysisProfile)

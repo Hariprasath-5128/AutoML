@@ -4,23 +4,23 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from skyulf.preprocessing.bucketing import KBinsDiscretizerApplier, KBinsDiscretizerCalculator
-from skyulf.preprocessing.cleaning import TextCleaningApplier, TextCleaningCalculator
+from automl.preprocessing.bucketing import KBinsDiscretizerApplier, KBinsDiscretizerCalculator
+from automl.preprocessing.cleaning import TextCleaningApplier, TextCleaningCalculator
 
 # --- Import All Nodes ---
-from skyulf.preprocessing.drop_and_missing import DropMissingRowsApplier, DropMissingRowsCalculator
-from skyulf.preprocessing.encoding import OneHotEncoderApplier, OneHotEncoderCalculator
-from skyulf.preprocessing.feature_generation import (
+from automl.preprocessing.drop_and_missing import DropMissingRowsApplier, DropMissingRowsCalculator
+from automl.preprocessing.encoding import OneHotEncoderApplier, OneHotEncoderCalculator
+from automl.preprocessing.feature_generation import (
     PolynomialFeaturesApplier,
     PolynomialFeaturesCalculator,
 )
-from skyulf.preprocessing.feature_selection import (
+from automl.preprocessing.feature_selection import (
     VarianceThresholdApplier,
     VarianceThresholdCalculator,
 )
-from skyulf.preprocessing.imputation import SimpleImputerApplier, SimpleImputerCalculator
-from skyulf.preprocessing.outliers import ZScoreApplier, ZScoreCalculator
-from skyulf.preprocessing.scaling import StandardScalerApplier, StandardScalerCalculator
+from automl.preprocessing.imputation import SimpleImputerApplier, SimpleImputerCalculator
+from automl.preprocessing.outliers import ZScoreApplier, ZScoreCalculator
+from automl.preprocessing.scaling import StandardScalerApplier, StandardScalerCalculator
 
 
 def generate_dataset(n_rows: int = 100_000):

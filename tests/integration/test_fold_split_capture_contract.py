@@ -8,7 +8,7 @@ from backend.data.catalog import FileSystemCatalog
 from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.modeling.base import extract_xy
+from automl.modeling.base import extract_xy
 
 
 def _engine(tmp_path, *, repeated=False):

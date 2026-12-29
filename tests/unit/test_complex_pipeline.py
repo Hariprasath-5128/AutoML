@@ -6,21 +6,21 @@ import pandas as pd
 import pytest
 
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.data.dataset import SplitDataset
-from skyulf.preprocessing.base import StatefulTransformer
+from automl.data.dataset import SplitDataset
+from automl.preprocessing.base import StatefulTransformer
 
 # Import nodes
-from skyulf.preprocessing.casting import CastingApplier, CastingCalculator
-from skyulf.preprocessing.encoding import OneHotEncoderApplier, OneHotEncoderCalculator
-from skyulf.preprocessing.feature_selection import (
+from automl.preprocessing.casting import CastingApplier, CastingCalculator
+from automl.preprocessing.encoding import OneHotEncoderApplier, OneHotEncoderCalculator
+from automl.preprocessing.feature_selection import (
     VarianceThresholdApplier,
     VarianceThresholdCalculator,
 )
-from skyulf.preprocessing.imputation import (
+from automl.preprocessing.imputation import (
     SimpleImputerApplier,
     SimpleImputerCalculator,
 )
-from skyulf.preprocessing.scaling import StandardScalerApplier, StandardScalerCalculator
+from automl.preprocessing.scaling import StandardScalerApplier, StandardScalerCalculator
 
 
 @pytest.fixture

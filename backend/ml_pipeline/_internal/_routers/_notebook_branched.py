@@ -15,7 +15,7 @@ from ._notebook_builders import (
     _NodeIn,
     _PipelineIn,
     _to_py_literal,
-    build_skyulf_config,
+    build_automl_config,
     code_cell,
     compact_load_cells,
     config_fingerprint,
@@ -201,7 +201,7 @@ def _compact_branch_summary_md(
         f"_Auto-exported from the AutoML canvas. "
         f"Config fingerprint: `{config_fingerprint(cfg)}`._\n\n"
         f"This pipeline has **{len(terminals)} training branches**. Each branch builds "
-        f"its own `SkyulfPipeline`, fits on the same training frame, and saves "
+        f"its own `AutoMLPipeline`, fits on the same training frame, and saves "
         f"its artifact independently — deploy / score each model separately.\n\n"
         f"**Branches:**\n{items}\n"
     )
@@ -226,7 +226,7 @@ def _compact_branch_cells(
     _loader, preprocess, feat_target, train_test, model = classified
     target_col = _compact_branch_target(model, feat_target, train_test)
     full_chain = nb.training_chain(preprocess, feat_target, train_test)
-    cfg_dict = build_skyulf_config(full_chain, model)
+    cfg_dict = build_automl_config(full_chain, model)
     config_json = _to_py_literal(cfg_dict)
     var = f"pipeline_{letter}"
     algo = nb._model_algorithm(model) if model is not None else "none"
@@ -236,21 +236,21 @@ def _compact_branch_cells(
         md_cell(
             f"## {section_no}. Branch {letter} — `{algo}`{target_note}\n\n"
             f"Preprocessing: {step_names}.\n"
-            f"Builds a `SkyulfPipeline`, fits it on the full frame, and saves to "
-            f"`skyulf_pipeline_{letter}.pkl`.\n"
+            f"Builds a `AutoMLPipeline`, fits it on the full frame, and saves to "
+            f"`automl_pipeline_{letter}.pkl`.\n"
         ),
         code_cell(f"{var}_config = {config_json}\n"),
         code_cell(
             f"BRANCH_{letter}_TARGET = {target_col!r}  # target column for this branch\n"
-            f"{var} = SkyulfPipeline({var}_config)\n"
+            f"{var} = AutoMLPipeline({var}_config)\n"
             f"{var}_metrics = {var}.fit(df, target_column=BRANCH_{letter}_TARGET)\n"
             f"_summarize_metrics({var}_metrics).style.format('{{:.4f}}', na_rep='-')"
             f".background_gradient(cmap='RdYlGn', axis=0)"
             f".set_caption('Branch {letter} \u2014 train vs test')\n"
         ),
         code_cell(
-            f'{var}.save("skyulf_pipeline_{letter}.pkl")\n'
-            f'# loaded_{letter} = SkyulfPipeline.load("skyulf_pipeline_{letter}.pkl")\n'
+            f'{var}.save("automl_pipeline_{letter}.pkl")\n'
+            f'# loaded_{letter} = AutoMLPipeline.load("automl_pipeline_{letter}.pkl")\n'
             f"# loaded_{letter}.predict(new_df)\n"
         ),
     ]
@@ -261,7 +261,7 @@ def _inference_snippet(letters: list[str]) -> dict[str, Any]:
         "# Choose the branch with the best metrics and load its artifact:\n"
         "# new_df = pd.read_csv('new_data.csv')\n"
         + "".join(
-            f'# pred_{l} = SkyulfPipeline.load("skyulf_pipeline_{l}.pkl").predict(new_df)\n'
+            f'# pred_{l} = AutoMLPipeline.load("automl_pipeline_{l}.pkl").predict(new_df)\n'
             for l in letters  # noqa: E741
         )
     )
@@ -321,7 +321,7 @@ def _compact_compare_predict_cells(letters: list[str], base_section: int) -> lis
 
 
 def build_compact_branched(ctx: _CompactBranchCtx) -> dict[str, Any]:
-    """Compact notebook: one `SkyulfPipeline` per terminal model.
+    """Compact notebook: one `AutoMLPipeline` per terminal model.
 
     Accepts a :class:`_CompactBranchCtx` dataclass instead of many positional
     arguments to stay under the Codacy parameter-count limit.

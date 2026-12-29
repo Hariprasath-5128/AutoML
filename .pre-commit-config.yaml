@@ -19,9 +19,9 @@ exclude: |
     frontend/ml-canvas/dist/.*|
     .*\.min\.(js|css)|
     .*__snapshots__/.*\.ambr|
-    skyulf-core/templates/databricks/examples/nyctaxi/.*|
-    skyulf-core/templates/databricks/examples/real_data/(diagnostic_single|bike_demand_set|air_quality_no2)/.*|
-    skyulf-core/templates/databricks/examples/lakeflow/bronze_observations/.*
+    automl-core/templates/databricks/examples/nyctaxi/.*|
+    automl-core/templates/databricks/examples/real_data/(diagnostic_single|bike_demand_set|air_quality_no2)/.*|
+    automl-core/templates/databricks/examples/lakeflow/bronze_observations/.*
   )$
 
 repos:
@@ -29,9 +29,9 @@ repos:
     hooks:
       - id: databricks-template-schema
         name: Databricks template schema and model catalog are up to date
-        entry: uv run --no-sync python skyulf-core/templates/databricks/build_schema.py --check
+        entry: uv run --no-sync python automl-core/templates/databricks/build_schema.py --check
         language: system
-        files: ^skyulf-core/(templates/databricks/(schema/.*\.json|build_(schema|model_spaces)\.py|databricks_template_schema\.json|library/model_search_space\.tmpl)|skyulf/modeling/hyperparameters/.*\.py)$
+        files: ^automl-core/(templates/databricks/(schema/.*\.json|build_(schema|model_spaces)\.py|databricks_template_schema\.json|library/model_search_space\.tmpl)|automl/modeling/hyperparameters/.*\.py)$
         pass_filenames: false
       - id: trailing-whitespace
         name: trim trailing whitespace
@@ -75,16 +75,16 @@ repos:
     hooks:
       - id: lizard-complexity
         name: Lizard complexity (backend and Core, CCN 10)
-        entry: uv run --no-sync lizard backend skyulf-core/skyulf --CCN 10 -w
+        entry: uv run --no-sync lizard backend automl-core/automl --CCN 10 -w
         language: system
-        files: ^(backend/.*\.py|skyulf-core/skyulf/.*\.py|\.pre-commit-config\.yaml)$
+        files: ^(backend/.*\.py|automl-core/automl/.*\.py|\.pre-commit-config\.yaml)$
         pass_filenames: false
       - id: ty
         name: ty (type check)
         # Mirrors the CI "Type check (ty)" step so type errors are caught on
         # commit, before CI. `uv tool run` fetches/runs ty without needing it
         # installed in the venv or on PATH.
-        entry: uv run ty check backend skyulf-core/skyulf skyulf-core/tests run_skyulf.py celery_worker.py
+        entry: uv run ty check backend automl-core/automl automl-core/tests run_automl.py celery_worker.py
         language: system
         types: [python]
         pass_filenames: false

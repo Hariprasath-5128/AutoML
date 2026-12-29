@@ -11,7 +11,7 @@
  */
 import type { Edge, Node } from '@xyflow/react';
 
-const LS_KEY = 'skyulf:canvas:autosave:v1';
+const LS_KEY = 'automl:canvas:autosave:v1';
 const SCHEMA_VERSION = 1;
 
 export interface CanvasSnapshot {

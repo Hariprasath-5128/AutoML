@@ -49,7 +49,7 @@ class LocalArtifactStore(ArtifactStore):
         staging = None
         try:
             with tempfile.NamedTemporaryFile(
-                dir=Path(path).parent, prefix=".skyulf-artifact-", suffix=".tmp", delete=False
+                dir=Path(path).parent, prefix=".automl-artifact-", suffix=".tmp", delete=False
             ) as stream:
                 staging = Path(stream.name)
                 joblib.dump(data, stream)
@@ -86,7 +86,7 @@ class LocalArtifactStore(ArtifactStore):
         files = [f.name for f in Path(self.base_path).iterdir()]
         keys = []
         for f in files:
-            if f.startswith(".skyulf-artifact-") and f.endswith(".tmp"):
+            if f.startswith(".automl-artifact-") and f.endswith(".tmp"):
                 continue
             if f.endswith(".joblib"):
                 keys.append(f[:-7])  # Remove .joblib

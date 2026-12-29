@@ -10,7 +10,7 @@ from sklearn.model_selection import train_test_split
 
 from backend.ml_pipeline._internal._routers import notebook_export as ne
 from backend.ml_pipeline._internal._routers._notebook_builders import _NodeIn, _PipelineIn
-from skyulf.pipeline import SkyulfPipeline
+from automl.pipeline import AutoMLPipeline
 
 
 @pytest.fixture
@@ -90,9 +90,9 @@ def test_notebook_train_only_preprocessing_and_reload_predictions(
     )
     for i in range(2 if branched else 1):
         suffix = f"_{chr(65 + i)}" if branched else ""
-        artifact = Path(f"skyulf_pipeline{suffix}.pkl")
+        artifact = Path(f"automl_pipeline{suffix}.pkl")
         assert artifact.is_file(), "Export must persist preprocessing and model together"
-        loaded = SkyulfPipeline.load(str(artifact))
+        loaded = AutoMLPipeline.load(str(artifact))
         pipeline = namespace[f"pipeline{suffix}"]
         train, _ = train_test_split(frame, test_size=0.25, random_state=17 + i)
         scaler = next(
@@ -164,7 +164,7 @@ def test_preprocessing_only_export_has_no_fake_prediction(mode, export_data, tmp
 @pytest.mark.parametrize("mode", ["full", "compact"])
 def test_tuning_refits_scaler_inside_each_fold(mode, export_data, tmp_path, monkeypatch):
     """A train-only outer fit is insufficient unless tuning also refits inside CV folds."""
-    from skyulf.preprocessing.scaling import standard
+    from automl.preprocessing.scaling import standard
 
     _, path = export_data
     row_counts = []
@@ -197,5 +197,5 @@ def test_parallel_training_keeps_both_model_paths(mode, export_data, tmp_path, m
     builder = ne._build_full_notebook if mode == "full" else ne._build_compact_notebook
     namespace = _execute(builder(cfg, "probe", "data.csv", path.as_posix()))
     for letter in "AB":
-        assert Path(f"skyulf_pipeline_{letter}.pkl").is_file()
+        assert Path(f"automl_pipeline_{letter}.pkl").is_file()
         assert len(namespace[f"pipeline_{letter}"].predict(frame[list("abcd")].head(3))) == 3

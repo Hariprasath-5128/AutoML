@@ -5,9 +5,9 @@ import sys
 
 # Add project root to path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../skyulf-core")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../automl-core")))
 
-from skyulf.registry import NodeRegistry
+from automl.registry import NodeRegistry
 
 
 def import_submodules(package_name):
@@ -23,9 +23,9 @@ def import_submodules(package_name):
     return results
 
 
-print("Importing skyulf modules...")
-import_submodules("skyulf.preprocessing")
-import_submodules("skyulf.modeling")
+print("Importing automl modules...")
+import_submodules("automl.preprocessing")
+import_submodules("automl.modeling")
 
 print("\nChecking Registry...")
 metadata = getattr(NodeRegistry, "_metadata", {})

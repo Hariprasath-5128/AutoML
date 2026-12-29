@@ -1,4 +1,4 @@
-# © 2025 Murat Unsal — Skyulf Project
+# © 2025 Murat Unsal — AutoML Project
 # Multi-stage Dockerfile with layer caching for fast rebuilds
 
 FROM python:3.12-slim AS base
@@ -12,7 +12,7 @@ RUN apt-get update && \
 
 # Install Python deps first (cached unless requirements change)
 COPY requirements.txt ./
-COPY skyulf-core/ ./skyulf-core/
+COPY automl-core/ ./automl-core/
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
@@ -23,10 +23,10 @@ COPY . .
 RUN mkdir -p logs uploads/data uploads/models exports/data exports/models exports/pipelines temp/processing
 
 # Add non-root user
-RUN adduser --disabled-password --gecos '' skyulfuser && \
-    chown -R skyulfuser:skyulfuser /app
+RUN adduser --disabled-password --gecos '' automluser && \
+    chown -R automluser:automluser /app
 
-USER skyulfuser
+USER automluser
 
 EXPOSE 8000
 

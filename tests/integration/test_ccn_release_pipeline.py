@@ -29,9 +29,9 @@ from backend.ml_pipeline._internal._routers.preview import (
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.deployment.service import DeploymentService
 from backend.monitoring.router import calculate_drift
-from skyulf.modeling.base import extract_xy
-from skyulf.pipeline.seal import artifact_digest
-from skyulf.preprocessing.scaling.standard import StandardScalerCalculator
+from automl.modeling.base import extract_xy
+from automl.pipeline.seal import artifact_digest
+from automl.preprocessing.scaling.standard import StandardScalerCalculator
 
 
 def _customer_data() -> pd.DataFrame:
@@ -168,8 +168,8 @@ async def pipeline_session(tmp_path):
 @pytest.fixture
 def trained_customer(tmp_path, monkeypatch, frame_engine, strategy, request):
     """Train from a real CSV and retain all fitted artifacts for downstream service checks."""
-    monkeypatch.setenv("SKYULF_ENGINE", frame_engine)
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", frame_engine)
+    monkeypatch.setenv("AUTOML_ENGINE", frame_engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", frame_engine)
     monkeypatch.setattr(get_settings(), "TUNING_N_JOBS", 1)
     scaler_fit_rows = []
     real_fit = StandardScalerCalculator.fit

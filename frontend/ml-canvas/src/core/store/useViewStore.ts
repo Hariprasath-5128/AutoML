@@ -8,7 +8,7 @@ type ViewType = 'canvas' | 'experiments' | 'inference';
 // `on`/`off` are explicit user overrides from the Navbar toggle.
 export type ReadOnlyOverride = 'auto' | 'on' | 'off';
 
-const PERF_OVERLAY_STORAGE_KEY = 'skyulf:perf-overlay-enabled';
+const PERF_OVERLAY_STORAGE_KEY = 'automl:perf-overlay-enabled';
 
 const readPerfOverlayPreference = (): boolean => {
   if (typeof window === 'undefined') return false;

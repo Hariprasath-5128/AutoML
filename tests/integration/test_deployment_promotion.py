@@ -18,7 +18,7 @@ from backend.database.models import Base, Deployment, TrainingJob
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.deployment import api as deployment_api
 from backend.ml_pipeline.deployment.service import DeploymentService
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.preprocessing.pipeline import FeatureEngineer
 
 
 @pytest_asyncio.fixture

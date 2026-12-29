@@ -8,7 +8,7 @@ export type UpdateFn = (patch: Partial<EnsembleConfig>) => void;
 
 export type Option = { label: string; value: string };
 
-// Base learners mirrored from skyulf.modeling.ensemble (BASE_ESTIMATORS_*).
+// Base learners mirrored from automl.modeling.ensemble (BASE_ESTIMATORS_*).
 // Optional boosters (xgboost / lightgbm) are omitted from this manual picker
 // (optional wheels) but are auto-detected when wired in from a model node.
 const CLF_OPTIONS: Option[] = [
@@ -75,7 +75,7 @@ export function defaultMetric(task: Task): string {
 
 /**
  * Infer the ML task from the target column's profile, mirroring the backend EDA
- * heuristic (`skyulf.profiling`): float → regression, boolean / string /
+ * heuristic (`automl.profiling`): float → regression, boolean / string /
  * categorical → classification, integer → classification only when it is
  * low-cardinality (reads as discrete class labels) otherwise regression.
  * Returns ``null`` when the dtype is unknown so callers keep the current task.

@@ -6,7 +6,7 @@ import pytest
 from sklearn.ensemble import RandomForestClassifier
 
 from backend.ml_pipeline.project_export.service import build_project
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.preprocessing.pipeline import FeatureEngineer
 from tests.integration.test_project_export import export_job, fitted_bundle
 from tests.integration.test_project_export_runtime import _fit_project, _write_runtime_project
 

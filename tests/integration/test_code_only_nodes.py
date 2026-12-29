@@ -41,7 +41,7 @@ def test_api_rejects_code_only_step_nested_in_feature_engineering():
 @pytest.mark.parametrize("runner", ["_run_transformer", "_run_feature_engineering"])
 def test_engine_rejects_code_only_steps_without_calling_them(tmp_path, monkeypatch, runner):
     """Configs that skip API validation (saved or queued jobs) are blocked before resolution."""
-    import skyulf.preprocessing.function_steps as function_steps
+    import automl.preprocessing.function_steps as function_steps
 
     def fail(_ref):
         """Fail if the engine reaches function resolution."""

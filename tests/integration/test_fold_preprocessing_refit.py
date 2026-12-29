@@ -490,12 +490,12 @@ def test_leakage_dominated_contrast_end_to_end(noise_target_csv, tmp_path):
     """
     from sklearn.model_selection import train_test_split
 
-    from skyulf.modeling.classification import (
+    from automl.modeling.classification import (
         LogisticRegressionApplier,
         LogisticRegressionCalculator,
     )
-    from skyulf.modeling.cross_validation import perform_cross_validation
-    from skyulf.preprocessing.encoding import WOEEncoderApplier, WOEEncoderCalculator
+    from automl.modeling.cross_validation import perform_cross_validation
+    from automl.preprocessing.encoding import WOEEncoderApplier, WOEEncoderCalculator
 
     # --- Leaky control: the pre-F-15 scoring discipline on the same CSV. ---
     frame = pd.read_csv(noise_target_csv)
@@ -1306,7 +1306,7 @@ def test_validation_split_refit_never_fits_on_validation_rows(tmp_path, monkeypa
     split, the chain fits only on train rows across holdout tuning and the
     post-tuning CV — a validation row never enters a fit.
     """
-    from skyulf.preprocessing.fold_adapter import FeatureEngineerFoldAdapter
+    from automl.preprocessing.fold_adapter import FeatureEngineerFoldAdapter
 
     rng = np.random.default_rng(17)
     n = 360

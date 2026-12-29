@@ -18,12 +18,12 @@ from backend.database.models import Base, TrainingJob
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.deployment.api import get_async_session, router
 from backend.ml_pipeline.deployment.service import DeploymentService
-from skyulf.pipeline import SkyulfPipeline
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.pipeline import AutoMLPipeline
+from automl.preprocessing.pipeline import FeatureEngineer
 
 
 class _FilteringEngineer:
-    """Represent a supported external transformer with no Skyulf prediction-mode keyword."""
+    """Represent a supported external transformer with no AutoML prediction-mode keyword."""
 
     def transform(self, frame):
         """Keep configured inliers, exposing legacy bundle cardinality loss."""
@@ -78,7 +78,7 @@ def _artifact(kind: str, engine: str) -> Any:
     if kind == "sorted_bundle":
         transformer = "RollingAggregate"
         params.update({"sort_by": "x", "window": 2, "min_periods": 1})
-    pipeline = SkyulfPipeline(
+    pipeline = AutoMLPipeline(
         {
             "preprocessing": [{"name": "outliers", "transformer": transformer, "params": params}],
             "modeling": {"type": "linear_regression"},

@@ -1,6 +1,6 @@
 """Environment-specific settings.
 
-© 2025 Murat Unsal — Skyulf Project
+© 2025 Murat Unsal — AutoML Project
 
 Subclasses of Settings that override defaults for development, production, and testing.
 Uses model_post_init to set overrides — avoids Pydantic "shadows parent" warnings.
@@ -24,8 +24,8 @@ _PROD_DEFAULTS: dict[str, Any] = {
     "DEBUG": False,
     "LOG_LEVEL": "INFO",
     "DB_ECHO": False,
-    "CORS_ORIGINS": ["https://www.skyulf.com", "https://app.yourdomain.com"],
-    "ALLOWED_HOSTS": ["skyulf.com", "app.yourdomain.com"],
+    "CORS_ORIGINS": ["https://www.automl.com", "https://app.yourdomain.com"],
+    "ALLOWED_HOSTS": ["automl.com", "app.yourdomain.com"],
 }
 
 _TEST_DEFAULTS: dict[str, Any] = {

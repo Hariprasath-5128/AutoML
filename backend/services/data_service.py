@@ -6,7 +6,7 @@ authenticated through ``storage_options`` rather than a separate code path.
 
 Because every frame entering the app arrives through here, this module is where
 the polars/pandas decision gets made; nothing downstream should reach for a
-reader directly, or the engine a ``skyulf`` node receives stops being predictable.
+reader directly, or the engine a ``automl`` node receives stops being predictable.
 """
 
 import logging
@@ -16,7 +16,7 @@ from typing import Any, cast
 import pandas as pd
 import polars as pl
 
-from skyulf.engines import get_engine
+from automl.engines import get_engine
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ class DataService:
 
         Returns:
             A DataFrame object (pl.DataFrame or pd.DataFrame) that is compatible
-            with SkyulfDataFrame protocol.
+            with AutoMLDataFrame protocol.
         """
         path_str = str(path)
 
@@ -150,7 +150,7 @@ class DataService:
 
     def _sample_from_loaded_data(self, data: Any, limit: int) -> Any:
         """Take the head of an already-loaded DataFrame/wrapper as a list of dicts."""
-        # Handle SkyulfWrapper
+        # Handle AutoMLWrapper
         if hasattr(data, "to_pandas"):  # Wrapper or Polars
             # If it's Polars
             if isinstance(data, pl.DataFrame):
@@ -166,7 +166,7 @@ class DataService:
         """Save a DataFrame to disk (Parquet preferred).
 
         Args:
-            data: The DataFrame (Polars, Pandas, or Skyulf wrapper).
+            data: The DataFrame (Polars, Pandas, or AutoML wrapper).
             path: Destination path.
         """
         path_str = str(path)
@@ -186,7 +186,7 @@ class DataService:
         if hasattr(data, "write_parquet"):
             data.write_parquet(path_str)
             return
-        # Unwrap a Skyulf engine wrapper via its public accessor so we write
+        # Unwrap a AutoML engine wrapper via its public accessor so we write
         # the native polars frame directly (replaces the old `._df` reach-in).
         native = data.to_native() if hasattr(data, "to_native") else data
         if hasattr(native, "write_parquet"):

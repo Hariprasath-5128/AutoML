@@ -1,6 +1,6 @@
 # ML Canvas
 
-This is the Frontend for the Skyulf.
+This is the Frontend for the AutoML.
 
 ## Getting Started
 (Instructions to be added after project initialization)

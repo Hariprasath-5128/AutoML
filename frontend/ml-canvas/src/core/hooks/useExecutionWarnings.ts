@@ -18,7 +18,7 @@ import type { PipelineLogEntry } from '../api/monitoring';
 import type { PreviewResponse, NodeWarning } from '../api/client';
 
 /** Dispatched to tell the notification bell to open itself. */
-export const OPEN_BELL_EVENT = 'skyulf:open-bell';
+export const OPEN_BELL_EVENT = 'automl:open-bell';
 
 /** Persist node failures in response order, followed by every soft warning. */
 function buildPipelineLogEntries(executionResult: PreviewResponse, warnings: NodeWarning[]): PipelineLogEntry[] {

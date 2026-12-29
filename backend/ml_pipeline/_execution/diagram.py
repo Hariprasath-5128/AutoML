@@ -1,8 +1,8 @@
 """Job-level Mermaid topology diagram.
 
 Maps the executed node chain onto the core library's mermaid builder
-(``skyulf.pipeline.diagram.build_mermaid_diagram``) so the backend and
-``SkyulfPipeline.to_mermaid()`` share one diagram format. The result is
+(``automl.pipeline.diagram.build_mermaid_diagram``) so the backend and
+``AutoMLPipeline.to_mermaid()`` share one diagram format. The result is
 persisted on ``training_jobs.metrics["pipeline_diagram"]`` and rendered on
 the Experiments page.
 """
@@ -13,7 +13,7 @@ from typing import Any
 
 from backend.ml_pipeline._execution.schemas import NodeExecutionResult
 from backend.ml_pipeline._execution.summary import _family_of
-from skyulf.pipeline.diagram import build_mermaid_diagram, params_summary
+from automl.pipeline.diagram import build_mermaid_diagram, params_summary
 
 logger = logging.getLogger(__name__)
 

@@ -2,7 +2,7 @@
 
 Walk a :class:`PipelineConfig` topology once and ask each Calculator's
 :meth:`infer_output_schema` what its output columns/dtypes will look like.
-The result is a ``Dict[node_id, Optional[SkyulfSchema]]`` — ``None`` for any
+The result is a ``Dict[node_id, Optional[AutoMLSchema]]`` — ``None`` for any
 node whose schema cannot be predicted from config alone (data-dependent
 encoders, unknown step types, missing upstream schema, etc.).
 
@@ -19,9 +19,9 @@ the loader's prediction is ``None`` and downstream predictions follow.
 import logging
 from typing import Any
 
-from skyulf.preprocessing import SkyulfSchema
-from skyulf.preprocessing.column_selection import resolve_column_selection
-from skyulf.registry import NodeRegistry
+from automl.preprocessing import AutoMLSchema
+from automl.preprocessing.column_selection import resolve_column_selection
+from automl.registry import NodeRegistry
 
 from .graph_utils import topological_order
 from .schemas import NodeConfig, PipelineConfig
@@ -54,8 +54,8 @@ def _step_type_str(node: NodeConfig) -> str:
 
 def _resolve_input_schema(
     node: NodeConfig,
-    predicted: dict[str, SkyulfSchema | None],
-) -> SkyulfSchema | None:
+    predicted: dict[str, AutoMLSchema | None],
+) -> AutoMLSchema | None:
     """Pick the upstream schema to feed into ``node``.
 
     For single-input nodes this is just the upstream prediction. For
@@ -79,8 +79,8 @@ def _resolve_input_schema(
 
 def _predict_for_node(
     node: NodeConfig,
-    input_schema: SkyulfSchema | None,
-) -> SkyulfSchema | None:
+    input_schema: AutoMLSchema | None,
+) -> AutoMLSchema | None:
     """Predict a single node's output schema. Returns ``None`` on any failure."""
     step = _step_type_str(node)
 
@@ -112,8 +112,8 @@ def _predict_for_node(
 
 def predict_schemas(
     config: PipelineConfig,
-    initial_schemas: dict[str, SkyulfSchema] | None = None,
-) -> dict[str, SkyulfSchema | None]:
+    initial_schemas: dict[str, AutoMLSchema] | None = None,
+) -> dict[str, AutoMLSchema | None]:
     """Walk the topology and return a per-node predicted schema map.
 
     Args:
@@ -122,10 +122,10 @@ def predict_schemas(
             loader, populated from the dataset catalog).
 
     Returns:
-        ``{node_id: SkyulfSchema | None}`` covering every node in ``config``.
+        ``{node_id: AutoMLSchema | None}`` covering every node in ``config``.
     """
     seeds = dict(initial_schemas or {})
-    predicted: dict[str, SkyulfSchema | None] = {}
+    predicted: dict[str, AutoMLSchema | None] = {}
 
     # The canvas converter can emit acyclic-but-misordered node lists, so
     # re-sort here instead of trusting list order.
@@ -139,7 +139,7 @@ def predict_schemas(
     return predicted
 
 
-def schema_to_dict(schema: SkyulfSchema | None) -> dict[str, Any] | None:
+def schema_to_dict(schema: AutoMLSchema | None) -> dict[str, Any] | None:
     """Serialize a schema for transport (JSON / API responses / DB rows)."""
     if schema is None:
         return None
@@ -147,7 +147,7 @@ def schema_to_dict(schema: SkyulfSchema | None) -> dict[str, Any] | None:
 
 
 def schemas_to_dict(
-    schemas: dict[str, SkyulfSchema | None],
+    schemas: dict[str, AutoMLSchema | None],
 ) -> dict[str, dict[str, Any] | None]:
     """Serialize an entire predicted-schema map."""
     return {nid: schema_to_dict(s) for nid, s in schemas.items()}

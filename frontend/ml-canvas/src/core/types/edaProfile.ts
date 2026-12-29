@@ -1,6 +1,6 @@
 /**
  * TypeScript types mirroring the EDA Pydantic schemas in
- * `skyulf-core/skyulf/profiling/schemas.py`.
+ * `automl-core/automl/profiling/schemas.py`.
  *
  * Use these in place of `any` when consuming `EDAService.analyze` /
  * `getReport` responses so TS catches shape drift at compile time.

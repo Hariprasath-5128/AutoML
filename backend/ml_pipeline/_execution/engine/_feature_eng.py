@@ -13,23 +13,23 @@ import logging
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from skyulf.data.dataset import SplitDataset
-from skyulf.leakage import step_learns_from_data, train_test_splitters
-from skyulf.modeling.base import extract_xy
-from skyulf.preprocessing.fold_adapter import (
+from automl.data.dataset import SplitDataset
+from automl.leakage import step_learns_from_data, train_test_splitters
+from automl.modeling.base import extract_xy
+from automl.preprocessing.fold_adapter import (
     SPLITTER_STEP_TYPES,
     FeatureEngineerFoldAdapter,
     MergedBranchFoldAdapter,
     merged_branch_step_unsafe_reason,
 )
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.preprocessing.pipeline import FeatureEngineer
 
 from ..._internal._code_only_nodes import reject_code_only_steps
 from ...constants import StepType
 from ..schemas import NodeConfig
 
 if TYPE_CHECKING:
-    from skyulf.modeling.fold_preprocessing import FoldPreprocessor
+    from automl.modeling.fold_preprocessing import FoldPreprocessor
 
     from ...artifacts.store import ArtifactStore
 
@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 def _step_learns_from_data(step: dict[str, Any], target_column: str | None = None) -> bool:
     """Whether a step's ``fit`` reads statistics from the rows it is given.
 
-    Mirrors the leakage gate's per-step verdict (``skyulf.validate_leakage_safety``):
+    Mirrors the leakage gate's per-step verdict (``automl.validate_leakage_safety``):
     the param-aware exemptions for stateless modes come first, then the
     registry-derived learner list. Unknown transformers fail closed — they
     cannot be proven stateless, so they are treated as learners.

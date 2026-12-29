@@ -8,9 +8,9 @@ test('category statistics controls retain keyboard edits, preview payloads and m
   await page.route('**/api/pipeline/datasets/*/schema', route => route.fulfill({ json: { columns: { city: { name: 'city', dtype: 'object' } } } }));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const id = await page.evaluate(() => {
-    const graph = window.__skyulfTest!.graphStore.getState();
+    const graph = window.__automlTest!.graphStore.getState();
     graph.setGraph([], []);
     const dataset = graph.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'cities', datasetName: 'Cities' });
     const encoder = graph.addNode('encoding', { x: 250, y: 100 }, { columns: ['city'] });

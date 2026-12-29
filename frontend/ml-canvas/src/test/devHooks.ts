@@ -10,7 +10,7 @@
  * fragile under headless automation).
  *
  * Public surface:
- *   window.__skyulfTest.graphStore.getState() / setGraph(...)
+ *   window.__automlTest.graphStore.getState() / setGraph(...)
  *
  * NOT a public API. Do not use from production code.
  */
@@ -18,14 +18,14 @@ import { useGraphStore } from '../core/store/useGraphStore';
 
 declare global {
   interface Window {
-    __skyulfTest?: {
+    __automlTest?: {
       graphStore: typeof useGraphStore;
     };
   }
 }
 
 if (import.meta.env.DEV) {
-  window.__skyulfTest = { graphStore: useGraphStore };
+  window.__automlTest = { graphStore: useGraphStore };
 }
 
 export {};

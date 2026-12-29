@@ -8,7 +8,7 @@ import {
   deleteRecentPipeline,
 } from './recentPipelines';
 
-const LS_KEY = 'skyulf:canvas:recent:v1';
+const LS_KEY = 'automl:canvas:recent:v1';
 
 describe('recentPipelines', () => {
   beforeEach(() => {

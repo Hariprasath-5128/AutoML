@@ -9,10 +9,10 @@ from backend.ml_pipeline._execution._schema_graph import (
     schemas_to_dict,
 )
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
-from skyulf.preprocessing import SkyulfSchema
+from automl.preprocessing import AutoMLSchema
 
 
-def _seed_schema() -> SkyulfSchema:
+def _seed_schema() -> AutoMLSchema:
     df = pd.DataFrame(
         {
             "a": [1.0, 2.0, 3.0],
@@ -20,7 +20,7 @@ def _seed_schema() -> SkyulfSchema:
             "c": ["x", "y", "z"],
         }
     )
-    return SkyulfSchema.from_dataframe(df)
+    return AutoMLSchema.from_dataframe(df)
 
 
 def test_unseeded_data_loader_yields_none_chain() -> None:
@@ -201,7 +201,7 @@ def test_schema_to_dict_none() -> None:
 )
 def test_value_replacement_schema_reaches_downstream_preview(replacement, expected) -> None:
     """Preview transport must retain columns while propagating nullable or uncertain dtypes."""
-    seed = SkyulfSchema.from_columns(["x", "other"], {"x": "int64", "other": "int64"})
+    seed = AutoMLSchema.from_columns(["x", "other"], {"x": "int64", "other": "int64"})
     config = PipelineConfig(
         pipeline_id="replacement-preview",
         nodes=[

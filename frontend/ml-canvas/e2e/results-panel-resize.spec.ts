@@ -6,8 +6,8 @@ import AxeBuilder from '@axe-core/playwright';
 async function showResults(page: Page) {
   await page.evaluate(() => {
     const hook = (window as unknown as {
-      __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } };
-    }).__skyulfTest;
+      __automlTest: { graphStore: { getState: () => Record<string, unknown> } };
+    }).__automlTest;
     const setResult = hook.graphStore.getState().setExecutionResult as (result: unknown) => void;
     setResult({
       pipeline_id: 'resize-preview', status: 'success', node_results: {},
@@ -97,14 +97,14 @@ test('results remain resizable in dark read-only mode with reduced motion and er
   // Inspection layout remains adjustable when editing is disabled, including a failed preview.
   await mockBackend(page);
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'dark'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'dark'));
   await page.setViewportSize({ width: 900, height: 800 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => Boolean((window as unknown as { __skyulfTest?: unknown }).__skyulfTest));
+  await page.waitForFunction(() => Boolean((window as unknown as { __automlTest?: unknown }).__automlTest));
   await page.evaluate(() => {
     const hook = (window as unknown as {
-      __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } };
-    }).__skyulfTest;
+      __automlTest: { graphStore: { getState: () => Record<string, unknown> } };
+    }).__automlTest;
     const setError = hook.graphStore.getState().setLastRunError as (error: string) => void;
     setError('Preview could not load the selected dataset. Select another dataset and try again.');
   });

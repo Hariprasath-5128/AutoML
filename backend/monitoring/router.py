@@ -20,7 +20,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.middleware.rate_limiter import limiter
 from backend.ml_pipeline.artifacts.discovery import ReferenceArtifact
 from backend.ml_pipeline.artifacts.factory import ArtifactFactory
@@ -45,8 +45,8 @@ from backend.ml_pipeline._execution.utils import parse_branch_info, resolve_data
 from backend.ml_pipeline.constants import StepType
 from backend.monitoring.drift_reference import resolve_drift_reference
 from backend.utils import sanitize_for_log
-from skyulf.profiling.drift import DriftCalculator
-from skyulf.registry import NodeRegistry as SkyulfRegistry
+from automl.profiling.drift import DriftCalculator
+from automl.registry import NodeRegistry as AutoMLRegistry
 
 router = APIRouter(prefix="/monitoring", tags=["Monitoring"])
 
@@ -271,7 +271,7 @@ def _load_reference_dataframe(artifact_store, reference_key: str, job_id: str) -
         return pl.DataFrame(ref_data)
     except Exception:
         logger.exception("Failed to load reference data for job %s", job_id)
-        raise SkyulfException(message="Failed to load reference data") from None
+        raise AutoMLException(message="Failed to load reference data") from None
 
 
 async def _validate_current_upload_size(file: UploadFile) -> None:
@@ -310,7 +310,7 @@ async def _load_current_dataframe(file: UploadFile) -> pl.DataFrame:
         raise HTTPException(status_code=400, detail="Failed to parse uploaded file") from e
 
 
-# Mirrors `DriftCalculator._merge_thresholds`'s defaults (skyulf-core keeps
+# Mirrors `DriftCalculator._merge_thresholds`'s defaults (automl-core keeps
 # that method private) so the backend can record the *effective* threshold
 # set — including values the caller didn't override — in the durable
 # threshold-version snapshot.
@@ -574,7 +574,7 @@ async def calculate_drift(
     and ``failed`` outcomes, so history distinguishes "never checked" from "checked
     with nothing to compare against". The threshold set actually applied is pinned
     to a version returned as ``threshold_version``; any of the four thresholds may
-    be overridden per call, and omitted ones fall back to skyulf-core's defaults.
+    be overridden per call, and omitted ones fall back to automl-core's defaults.
 
     Rate limited to 20 requests per minute per client address.
     """
@@ -628,9 +628,9 @@ async def calculate_drift(
             model_version=model_version,
             error_message=str(exc),
         )
-        if isinstance(exc, SkyulfException):
+        if isinstance(exc, AutoMLException):
             raise
-        raise SkyulfException(message="Drift calculation failed") from None
+        raise AutoMLException(message="Drift calculation failed") from None
 
     # 5. Pin the threshold version this check was evaluated against, then
     # save the durable alert row for history/lifecycle tracking.
@@ -1414,14 +1414,14 @@ def _step_type_registry_labels() -> dict[str, str]:
     """Cache `{step_type_id: display_name}` for every known engine step, keyed by every alias.
 
     Unlike `model_registry_tags()` (deduped via `_build_node_registry()`),
-    this reads `SkyulfRegistry.get_all_metadata()` directly so a
+    this reads `AutoMLRegistry.get_all_metadata()` directly so a
     backward-compatible alias (e.g. `FeatureMath` for `FeatureGenerationNode`)
     still resolves to its own registered display name rather than being
     dropped by the dedup pass.
     """
     labels = {
         node_id: str(meta.get("name") or node_id)
-        for node_id, meta in SkyulfRegistry.get_all_metadata().items()
+        for node_id, meta in AutoMLRegistry.get_all_metadata().items()
     }
     labels[StepType.DATA_LOADER] = "Data Loader"
     labels[_UNRESOLVED_TRAINING_KEY] = _UNRESOLVED_TRAINING_LABEL
@@ -1431,7 +1431,7 @@ def _step_type_registry_labels() -> dict[str, str]:
 def _display_step_type(step: str) -> str:
     """Resolve a raw `step_type` id to the human-readable label shown on Slow Nodes.
 
-    Prefers the skyulf-core registry's own display name — the same one the
+    Prefers the automl-core registry's own display name — the same one the
     Canvas node palette uses — so a step's label never drifts from what the
     node is actually called. Falls back to a generic Title Case prettifier
     only for identifiers with no registered definition (e.g. the internal

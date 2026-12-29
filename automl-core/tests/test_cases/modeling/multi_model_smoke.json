@@ -1,0 +1,41 @@
+{
+  "params": "model_key, calculator_path, applier_path, config",
+  "test_cases": {
+    "logistic_regression": {
+      "model_key": "logistic_regression",
+      "calculator_path": "automl.modeling.classification.LogisticRegressionCalculator",
+      "applier_path": "automl.modeling.classification.LogisticRegressionApplier",
+      "config": {}
+    },
+    "random_forest_classifier": {
+      "model_key": "random_forest_classifier",
+      "calculator_path": "automl.modeling.classification.RandomForestClassifierCalculator",
+      "applier_path": "automl.modeling.classification.RandomForestClassifierApplier",
+      "config": {"params": {"n_estimators": 25}}
+    },
+    "k_neighbors_classifier": {
+      "model_key": "k_neighbors_classifier",
+      "calculator_path": "automl.modeling.classification.KNeighborsClassifierCalculator",
+      "applier_path": "automl.modeling.classification.KNeighborsClassifierApplier",
+      "config": {}
+    },
+    "gaussian_nb": {
+      "model_key": "gaussian_nb",
+      "calculator_path": "automl.modeling.classification.GaussianNBCalculator",
+      "applier_path": "automl.modeling.classification.GaussianNBApplier",
+      "config": {}
+    },
+    "svc": {
+      "model_key": "svc",
+      "calculator_path": "automl.modeling.classification.SVCCalculator",
+      "applier_path": "automl.modeling.classification.SVCApplier",
+      "config": {}
+    },
+    "decision_tree_classifier": {
+      "model_key": "decision_tree_classifier",
+      "calculator_path": "automl.modeling.classification.DecisionTreeClassifierCalculator",
+      "applier_path": "automl.modeling.classification.DecisionTreeClassifierApplier",
+      "config": {}
+    }
+  }
+}

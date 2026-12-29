@@ -75,7 +75,7 @@ class AdvancedTuningManager(TrainingJobManagerBase):
             model_type=model_type,
             search_strategy=search_strategy,
             graph=graph,
-            job_metadata={"branch_index": branch_index, "engine": get_settings().SKYULF_ENGINE},
+            job_metadata={"branch_index": branch_index, "engine": get_settings().AUTOML_ENGINE},
             started_at=datetime.now(UTC),
         )
 

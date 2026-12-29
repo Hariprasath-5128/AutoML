@@ -1,4 +1,4 @@
-# © 2025 Murat Unsal — Skyulf Project
+# © 2025 Murat Unsal — AutoML Project
 #
 # Blocks PRs that introduce dependencies with known vulnerabilities or
 # disallowed licenses, *before* merge. Complements Dependabot (which only
@@ -32,7 +32,7 @@ jobs:
         uses: actions/dependency-review-action@v5.0.0
         with:
           fail-on-severity: high
-          # No patched React Router release exists yet. Skyulf is a BrowserRouter
+          # No patched React Router release exists yet. AutoML is a BrowserRouter
           # SPA and does not use the affected RSC/server-action mode.
           allow-ghsas: GHSA-qwww-vcr4-c8h2
           comment-summary-in-pr: always

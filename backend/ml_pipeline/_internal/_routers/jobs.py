@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.config import get_settings
 from backend.data_ingestion.demo import demo_dataset_ids
 from backend.database.engine import get_async_session
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.ml_pipeline._execution.jobs import JobInfo, JobManager
 from backend.ml_pipeline._internal._routers.run_pipeline import resubmit_job_from_graph
 from backend.ml_pipeline._services.evaluation_service import EvaluationService
@@ -237,7 +237,7 @@ async def get_job_evaluation(  # noqa: C901
         raise HTTPException(status_code=404, detail=str(e)) from e
     except Exception:
         logger.exception("Failed to retrieve evaluation for job %s", job_id)
-        raise SkyulfException(message="Failed to retrieve evaluation data") from None
+        raise AutoMLException(message="Failed to retrieve evaluation data") from None
 
 
 @router.get("/jobs/{job_id}/thresholds", response_model=ThresholdTuningGetResponse)

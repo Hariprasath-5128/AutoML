@@ -39,9 +39,9 @@ async def test_timeline_includes_partial_hours_and_excludes_outside_window(
     admin = None
     schema = f"timeline_{uuid4().hex}"
     if database == "postgres":
-        url = os.environ.get("SKYULF_TEST_POSTGRES_URL")
+        url = os.environ.get("AUTOML_TEST_POSTGRES_URL")
         if not url:
-            pytest.skip("Set SKYULF_TEST_POSTGRES_URL to an isolated PostgreSQL test DB")
+            pytest.skip("Set AUTOML_TEST_POSTGRES_URL to an isolated PostgreSQL test DB")
         admin = create_async_engine(url)
         async with admin.begin() as conn:
             await conn.execute(CreateSchema(schema))

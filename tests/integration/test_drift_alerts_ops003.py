@@ -24,7 +24,7 @@ from backend.monitoring.router import (
     get_drift_history,
     update_drift_alert_disposition,
 )
-from skyulf.profiling.drift import DriftCalculator
+from automl.profiling.drift import DriftCalculator
 
 
 def _make_report(

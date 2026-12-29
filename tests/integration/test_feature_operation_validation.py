@@ -17,7 +17,7 @@ def test_unsupported_operation_fails_its_pipeline_node(
     operation_type: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Preview must expose an unsupported operation as a failed node, not a successful no-op."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas")
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas")
     csv_path = tmp_path / "numbers.csv"
     pd.DataFrame({"x": [2.0, 3.0]}).to_csv(csv_path, index=False)
     store = LocalArtifactStore(str(tmp_path / "artifacts"))

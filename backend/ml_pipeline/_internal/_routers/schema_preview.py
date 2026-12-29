@@ -35,7 +35,7 @@ from backend.ml_pipeline._execution.schemas import (
     coerce_step_type,
 )
 from backend.ml_pipeline._internal._schemas import PipelineConfigModel
-from skyulf.preprocessing import SkyulfSchema
+from automl.preprocessing import AutoMLSchema
 
 logger = logging.getLogger(__name__)
 
@@ -89,7 +89,7 @@ async def _resolve_data_source_row(session: AsyncSession, dataset_id: Any) -> Da
 
 async def _seed_loader_schema_for_node(
     node: NodeConfig, session: AsyncSession
-) -> SkyulfSchema | None:
+) -> AutoMLSchema | None:
     """Build the seeded schema for a single data_loader node, or None if it can't be seeded."""
     raw = node.step_type
     step = raw.value if hasattr(raw, "value") else str(raw)
@@ -107,23 +107,23 @@ async def _seed_loader_schema_for_node(
     if not schema_meta:
         return None
 
-    return SkyulfSchema.from_columns(list(schema_meta.keys()), dict(schema_meta))
+    return AutoMLSchema.from_columns(list(schema_meta.keys()), dict(schema_meta))
 
 
 async def _seed_loader_schemas(
     config: PipelineConfig,
     session: AsyncSession,
-) -> dict[str, SkyulfSchema]:
+) -> dict[str, AutoMLSchema]:
     """Seed initial schemas for data_loader nodes from the dataset catalog.
 
     Looks up each loader's ``dataset_id`` param in the DataSource table by
-    integer ``id`` (the value the canvas stores) and builds a SkyulfSchema
+    integer ``id`` (the value the canvas stores) and builds a AutoMLSchema
     from the ingested ``source_metadata["schema"]`` map.
     Nodes whose dataset is not found (or not yet ingested) are silently
     skipped — their schema remains None and prediction cascades to None for
     any downstream node.
     """
-    seeds: dict[str, SkyulfSchema] = {}
+    seeds: dict[str, AutoMLSchema] = {}
     for node in config.nodes:
         schema = await _seed_loader_schema_for_node(node, session)
         if schema is not None:

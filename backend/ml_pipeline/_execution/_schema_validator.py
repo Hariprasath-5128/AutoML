@@ -18,8 +18,8 @@ worse than missed detections.
 from collections.abc import Iterable
 from typing import Any
 
-from skyulf.preprocessing import SkyulfSchema
-from skyulf.preprocessing.feature_generation.generation import feature_operation_output_columns
+from automl.preprocessing import AutoMLSchema
+from automl.preprocessing.feature_generation.generation import feature_operation_output_columns
 
 from .graph_utils import _discover_ancestors_bfs
 from .schemas import NodeConfig, PipelineConfig
@@ -130,7 +130,7 @@ def _iter_referenced_columns(params: dict[str, Any]) -> Iterable[tuple[str, str]
 
 
 def _node_missing_references(
-    node: NodeConfig, upstream: SkyulfSchema, optional_keys: set[str]
+    node: NodeConfig, upstream: AutoMLSchema, optional_keys: set[str]
 ) -> Iterable[tuple[str, str]]:
     """Check finite input fields and account for earlier FeatureMath outputs in operation order."""
     for field, column in _iter_referenced_columns(node.params):
@@ -161,8 +161,8 @@ def _operation_missing_references(params: dict, existing: list[str]) -> Iterable
 
 def _upstream_schema(
     node: NodeConfig,
-    predicted: dict[str, SkyulfSchema | None],
-) -> SkyulfSchema | None:
+    predicted: dict[str, AutoMLSchema | None],
+) -> AutoMLSchema | None:
     """Pick the upstream predicted schema the node actually consumes."""
     if not node.inputs:
         return None
@@ -171,8 +171,8 @@ def _upstream_schema(
 
 
 def _feature_input_schema(
-    node: NodeConfig, schema: SkyulfSchema, node_map: dict[str, NodeConfig]
-) -> SkyulfSchema:
+    node: NodeConfig, schema: AutoMLSchema, node_map: dict[str, NodeConfig]
+) -> AutoMLSchema:
     """Exclude separated labels for controls whose Core appliers operate only on X."""
     if node.step_type not in {"ManualBounds", "ClipValues", "GeoDistance"}:
         return schema
@@ -188,7 +188,7 @@ def _feature_input_schema(
 
 def find_broken_references(
     config: PipelineConfig,
-    predicted_schemas: dict[str, SkyulfSchema | None],
+    predicted_schemas: dict[str, AutoMLSchema | None],
 ) -> list[dict[str, Any]]:
     """Return a list of broken column references.
 

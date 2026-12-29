@@ -17,9 +17,9 @@ async function openResampling(page: Page) {
     pipeline_id: 'resampling-schema', predicted_schemas: {}, broken_references: [],
   } }));
   await page.goto('/canvas');
-  await page.waitForFunction(() => Boolean(window.__skyulfTest));
+  await page.waitForFunction(() => Boolean(window.__automlTest));
   await page.evaluate(() => {
-    window.__skyulfTest!.graphStore.getState().setGraph([
+    window.__automlTest!.graphStore.getState().setGraph([
       { id: 'ds', type: 'custom', position: { x: 80, y: 140 },
         data: { definitionType: 'dataset_node', datasetId: 'iris-demo' } },
       { id: 'resample', type: 'custom', position: { x: 380, y: 140 }, selected: true,

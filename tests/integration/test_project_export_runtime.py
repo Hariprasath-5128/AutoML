@@ -18,8 +18,8 @@ from sklearn.preprocessing import LabelEncoder
 from sklearn.svm import LinearSVC
 
 from backend.ml_pipeline.project_export import runtime, templates
-from skyulf.modeling import apply_thresholds
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.modeling import apply_thresholds
+from automl.preprocessing.pipeline import FeatureEngineer
 
 
 def _write_runtime_project(directory, model, engineer, *, decoder=None, thresholds=None):

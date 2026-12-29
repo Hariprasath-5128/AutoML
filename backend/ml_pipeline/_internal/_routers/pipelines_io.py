@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.config import get_settings
 from backend.database.engine import get_async_session
 from backend.database.models import FeatureEngineeringPipeline
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.ml_pipeline._internal._schemas import (
     PipelineVersionCreateModel,
     PipelineVersionPatchModel,
@@ -98,7 +98,7 @@ async def save_pipeline(
                 await f.write(json.dumps(payload.model_dump(), indent=2))
             return {"status": "success", "id": dataset_id, "storage": "json"}
         except Exception as e:
-            raise SkyulfException(message=f"Failed to save pipeline to JSON: {str(e)}") from e
+            raise AutoMLException(message=f"Failed to save pipeline to JSON: {str(e)}") from e
 
     # Default: Database Storage
     try:
@@ -148,7 +148,7 @@ async def save_pipeline(
         return {"status": "success", "id": dataset_id, "storage": "database"}
     except Exception as e:
         await session.rollback()
-        raise SkyulfException(message=f"Failed to save pipeline: {str(e)}") from e
+        raise AutoMLException(message=f"Failed to save pipeline: {str(e)}") from e
 
 
 @router.get("/load/{dataset_id}")
@@ -171,7 +171,7 @@ async def load_pipeline(
             async with aiofiles.open(file_path) as f:
                 return json.loads(await f.read())
         except Exception as e:
-            raise SkyulfException(message=f"Failed to load pipeline from JSON: {str(e)}") from e
+            raise AutoMLException(message=f"Failed to load pipeline from JSON: {str(e)}") from e
 
     # Default: Database Storage
     try:
@@ -185,7 +185,7 @@ async def load_pipeline(
             return None
         return pipeline.to_dict()
     except Exception as e:
-        raise SkyulfException(message=f"Failed to load pipeline: {str(e)}") from e
+        raise AutoMLException(message=f"Failed to load pipeline: {str(e)}") from e
 
 
 # --- L7: Server-side pipeline versioning ---
@@ -231,7 +231,7 @@ async def create_pipeline_version(
         return version.to_dict()
     except Exception as e:  # noqa: BLE001
         await session.rollback()
-        raise SkyulfException(message=f"Failed to create pipeline version: {str(e)}") from e
+        raise AutoMLException(message=f"Failed to create pipeline version: {str(e)}") from e
 
 
 @router.patch("/versions/{dataset_source_id}/{version_id}")

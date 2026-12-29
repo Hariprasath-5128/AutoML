@@ -21,7 +21,7 @@ from backend.ml_pipeline._execution.engine._node_runners import NodeRunnersMixin
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.constants import StepType
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 class _Harness(NodeRunnersMixin):
@@ -622,7 +622,7 @@ def test_advanced_tuning_evaluate_failure_is_logged_not_raised(
     pipeline_data_csv, tmp_path, monkeypatch
 ):
     """If post-tuning evaluation raises, the node still succeeds (error is logged, not re-raised)."""
-    from skyulf.modeling.base import StatefulEstimator
+    from automl.modeling.base import StatefulEstimator
 
     def boom_evaluate(self, *args, **kwargs):
         raise RuntimeError("evaluate boom")
@@ -666,7 +666,7 @@ def test_advanced_tuning_evaluate_failure_is_logged_not_raised(
 
 def test_run_tuned_cv_exception_is_caught(pipeline_data_csv, tmp_path, monkeypatch):
     """A post-tuning CV crash fails the node instead of masquerading as success."""
-    from skyulf.modeling.base import StatefulEstimator
+    from automl.modeling.base import StatefulEstimator
 
     def boom_cv(self, *args, **kwargs):
         raise RuntimeError("cv boom")
@@ -970,7 +970,7 @@ def test_kmeans_drops_text_columns_and_bundles_feature_columns(tmp_path):
         }
     )
 
-    from skyulf.modeling.clustering import KMeansApplier
+    from automl.modeling.clustering import KMeansApplier
 
     preds = KMeansApplier().predict(fresh_rows, bundled["model"])
     assert len(preds) == 1
@@ -1113,13 +1113,13 @@ def test_resolve_train_feature_columns_polars_numeric_only_matches_clustering_fi
 
 
 def test_resolve_train_feature_columns_polars_wrapper_numeric_only():
-    """The SkyulfPolarsWrapper training frame gets the numeric filter too."""
+    """The AutoMLPolarsWrapper training frame gets the numeric filter too."""
     import polars as pl
 
-    from skyulf.engines.polars_engine import SkyulfPolarsWrapper
+    from automl.engines.polars_engine import AutoMLPolarsWrapper
 
     harness = _Harness()
-    train = SkyulfPolarsWrapper(
+    train = AutoMLPolarsWrapper(
         pl.DataFrame(
             {
                 "customer_id": ["c1", "c2", "c3", "c4"],

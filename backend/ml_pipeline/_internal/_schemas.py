@@ -26,7 +26,7 @@ class RegistryItem(BaseModel):
     params: dict[str, Any] = {}
     tags: list[str] = []
     # Leakage-gate flags, single-sourced from each node's `@node_meta` in
-    # skyulf-core. The frontend canvas leakage check derives its node lists
+    # automl-core. The frontend canvas leakage check derives its node lists
     # from these instead of a hand-synced copy.
     learns_from_data: bool = False
     is_splitter: bool = False

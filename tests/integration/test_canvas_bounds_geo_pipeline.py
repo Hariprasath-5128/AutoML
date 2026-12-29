@@ -21,18 +21,18 @@ from backend.ml_pipeline._internal._routers.preview import (
     _run_preview_sub_pipelines,
 )
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.modeling.base import extract_xy
-from skyulf.pipeline.seal import artifact_digest
-from skyulf.preprocessing import SkyulfSchema
-from skyulf.preprocessing.geo.distance import GeoDistanceCalculator
-from skyulf.preprocessing.outliers.manual_bounds import ManualBoundsCalculator
+from automl.modeling.base import extract_xy
+from automl.pipeline.seal import artifact_digest
+from automl.preprocessing import AutoMLSchema
+from automl.preprocessing.geo.distance import GeoDistanceCalculator
+from automl.preprocessing.outliers.manual_bounds import ManualBoundsCalculator
 
 
 @pytest.fixture(params=["pandas", "polars"])
 def frame_engine(request, monkeypatch):
     """Each graph must use the requested engine at both ingestion and Core execution."""
-    monkeypatch.setenv("SKYULF_ENGINE", request.param)
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", request.param)
+    monkeypatch.setenv("AUTOML_ENGINE", request.param)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", request.param)
     return request.param
 
 
@@ -114,7 +114,7 @@ def test_canvas_bounds_geo_reports_missing_upstream_columns(field):
             ),
         ],
     )
-    predicted = predict_schemas(config, {"source": SkyulfSchema.from_dataframe(_rows())})
+    predicted = predict_schemas(config, {"source": AutoMLSchema.from_dataframe(_rows())})
     assert find_broken_references(config, predicted) == [
         {
             "node_id": "candidate",
@@ -228,7 +228,7 @@ def test_canvas_bounds_geo_joint_schema_preview_and_runtime(tmp_path, frame_engi
         ],
     )
     predicted = predict_schemas(
-        config, {"source": SkyulfSchema.from_dataframe(store.load("source"))}
+        config, {"source": AutoMLSchema.from_dataframe(store.load("source"))}
     )
     assert predicted["bounds"] is not None
     assert predicted["distance"] is not None

@@ -26,7 +26,7 @@ class TestFileSystemCatalog:
         # is covered by tests/integration/test_catalog_polars_ingestion.py.
         from backend.config import get_settings
 
-        monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas", raising=False)
+        monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas", raising=False)
 
     def test_load_save_csv(self, tmp_path):
         catalog = FileSystemCatalog(base_path=str(tmp_path))
@@ -179,7 +179,7 @@ class TestS3Catalog:
             patch.dict("sys.modules", {"s3fs": MagicMock()}),
             patch("backend.data.catalog.get_settings") as mock_settings,
         ):
-            mock_settings.return_value = MagicMock(SKYULF_ENGINE="pandas", AWS_ENDPOINT_URL=None)
+            mock_settings.return_value = MagicMock(AUTOML_ENGINE="pandas", AWS_ENDPOINT_URL=None)
             catalog = S3Catalog(bucket_name="my-bucket")
             catalog.load("data.csv")
 
@@ -190,12 +190,12 @@ class TestS3Catalog:
     @patch("backend.data.catalog.pl.from_pandas")
     @patch("pandas.read_csv")
     def test_load_s3_converts_to_polars_when_engine_polars(self, mock_read_csv, mock_from_pandas):
-        """With SKYULF_ENGINE=polars, the pandas source read is converted before return."""
+        """With AUTOML_ENGINE=polars, the pandas source read is converted before return."""
         with (
             patch.dict("sys.modules", {"s3fs": MagicMock()}),
             patch("backend.data.catalog.get_settings") as mock_settings,
         ):
-            mock_settings.return_value = MagicMock(SKYULF_ENGINE="polars", AWS_ENDPOINT_URL=None)
+            mock_settings.return_value = MagicMock(AUTOML_ENGINE="polars", AWS_ENDPOINT_URL=None)
             catalog = S3Catalog(bucket_name="my-bucket")
             catalog.load("data.csv")
 
@@ -285,7 +285,7 @@ class TestS3Catalog:
 
 
 class TestS3CatalogPolarsPaths:
-    """S3Catalog reads/writes must honor SKYULF_ENGINE=polars end to end."""
+    """S3Catalog reads/writes must honor AUTOML_ENGINE=polars end to end."""
 
     def _catalog(self) -> "S3Catalog":
         with patch.dict("sys.modules", {"s3fs": MagicMock()}):
@@ -300,7 +300,7 @@ class TestS3CatalogPolarsPaths:
 
         from backend.config import get_settings
 
-        monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars", raising=False)
+        monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars", raising=False)
         catalog = self._catalog()
         cache_path = tmp_path / "data.csv"
         pd.DataFrame({"a": [1, 2]}).to_csv(cache_path, index=False)
@@ -321,7 +321,7 @@ class TestS3CatalogPolarsPaths:
 
         from backend.config import get_settings
 
-        monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars", raising=False)
+        monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars", raising=False)
         catalog = self._catalog()
         cache_path = tmp_path / "data.parquet"
         pd.DataFrame({"a": [1, 2, 3]}).to_parquet(cache_path)
@@ -340,7 +340,7 @@ class TestS3CatalogPolarsPaths:
         parquet reader (not the fallback), regardless of engine.
         """
         with patch("backend.data.catalog.get_settings") as mock_settings:
-            mock_settings.return_value = MagicMock(SKYULF_ENGINE="pandas")
+            mock_settings.return_value = MagicMock(AUTOML_ENGINE="pandas")
             mock_read_parquet.return_value = pd.DataFrame({"a": [1]})
 
             out = S3Catalog._read_from_source("s3://my-bucket/data.parquet", None, {})
@@ -352,7 +352,7 @@ class TestS3CatalogPolarsPaths:
     def test_read_from_source_dispatches_json(self, mock_read_json):
         """`.json` paths route to the JSON reader — the else sides of the csv/parquet checks."""
         with patch("backend.data.catalog.get_settings") as mock_settings:
-            mock_settings.return_value = MagicMock(SKYULF_ENGINE="pandas")
+            mock_settings.return_value = MagicMock(AUTOML_ENGINE="pandas")
             mock_read_json.return_value = pd.DataFrame({"a": [1]})
 
             out = S3Catalog._read_from_source("s3://my-bucket/data.json", None, {})
@@ -383,7 +383,7 @@ class TestS3CatalogPolarsPaths:
 
         from backend.config import get_settings
 
-        monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas", raising=False)
+        monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas", raising=False)
         catalog = self._catalog()
         cache_path = tmp_path / "data.csv"
         pd.DataFrame({"a": [1, 2]}).to_csv(cache_path, index=False)
@@ -403,7 +403,7 @@ class TestS3CatalogPolarsPaths:
 
         from backend.config import get_settings
 
-        monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas", raising=False)
+        monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas", raising=False)
         catalog = self._catalog()
         cache_path = tmp_path / "data.parquet"
         pd.DataFrame({"a": [1, 2, 3]}).to_parquet(cache_path)

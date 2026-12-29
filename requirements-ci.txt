@@ -1,8 +1,8 @@
 # Minimal dependencies for CI (tests + lint + typecheck)
 # Avoid heavy geospatial stack to keep CI lightweight.
 
-# Local monorepo package (provides the `skyulf` module)
--e ./skyulf-core
+# Local monorepo package (provides the `automl` module)
+-e ./automl-core
 -r requirements-mlflow.txt           # Exercise tracking tests and resolve their types
 
 fastapi>=0.104.0,<1.0.0
@@ -34,14 +34,14 @@ scipy>=1.13.1
 imbalanced-learn>=0.14.1,<1.0.0
 sklearn-compat==0.1.5               # 0.1.6 breaks imbalanced-learn's g_score target unpacking
 joblib>=1.3.0
-optuna>=3.0.0                        # Imported by skyulf-core/tests/test_tuning_engine.py — needed for ty type-resolution in CI
+optuna>=3.0.0                        # Imported by automl-core/tests/test_tuning_engine.py — needed for ty type-resolution in CI
 Mako>=1.4.2                          # Same Alembic template security floor as runtime
 optuna-integration>=3.0.0            # Supplies OptunaSearchCV for the optional sklearn integration
 cmaes>=0.10.0                        # Required by optuna's CmaEsSampler, exercised in test_tuning_engine.py
-matplotlib>=3.7.0                    # Imported by skyulf-core/tests/test_profiling_visualizer.py — needed for ty type-resolution in CI
-rich>=13.0.0                         # Imported by skyulf-core/tests/test_profiling_visualizer.py — needed for ty type-resolution in CI
-vaderSentiment>=3.3.2                # Imported by skyulf-core/tests/test_profiling_text.py — needed for ty type-resolution in CI
-shap>=0.46.0,<1.0.0                   # Imported by skyulf-core/skyulf/modeling/_explainability/shap_explanation.py — needed for ty type-resolution in CI and exercised in test_explainability.py
+matplotlib>=3.7.0                    # Imported by automl-core/tests/test_profiling_visualizer.py — needed for ty type-resolution in CI
+rich>=13.0.0                         # Imported by automl-core/tests/test_profiling_visualizer.py — needed for ty type-resolution in CI
+vaderSentiment>=3.3.2                # Imported by automl-core/tests/test_profiling_text.py — needed for ty type-resolution in CI
+shap>=0.46.0,<1.0.0                   # Imported by automl-core/automl/modeling/_explainability/shap_explanation.py — needed for ty type-resolution in CI and exercised in test_explainability.py
 
 # Test + tooling
 pytest>=7.4.0,<10.0.0

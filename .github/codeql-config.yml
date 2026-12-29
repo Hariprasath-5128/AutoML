@@ -1,9 +1,9 @@
-name: Skyulf product sources
+name: AutoML product sources
 
 # Python and JavaScript/TypeScript analysis only; CI still executes these tests.
 paths-ignore:
   - tests/**
-  - skyulf-core/tests/**
+  - automl-core/tests/**
   - frontend/ml-canvas/e2e/**
   - frontend/ml-canvas/src/test/**
   - '**/__tests__/**'

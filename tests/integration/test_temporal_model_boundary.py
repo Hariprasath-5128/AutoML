@@ -20,7 +20,7 @@ def test_backend_date_features_model_contract(
     tmp_path, monkeypatch, engine_name, model_type, date_mode
 ):
     """Real job fitting and bundle reload must use extracted dates or reject the raw column."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine_name)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine_name)
     monkeypatch.setattr(get_settings(), "TUNING_N_JOBS", 1)
     frame = pd.DataFrame(
         {

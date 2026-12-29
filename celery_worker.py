@@ -1,6 +1,6 @@
 """Celery worker bootstrap.
 
-© 2025 Murat Unsal — Skyulf Project
+© 2025 Murat Unsal — AutoML Project
 """
 
 import asyncio

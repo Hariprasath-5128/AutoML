@@ -28,11 +28,11 @@ from backend.data_ingestion.demo import demo_scope, ensure_visible_in_demo, hidd
 from backend.database.models import DataSource, EDAReport
 from backend.dependencies import get_db
 from backend.eda.tasks import generate_profile_celery, run_eda_background
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.middleware.rate_limiter import limiter
 from backend.services.data_service import DataService
 from backend.utils.file_utils import extract_file_path_from_source
-from skyulf.profiling.analyzer import EDAAnalyzer
+from automl.profiling.analyzer import EDAAnalyzer
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ router = APIRouter(prefix="/eda", tags=["EDA"])
 class FilterRequest(BaseModel):
     """One row-level filter to apply before profiling or splitting.
 
-    Instances are dumped to plain dicts and handed to ``skyulf``'s ``EDAAnalyzer``
+    Instances are dumped to plain dicts and handed to ``automl``'s ``EDAAnalyzer``
     as its ``filters`` argument, so the operator vocabulary below is the analyzer's,
     not this layer's.
     """
@@ -375,7 +375,7 @@ async def _load_decomposition_dataframe(
                 df = pl.from_pandas(pdf)
     except Exception:
         logger.exception("Failed to load dataset")
-        raise SkyulfException(message="Failed to load dataset") from None
+        raise AutoMLException(message="Failed to load dataset") from None
     return df
 
 
@@ -437,4 +437,4 @@ async def get_decomposition(
         raise
     except Exception:
         logger.exception("Unexpected error in get_decomposition")
-        raise SkyulfException(message="Internal server error") from None
+        raise AutoMLException(message="Internal server error") from None

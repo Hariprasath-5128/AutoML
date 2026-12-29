@@ -12,7 +12,7 @@ from backend.data.catalog import FileSystemCatalog
 from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 @pytest.fixture

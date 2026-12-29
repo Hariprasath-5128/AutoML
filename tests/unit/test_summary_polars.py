@@ -14,7 +14,7 @@ from backend.ml_pipeline._execution.summary import (
     _shape_of,
     build_summary,
 )
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 def _mixed_pl() -> pl.DataFrame:

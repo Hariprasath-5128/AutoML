@@ -16,11 +16,11 @@ test('single-column self-products can be previewed and survive mobile read-only 
   } }));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(() => {
     const state = (window as unknown as {
-      __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } };
-    }).__skyulfTest.graphStore.getState();
+      __automlTest: { graphStore: { getState: () => Record<string, unknown> } };
+    }).__automlTest.graphStore.getState();
     (state.setGraph as (nodes: unknown[], edges: unknown[]) => void)([
       {
         id: 'dataset', type: 'custom', position: { x: 0, y: 100 },

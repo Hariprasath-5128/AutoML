@@ -1,4 +1,4 @@
-# Â© 2025 Murat Unsal â€” Skyulf Project
+# Â© 2025 Murat Unsal â€” AutoML Project
 
 # === Python ===
 __pycache__/
@@ -94,20 +94,20 @@ desktop.ini
 *.parquet
 *.arrow
 *.feather
-# Small, hand-built/generated fixture datasets checked in for skyulf-core
+# Small, hand-built/generated fixture datasets checked in for automl-core
 # tests are the exception — they're tiny, synthetic, and non-sensitive.
-!skyulf-core/tests/data/*.csv
+!automl-core/tests/data/*.csv
 # Real (or verified, disclosed subsamples of real) Kaggle/UCI datasets bundled
-# for the skyulf-core example notebooks — see each folder's SOURCE.md for
+# for the automl-core example notebooks — see each folder's SOURCE.md for
 # provenance and sampling disclosure.
-!skyulf-core/examples/data/spaceship_titanic/*.csv
-!skyulf-core/examples/data/house_prices/*.csv
-!skyulf-core/examples/data/disaster_tweets/*.csv
-!skyulf-core/examples/data/mall_customers/*.csv
-!skyulf-core/examples/data/forest_cover/*.zip
-!skyulf-core/examples/data/santander/*.csv
-!skyulf-core/examples/data/credit_card_fraud/*.csv
-!skyulf-core/examples/data/online_retail/*.csv
+!automl-core/examples/data/spaceship_titanic/*.csv
+!automl-core/examples/data/house_prices/*.csv
+!automl-core/examples/data/disaster_tweets/*.csv
+!automl-core/examples/data/mall_customers/*.csv
+!automl-core/examples/data/forest_cover/*.zip
+!automl-core/examples/data/santander/*.csv
+!automl-core/examples/data/credit_card_fraud/*.csv
+!automl-core/examples/data/online_retail/*.csv
 
 # === Application Data & Uploads ===
 cache/
@@ -123,8 +123,8 @@ backups/
 *initiatives
 
 # === Local library bundle ===
-skyulf-mlflow/
-.skyulf-mlflow
+automl-mlflow/
+.automl-mlflow
 
 # === Misc ===
 .tools/

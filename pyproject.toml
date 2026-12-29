@@ -1,7 +1,7 @@
-# © 2025 Murat Unsal — Skyulf Project
+# © 2025 Murat Unsal — AutoML Project
 
 [project]
-name = "skyulf"
+name = "automl"
 version = "0.9.8"
 description = "MLOps web application for privacy-preserving ML workflows"
 readme = "README.md"
@@ -49,7 +49,7 @@ dependencies = [
     "optuna>=4.0,<5",
     "Mako>=1.4.2",  # Patched Windows template lookup used by Alembic/Optuna
     "optuna-integration>=4.0,<5",
-    "skyulf-core>=0.5.0",
+    "automl-core>=0.5.0",
     "rich>=13.0.0",
     "tqdm>=4.67.1",
     "cmaes>=0.10",
@@ -95,7 +95,7 @@ nlp = [
     "rapidfuzz>=3.6.1",
 ]
 all = [
-    "skyulf[geo,auth,viz,nlp]",
+    "automl[geo,auth,viz,nlp]",
     "psycopg2-binary>=2.9.10",
 ]
 
@@ -137,7 +137,7 @@ dev = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-pythonpath = ["skyulf-core"] # Allow test imports from skyulf-core without needing to install it
+pythonpath = ["automl-core"] # Allow test imports from automl-core without needing to install it
 # Benchmarks (pytest-benchmark) are opt-in: skipped by default so normal runs
 # stay fast. Run them explicitly with ``--benchmark-only``.
 addopts = "--benchmark-skip"
@@ -170,11 +170,11 @@ extend-exclude = [
 # UP (pyupgrade), B (bugbear), C4 (comprehensions), SIM (simplify), PERF
 # (perflint) added on top of the original flake8-parity set (E9/F63/F7/F82)
 # plus import sorting (I), now that the codebase targets py312 only.
-# BLE (blind-except) enabled repo-wide (audit finding F-23): skyulf-core
+# BLE (blind-except) enabled repo-wide (audit finding F-23): automl-core
 # triaged first, then backend/ and root tests/ — every remaining broad
 # catch carries a justified per-site `# noqa: BLE001 - <reason>` waiver.
 # PLC0415 (import-outside-top-level) enforced in the published library
-# skyulf-core/skyulf/ (audit finding F-11): 173 deferred imports hoisted,
+# automl-core/automl/ (audit finding F-11): 173 deferred imports hoisted,
 # 29 optional-extra imports waived per-site. Tests, entry points and
 # backend stay exempt via per-file-ignores below.
 # F401 (unused-import) enabled repo-wide (audit finding OC-09): the flake8-parity
@@ -235,7 +235,7 @@ select = [
 # dotted module path: a leading underscore on the module, or on ANY enclosing
 # package, makes everything beneath it private and therefore exempt. That hid 82
 # more sites behind `backend/ml_pipeline/{_internal,_execution,_services}` and
-# `skyulf-core/skyulf/modeling/_tuning` plus the underscore-prefixed
+# `automl-core/automl/modeling/_tuning` plus the underscore-prefixed
 # modeling/preprocessing modules — 112 of 327 in-scope modules, including the
 # job routers and the whole tuning engine. All 82 are now written by hand too.
 # The D2xx/D4xx *formatting* rules are not privacy-gated (they apply to whatever
@@ -267,13 +267,13 @@ ignore = ["E203", "UP042", "UP046", "UP047", "B008"]
 "backend/ml_pipeline/execution/schemas.py" = ["E402"]
 "backend/ml_pipeline/model_registry/api.py" = ["E402"]
 "backend/monitoring/router.py" = ["E402"]
-"skyulf-core/skyulf/profiling/analyzer.py" = ["E402"]
+"automl-core/automl/profiling/analyzer.py" = ["E402"]
 # Notebook zip() pairs two same-length lists; out of scope for tooling.
-"skyulf-core/examples/05_leakage_proof_titanic.ipynb" = ["B905"]
+"automl-core/examples/05_leakage_proof_titanic.ipynb" = ["B905"]
 # PLC0415 (F-11): function-level imports are legitimate in tests, entry
-# points, backend glue and benchmarks; enforcement scope is skyulf-core/skyulf/.
+# points, backend glue and benchmarks; enforcement scope is automl-core/automl/.
 "backend/**" = ["PLC0415"]
-"run_skyulf.py" = ["PLC0415"]
+"run_automl.py" = ["PLC0415"]
 "celery_worker.py" = ["PLC0415"]
 # D (pydocstyle, OC-09): waived for tests and teaching material only. Tests
 # held 2,484 of the 3,350 remaining D sites, 1,852 of them "missing docstring"
@@ -282,21 +282,21 @@ ignore = ["E203", "UP042", "UP046", "UP047", "B008"]
 # problems are formatting ones already satisfied. The notebooks, example
 # scripts and benchmarks are teaching material rather than shipped code, which
 # is why they share the PLC0415 exemption above. Enforcement therefore covers
-# `skyulf-core/skyulf/` and `backend/`, matching coding_standards §4 ("every
+# `automl-core/automl/` and `backend/`, matching coding_standards §4 ("every
 # function and method needs a docstring"). Test docstrings are still expected
 # by that standard and by AGENTS.md — they are simply not machine-enforced.
 "tests/**" = ["PLC0415", "D"]
-"skyulf-core/tests/**" = ["PLC0415", "D"]
-"skyulf-core/benchmarks/**" = ["PLC0415", "D"]
+"automl-core/tests/**" = ["PLC0415", "D"]
+"automl-core/benchmarks/**" = ["PLC0415", "D"]
 "docs/examples/**" = ["PLC0415", "D"]
-"skyulf-core/examples/**" = ["PLC0415", "D"]
+"automl-core/examples/**" = ["PLC0415", "D"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["skyulf", "backend"]
+known-first-party = ["automl", "backend"]
 
 [tool.ruff.lint.pydocstyle]
 # Google-style: the convention the codebase already writes (138 `Args:`/
-# `Returns:`/`Raises:` section markers across skyulf-core and backend vs 1-2
+# `Returns:`/`Raises:` section markers across automl-core and backend vs 1-2
 # NumPy-style). Setting it is also technically required — without a convention
 # ruff enables mutually exclusive pairs (D203/D211, D212/D213) that no
 # docstring can satisfy simultaneously. The convention deactivates the rules
@@ -324,10 +324,10 @@ redundant-cast = "ignore"
 
 [tool.ty.environment]
 python-version = "3.12"
-extra-paths = ["skyulf-core"]
+extra-paths = ["automl-core"]
 
 [tool.ty.src]
-include = ["backend", "skyulf-core/skyulf", "skyulf-core/tests"]
+include = ["backend", "automl-core/automl", "automl-core/tests"]
 exclude = [
     ".venv",
     "site",
@@ -338,25 +338,25 @@ exclude = [
     "tmp_repro_artifacts",
     "build",
     "dist",
-    "skyulf-core/skyulf/profiling/analyzer_backup.py",
+    "automl-core/automl/profiling/analyzer_backup.py",
 ]
 
 [tool.uv]
 required-version = ">=0.6,<1.0"
 
 [tool.uv.sources]
-skyulf-core = { workspace = true }
+automl-core = { workspace = true }
 
 [tool.uv.workspace]
 members = [
-    "skyulf-core",
+    "automl-core",
 ]
 
 [tool.bandit]
 # Bandit B101 (assert_used) flags every `assert`. In pytest suites `assert` is the
 # idiomatic, correct construct, so we exclude test trees from Bandit entirely.
 exclude_dirs = [
-    "tests", "skyulf-core/tests", "initiatives/spark_and_mlflow/rehearsals",
+    "tests", "automl-core/tests", "initiatives/spark_and_mlflow/rehearsals",
     "temp", ".venv", "node_modules", "frontend",
 ]
 

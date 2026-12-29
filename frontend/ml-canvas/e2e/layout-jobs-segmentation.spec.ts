@@ -36,7 +36,7 @@ async function prepare(page: Page, width: number) {
     sepal_length: { name: 'sepal_length', dtype: 'float64' },
     species: { name: 'species', dtype: 'object' },
   } } }));
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'light'));
   await page.setViewportSize({ width, height: 900 });
 }
 
@@ -164,15 +164,15 @@ for (const width of [1440, 1100]) {
       await route.fulfill({ json: { job_id: 'segmentation-done', job_ids: ['segmentation-done'], pipeline_id: 'history', message: 'Submitted' } });
     });
     await page.goto('/canvas');
-    await page.waitForFunction(() => '__skyulfTest' in window);
+    await page.waitForFunction(() => '__automlTest' in window);
     const modelId = await page.evaluate(() => {
-      const state = window.__skyulfTest!.graphStore.getState();
+      const state = window.__automlTest!.graphStore.getState();
       state.setGraph([], []);
       const dataset = state.addNode('dataset_node', { x: 0, y: 0 });
       const model = state.addNode('SegmentationNode', { x: 240, y: 0 });
       state.updateNodeData(dataset, { datasetId: 'iris-demo', datasetName: 'Iris' });
       state.onConnect({ source: dataset, sourceHandle: 'data', target: model, targetHandle: 'in' });
-      state.onNodesChange(window.__skyulfTest!.graphStore.getState().nodes.map(node => ({ id: node.id, type: 'select', selected: node.id === model })));
+      state.onNodesChange(window.__automlTest!.graphStore.getState().nodes.map(node => ({ id: node.id, type: 'select', selected: node.id === model })));
       return model;
     });
     const algorithm = page.getByRole('combobox', { name: 'Clustering Algorithm', exact: true });

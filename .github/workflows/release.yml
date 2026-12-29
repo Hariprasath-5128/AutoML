@@ -1,10 +1,10 @@
-# © 2025-2026 Murat Unsal — Skyulf Project
+# © 2025-2026 Murat Unsal — AutoML Project
 #
-# Auto-publishes skyulf-core to PyPI on merge to master IF the version in
-# skyulf-core/setup.py has changed.
+# Auto-publishes automl-core to PyPI on merge to master IF the version in
+# automl-core/setup.py has changed.
 # Uses PyPI Trusted Publishing (OIDC) — no API token stored in the repo.
 
-name: Release skyulf-core
+name: Release automl-core
 
 on:
   push:
@@ -33,9 +33,9 @@ jobs:
         run: |
           # Extract version (e.g. version="0.3.2") from setup.py using grep only,
           # avoiding Python/shell quote-escaping and YAML heredoc indentation issues.
-          VERSION=$(grep -E '^[[:space:]]*version[[:space:]]*=' skyulf-core/setup.py | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          VERSION=$(grep -E '^[[:space:]]*version[[:space:]]*=' automl-core/setup.py | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
           if [ -z "$VERSION" ]; then
-            echo "ERROR: could not find version in skyulf-core/setup.py" >&2
+            echo "ERROR: could not find version in automl-core/setup.py" >&2
             exit 1
           fi
           echo "Found version in setup.py: $VERSION"
@@ -70,19 +70,19 @@ jobs:
         run: |
           python -m pip install --upgrade build
           python -m build
-        working-directory: skyulf-core
+        working-directory: automl-core
 
       - name: Check distribution metadata
         run: |
           python -m pip install --upgrade twine
           twine check dist/*
-        working-directory: skyulf-core
+        working-directory: automl-core
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: skyulf-core-dist
-          path: skyulf-core/dist/*
+          name: automl-core-dist
+          path: automl-core/dist/*
 
   # 3. PUBLISH: Only runs if check-version says "true" AND build succeeds
   publish:
@@ -100,7 +100,7 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v8
         with:
-          name: skyulf-core-dist
+          name: automl-core-dist
           path: dist
 
       - name: Publish to PyPI

@@ -8,13 +8,13 @@ from backend.data.catalog import FileSystemCatalog
 from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 @pytest.fixture
 def merge_engine(tmp_path, monkeypatch):
     """Use real graph resolution and temporary artifacts without external services."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas")
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas")
     return PipelineEngine(
         LocalArtifactStore(str(tmp_path / "merge-artifacts")),
         catalog=FileSystemCatalog(),

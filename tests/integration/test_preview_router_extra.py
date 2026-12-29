@@ -20,13 +20,13 @@ from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline._internal._routers import preview as preview_mod
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.constants import StepType
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 @pytest.fixture
 def tmp_store():
     """Provide a LocalArtifactStore backed by a temp dir, cleaned up after the test."""
-    d = tempfile.mkdtemp(prefix="skyulf_preview_test_")
+    d = tempfile.mkdtemp(prefix="automl_preview_test_")
     try:
         yield LocalArtifactStore(d)
     finally:
@@ -989,7 +989,7 @@ def test_dedupe_preview_warnings_empty():
 
 
 # --------------------------------------------------------------------------
-# Endpoint-level: error path (SkyulfException) via TestClient
+# Endpoint-level: error path (AutoMLException) via TestClient
 # --------------------------------------------------------------------------
 
 
@@ -1027,7 +1027,7 @@ def test_preview_pipeline_endpoint_node_failure_reports_failed_status():
 
 def test_preview_pipeline_endpoint_db_not_initialized_returns_error():
     """Simulate `db_engine.sync_session_factory` being None to exercise the
-    `SkyulfException("Database not initialized")` branch and the outer
+    `AutoMLException("Database not initialized")` branch and the outer
     except/finally cleanup (temp dir removal, no sync_session to close).
     """
     from fastapi.testclient import TestClient

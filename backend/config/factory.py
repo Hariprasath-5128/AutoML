@@ -1,6 +1,6 @@
 """Settings factory.
 
-© 2025 Murat Unsal — Skyulf Project
+© 2025 Murat Unsal — AutoML Project
 
 Creates the correct Settings subclass based on the FASTAPI_ENV environment variable.
 """

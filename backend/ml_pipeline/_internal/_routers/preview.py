@@ -31,7 +31,7 @@ import backend.database.engine as db_engine
 from backend.data.catalog import create_catalog_from_options
 from backend.data_ingestion.service import DataIngestionService
 from backend.database.engine import get_async_session
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.ml_pipeline._execution._cycle_validation import (
     PipelineCycleError,
     validate_no_cycles,
@@ -62,7 +62,7 @@ from backend.ml_pipeline._internal._schemas import (
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.constants import StepType
 from backend.ml_pipeline.resolution import resolve_pipeline_nodes
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 logger = logging.getLogger(__name__)
 
@@ -794,7 +794,7 @@ async def preview_pipeline(
         raise
     except Exception:
         logger.exception("Pipeline preview failed")
-        raise SkyulfException(message="Pipeline preview failed") from None
+        raise AutoMLException(message="Pipeline preview failed") from None
 
 
 def _execute_preview(
@@ -809,7 +809,7 @@ def _execute_preview(
     and artifact directory here prevents request cleanup from removing files
     or closing a connection that the worker still needs.
     """
-    temp_dir = tempfile.mkdtemp(prefix="skyulf_preview_")
+    temp_dir = tempfile.mkdtemp(prefix="automl_preview_")
     sync_session = None
     try:
         artifact_store = LocalArtifactStore(temp_dir)
@@ -819,7 +819,7 @@ def _execute_preview(
         # SmartCatalog uses sync ORM (`self.session.query()`), so we must
         # hand it a sync session — the request-scoped session here is async.
         if db_engine.sync_session_factory is None:
-            raise SkyulfException(message="Database not initialized")
+            raise AutoMLException(message="Database not initialized")
 
         sync_session = db_engine.sync_session_factory()
 

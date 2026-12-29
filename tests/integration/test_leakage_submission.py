@@ -12,10 +12,10 @@ from fastapi.testclient import TestClient
 from backend.database.engine import get_async_session
 from backend.ml_pipeline._internal._code_only_nodes import code_only_step_types
 from backend.ml_pipeline._internal._routers import run_pipeline as run_pipeline_mod
-from skyulf.registry import NodeRegistry
+from automl.registry import NodeRegistry
 
 _FIXTURE_PATH = (
-    Path(__file__).resolve().parents[2] / "skyulf-core/tests/test_cases/leakage/registry_nodes.json"
+    Path(__file__).resolve().parents[2] / "automl-core/tests/test_cases/leakage/registry_nodes.json"
 )
 _FIXTURE = json.loads(_FIXTURE_PATH.read_text(encoding="utf-8"))
 _TRANSFORMER_CASES = (
@@ -173,7 +173,7 @@ def test_json_fixture_covers_every_registered_library_node():
     registered = {
         node_type
         for node_type in metadata
-        if NodeRegistry.get_calculator(node_type).__module__.startswith("skyulf.")
+        if NodeRegistry.get_calculator(node_type).__module__.startswith("automl.")
     }
 
     assert expected == registered

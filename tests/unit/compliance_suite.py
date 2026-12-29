@@ -9,7 +9,7 @@ try:
 except ImportError:
     HAS_POLARS = False
 
-from skyulf.preprocessing.bucketing import (
+from automl.preprocessing.bucketing import (
     CustomBinningApplier,
     CustomBinningCalculator,
     GeneralBinningApplier,
@@ -17,14 +17,14 @@ from skyulf.preprocessing.bucketing import (
     KBinsDiscretizerApplier,
     KBinsDiscretizerCalculator,
 )
-from skyulf.preprocessing.casting import CastingApplier, CastingCalculator
-from skyulf.preprocessing.cleaning import (
+from automl.preprocessing.casting import CastingApplier, CastingCalculator
+from automl.preprocessing.cleaning import (
     AliasReplacementApplier,
     InvalidValueReplacementApplier,
     TextCleaningApplier,
     ValueReplacementApplier,
 )
-from skyulf.preprocessing.drop_and_missing import (
+from automl.preprocessing.drop_and_missing import (
     DeduplicateApplier,
     DropMissingColumnsApplier,
     DropMissingColumnsCalculator,
@@ -32,7 +32,7 @@ from skyulf.preprocessing.drop_and_missing import (
     MissingIndicatorApplier,
     MissingIndicatorCalculator,
 )
-from skyulf.preprocessing.encoding import (
+from automl.preprocessing.encoding import (
     DummyEncoderApplier,
     DummyEncoderCalculator,
     HashEncoderApplier,
@@ -46,13 +46,13 @@ from skyulf.preprocessing.encoding import (
     TargetEncoderApplier,
     TargetEncoderCalculator,
 )
-from skyulf.preprocessing.feature_generation import (
+from automl.preprocessing.feature_generation import (
     FeatureGenerationApplier,
     FeatureGenerationCalculator,
     PolynomialFeaturesApplier,
     PolynomialFeaturesCalculator,
 )
-from skyulf.preprocessing.imputation import (
+from automl.preprocessing.imputation import (
     IterativeImputerApplier,
     IterativeImputerCalculator,
     KNNImputerApplier,
@@ -60,7 +60,7 @@ from skyulf.preprocessing.imputation import (
     SimpleImputerApplier,
     SimpleImputerCalculator,
 )
-from skyulf.preprocessing.outliers import (
+from automl.preprocessing.outliers import (
     EllipticEnvelopeApplier,
     EllipticEnvelopeCalculator,
     IQRApplier,
@@ -72,7 +72,7 @@ from skyulf.preprocessing.outliers import (
     ZScoreApplier,
     ZScoreCalculator,
 )
-from skyulf.preprocessing.scaling import (
+from automl.preprocessing.scaling import (
     MaxAbsScalerApplier,
     MaxAbsScalerCalculator,
     MinMaxScalerApplier,

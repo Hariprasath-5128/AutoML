@@ -9,13 +9,13 @@ test.beforeEach(async ({ page }) => {
   } } }));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
 });
 
 test('joint filters and percentile overrides keep keyboard validation and mobile state', async ({ page }) => {
   // Actual settings must send the joint owner and surface invalid per-column tails accessibly.
   const id = await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const source = state.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'numeric', datasetName: 'Numeric' });
     const id = state.addNode('outlier', { x: 250, y: 100 }, { method: 'winsorize', columns: ['x', 'z'] });
@@ -58,7 +58,7 @@ test('joint filters and percentile overrides keep keyboard validation and mobile
 test('cross-validated feature selection exposes actionable fold errors and exact preview settings', async ({ page }) => {
   // The existing selection node must retain separate sequential count and CV controls in its payload.
   const id = await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const source = state.addNode('dataset_node', { x: 0, y: 100 }, { datasetId: 'numeric', datasetName: 'Numeric' });
     const id = state.addNode('feature_selection', { x: 250, y: 100 }, { method: 'rfecv', target_column: 'target', cv: 3 });

@@ -5,9 +5,9 @@ Background: an audit flagged `backend/ml_pipeline/_execution/engine/` as
 enforced a hard pandas-only invariant at the ingestion choke point. With the
 backend Polars migration (Phase 2), the guard became engine-aware:
 
-1. `_run_data_loader` accepts a Polars frame when `SKYULF_ENGINE=polars`
+1. `_run_data_loader` accepts a Polars frame when `AUTOML_ENGINE=polars`
    (the platform default), keeps accepting pandas, and still raises loudly on
-   an engine mismatch (e.g. a Polars frame while `SKYULF_ENGINE=pandas`) or
+   an engine mismatch (e.g. a Polars frame while `AUTOML_ENGINE=pandas`) or
    on a non-frame object — so downstream `isinstance(x, pd.DataFrame)`
    assumptions can never silently no-op.
 2. `_normalize_train_frame` accepts a single-column `pd.DataFrame` target
@@ -65,9 +65,9 @@ def test_data_loader_accepts_pandas() -> None:
 
 
 def test_data_loader_accepts_polars_when_engine_polars(monkeypatch) -> None:
-    """With SKYULF_ENGINE=polars (the default), a Polars frame passes through."""
+    """With AUTOML_ENGINE=polars (the default), a Polars frame passes through."""
     pl = pytest.importorskip("polars")
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars", raising=False)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars", raising=False)
     frame = pl.DataFrame({"a": [1, 2]})
     loader = _Loader(frame)
     assert loader._run_data_loader(_node(), job_id="unknown") == "n1"
@@ -79,7 +79,7 @@ def test_data_loader_rejects_polars_frame_when_engine_pandas(monkeypatch) -> Non
     """An engine mismatch must fail loudly rather than silently degrading SHAP/drift downstream."""
     pl = pytest.importorskip("polars")
     settings = get_settings()
-    monkeypatch.setattr(settings, "SKYULF_ENGINE", "pandas", raising=False)
+    monkeypatch.setattr(settings, "AUTOML_ENGINE", "pandas", raising=False)
     loader = _Loader(pl.DataFrame({"a": [1, 2]}))
     with pytest.raises(TypeError, match="requires a pandas DataFrame"):
         loader._run_data_loader(_node(), job_id="unknown")
@@ -87,7 +87,7 @@ def test_data_loader_rejects_polars_frame_when_engine_pandas(monkeypatch) -> Non
 
 def test_data_loader_rejects_non_frame_objects(monkeypatch) -> None:
     """Anything that is neither a pandas nor a Polars frame fails loudly."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars", raising=False)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars", raising=False)
     loader = _Loader([{"a": 1}])
     with pytest.raises(TypeError, match=r"requires a pandas or Polars DataFrame"):
         loader._run_data_loader(_node(), job_id="unknown")
@@ -229,7 +229,7 @@ def test_normalize_train_frame_accepts_polars_frame() -> None:
 
 def test_normalize_train_frame_accepts_polars_split_dataset() -> None:
     pl = pytest.importorskip("polars")
-    from skyulf.data.dataset import SplitDataset
+    from automl.data.dataset import SplitDataset
 
     sd = SplitDataset(
         train=pl.DataFrame({"f": [1, 2], "target": [0, 1]}),

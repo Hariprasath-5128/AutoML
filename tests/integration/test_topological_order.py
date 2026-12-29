@@ -18,7 +18,7 @@ from backend.ml_pipeline._execution.graph_utils import topological_order
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.constants import StepType
-from skyulf.preprocessing import SkyulfSchema
+from automl.preprocessing import AutoMLSchema
 
 
 def _node(
@@ -78,8 +78,8 @@ def test_topological_order_is_idempotent() -> None:
 # ---------- predict_schemas regression ----------
 
 
-def _seed_schema() -> SkyulfSchema:
-    return SkyulfSchema.from_dataframe(
+def _seed_schema() -> AutoMLSchema:
+    return AutoMLSchema.from_dataframe(
         pd.DataFrame({"a": [1.0, 2.0], "b": [3.0, 4.0], "c": ["x", "y"]})
     )
 

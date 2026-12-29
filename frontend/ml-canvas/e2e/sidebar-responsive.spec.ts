@@ -70,7 +70,7 @@ test('automatic collapse leaves an edited setting focused and read-only transiti
   await page.route('**/api/pipeline/registry', route => route.fulfill({ json: [] }));
   await page.route('**/api/pipeline/hyperparameters/*', route => route.fulfill({ json: [] }));
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'dark'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'dark'));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/canvas');
   await page.getByRole('button', { name: 'Add Classification node', exact: true }).click();

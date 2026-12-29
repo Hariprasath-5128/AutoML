@@ -1,4 +1,4 @@
-# © 2025 Murat Unsal — Skyulf Project
+# © 2025 Murat Unsal — AutoML Project
 # Runs the full pytest suite in an isolated Docker container. No external
 # services required (sqlite + no live Redis). See run_integration_tests.ps1
 # for the variant that exercises real Celery/Redis wiring.

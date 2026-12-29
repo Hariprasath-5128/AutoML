@@ -1,11 +1,11 @@
-# © 2025 Murat Unsal — Skyulf Project
+# © 2025 Murat Unsal — AutoML Project
 # Docker Compose configuration for running the full monorepo test suite
-# (backend + skyulf-core together) in isolated containers — mirrors
+# (backend + automl-core together) in isolated containers — mirrors
 # docker-compose.yml's redis service so tests exercise the same broker wiring
 # as local dev, without touching your host Python env.
 #
-# For skyulf-core-only testing (no backend deps at all), use
-# skyulf-core/docker-compose.test.yml instead.
+# For automl-core-only testing (no backend deps at all), use
+# automl-core/docker-compose.test.yml instead.
 #
 # Unit tests (no external services):
 #   docker compose -f docker-compose.test.yml run --rm --build unit-tests
@@ -13,7 +13,7 @@
 # Integration tests (against a live Redis):
 #   docker compose -f docker-compose.test.yml up --build --abort-on-container-exit integration-tests
 
-name: skyulf-tests
+name: automl-tests
 
 services:
   redis:
@@ -46,4 +46,4 @@ services:
 
 networks:
   default:
-    name: skyulf-test-net
+    name: automl-test-net

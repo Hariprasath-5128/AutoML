@@ -39,7 +39,7 @@ test('PII review supports keyboard navigation and both themes without rendering 
   // The dedicated review must omit raw values while generic alerts remain available on Dashboard.
   await mockProfileDataset(page);
   await page.route('**/api/eda/101/latest', route => route.fulfill({ json: report }));
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'light'));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/eda?dataset_id=101');
 

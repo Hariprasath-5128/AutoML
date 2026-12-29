@@ -121,7 +121,7 @@ def _canvas_nodes(source):
 @pytest.mark.parametrize("engine", ["pandas", "polars"])
 def test_canvas_pipeline_exports_saved_raw_input_prediction_parity(tmp_path, monkeypatch, engine):
     """The genuine canvas labels and hidden defaults must produce a usable fitted ZIP."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     index = np.arange(80)
     frame = pd.DataFrame(
         {

@@ -17,8 +17,8 @@ import pandas as pd
 import polars as pl
 
 from backend.config import get_settings
-from skyulf.data.coverage import record_coverage
-from skyulf.data.dataset import SplitDataset
+from automl.data.coverage import record_coverage
+from automl.data.dataset import SplitDataset
 
 from ..graph_utils import _extract_columns
 from ..schemas import NodeConfig
@@ -468,7 +468,7 @@ class MergeMixin:
         had_polars = any(isinstance(df, pl.DataFrame) for df in frames)
         frames = [self._to_pandas_frame(df) for df in frames]
         merged = self._merge_pandas_frames(frames, node_id, part_label)
-        if had_polars and get_settings().SKYULF_ENGINE == "polars":
+        if had_polars and get_settings().AUTOML_ENGINE == "polars":
             return pl.from_pandas(merged)
         return merged
 
@@ -722,7 +722,7 @@ class MergeMixin:
         # that assume `.test` is iterable.
         if merged_test is None:
             merged_test = (
-                pl.DataFrame() if get_settings().SKYULF_ENGINE == "polars" else pd.DataFrame()
+                pl.DataFrame() if get_settings().AUTOML_ENGINE == "polars" else pd.DataFrame()
             )
 
         return SplitDataset(

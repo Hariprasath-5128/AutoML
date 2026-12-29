@@ -4,7 +4,7 @@ A pipeline is a user-built DAG (arbitrary node order), so nothing stops a
 stateful preprocessing node (e.g. a ``StandardScaler`` or ``SimpleImputer``)
 from being wired *upstream* of a ``TrainTestSplitter``/``Split`` node. When
 that happens, ``StatefulTransformer._fit_transform_inner`` (see
-``skyulf.preprocessing.base``) fits the transformer's statistics (mean/std,
+``automl.preprocessing.base``) fits the transformer's statistics (mean/std,
 learned categories, medians, variance thresholds, etc.) on the *entire*
 dataset — train and test combined — before the split even happens. The
 resulting test-set evaluation is then contaminated: it's no longer a fair
@@ -17,9 +17,9 @@ an ancestor of a splitter, meaning it necessarily runs and fits *before*
 the split). It also checks each training leaf independently, so a splitter
 on a different branch cannot make an unprotected branch appear safe.
 
-The node classification is **single-sourced from skyulf-core**: every node
+The node classification is **single-sourced from automl-core**: every node
 declares ``learns_from_data`` on its ``@node_meta``, and
-``skyulf.leakage.data_dependent_transformers`` /
+``automl.leakage.data_dependent_transformers`` /
 ``train_test_splitters`` derive both sets from the registry. There is no
 second hand-maintained list here to drift (audit finding F-16 / gap G2).
 The shared operation classifier refines conservative metadata using actual
@@ -31,7 +31,7 @@ execution order, and target-only exemptions use the relevant branch target.
 import logging
 from typing import Any
 
-from skyulf.leakage import (
+from automl.leakage import (
     OnLeakage,
     data_dependent_transformers,
     leakage_exemption_reason,
@@ -61,7 +61,7 @@ def data_dependent_step_types() -> frozenset[str]:
     structure, duplicate sets, etc. Fitting one of these on data that still
     includes the test/validation portion leaks that portion's information
     into the fitted parameters, even though the transformer is only ever
-    *applied* to train afterward. Derived from the skyulf-core registry.
+    *applied* to train afterward. Derived from the automl-core registry.
     """
     return data_dependent_transformers()
 
@@ -337,7 +337,7 @@ def validate_no_preprocessing_before_split(
     the mode only controls whether violations raise or log. Under ``"raise"``
     a violating graph never returns — it raises first.
 
-    Step types unknown to the skyulf-core registry (backend infrastructure
+    Step types unknown to the automl-core registry (backend infrastructure
     such as data loaders, trainers and evaluators) are skipped: every real
     preprocessing node is registered there, and the required
     ``learns_from_data`` declaration makes it impossible for one to be

@@ -155,7 +155,7 @@ describe('findBestThreshold — large multiclass split (sampling cap)', () => {
 });
 
 describe('applyMulticlassThresholds', () => {
-  // Fixture computed via the real Python skyulf.modeling._evaluation.thresholds.apply_thresholds():
+  // Fixture computed via the real Python automl.modeling._evaluation.thresholds.apply_thresholds():
   //   apply_thresholds(y_proba, {0: 0.6, 1: 0.5, 2: 0.3}, classes=[0, 1, 2])
   //   -> array([0, 1, 2, 2, 1])
   // Confirmed by executing the actual function (not just reading it) against
@@ -178,7 +178,7 @@ describe('applyMulticlassThresholds', () => {
     y_proba: { values: yProbaValues, classes },
   };
 
-  it("matches skyulf-core's apply_thresholds output for a known fixture", () => {
+  it("matches automl-core's apply_thresholds output for a known fixture", () => {
     const result = applyMulticlassThresholds(splitData, thresholds);
     expect(result.classes).toEqual(classes);
     // Diagonal-only matrix confirms predictions == expectedPredictions == yTrue for every row.

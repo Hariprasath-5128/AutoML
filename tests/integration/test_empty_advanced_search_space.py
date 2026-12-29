@@ -4,8 +4,8 @@ import pytest
 
 from backend.ml_pipeline._execution.engine._node_runners import NodeRunnersMixin
 from backend.ml_pipeline._execution.schemas import NodeConfig
-from skyulf.modeling.classification import RandomForestClassifierCalculator
-from skyulf.modeling.ensemble import VotingClassifierCalculator
+from automl.modeling.classification import RandomForestClassifierCalculator
+from automl.modeling.ensemble import VotingClassifierCalculator
 
 
 def training_node(**tuning_overrides):

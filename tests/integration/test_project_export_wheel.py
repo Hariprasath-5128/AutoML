@@ -24,11 +24,11 @@ def test_project_bundles_matching_core_wheel():
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         wheels = [name for name in archive.namelist() if name.endswith(".whl")]
         assert len(wheels) == 1
-        assert wheels[0].startswith("wheels/skyulf_core-")
+        assert wheels[0].startswith("wheels/automl_core-")
         requirements = archive.read("requirements.txt").decode()
         assert "--find-links ./wheels\n" in requirements
         assert f"./{wheels[0]}\n" in requirements
-        assert f"skyulf-core=={version('skyulf-core')}\n" in requirements
+        assert f"automl-core=={version('automl-core')}\n" in requirements
         assert f"scikit-learn=={version('scikit-learn')}\n" in requirements
         manifest = json.loads(archive.read("manifest.json"))
         assert manifest["core_installation"]["bundled_wheel"] == wheels[0]
@@ -39,27 +39,27 @@ def core_installation(tmp_path, monkeypatch):
     """Use real distribution metadata with small isolated development source files."""
     from backend.ml_pipeline.project_export import core_wheel
 
-    package = tmp_path / "skyulf"
+    package = tmp_path / "automl"
     package.mkdir()
     (package / "__init__.py").write_text("VALUE = 'original'\n")
     (package / "py.typed").write_text("")
     (package / "resources").mkdir()
     (package / "resources" / "settings.json").write_text('{"active": true}')
-    metadata = tmp_path / "skyulf_core-0.9.5.dist-info"
+    metadata = tmp_path / "automl_core-0.9.5.dist-info"
     metadata.mkdir()
     (metadata / "METADATA").write_text(
-        "Metadata-Version: 2.4\nName: skyulf-core\nVersion: 0.9.5\n"
+        "Metadata-Version: 2.4\nName: automl-core\nVersion: 0.9.5\n"
         "License-File: LICENSE\nRequires-Dist: numpy>=1.24\n"
     )
     (metadata / "WHEEL").write_text(
         "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
     )
-    (metadata / "top_level.txt").write_text("skyulf\n")
-    (metadata / "entry_points.txt").write_text("[console_scripts]\nskyulf = skyulf:main\n")
+    (metadata / "top_level.txt").write_text("automl\n")
+    (metadata / "entry_points.txt").write_text("[console_scripts]\nautoml = automl:main\n")
     (metadata / "licenses").mkdir()
     (metadata / "licenses" / "LICENSE").write_text("TEST LICENSE")
     (metadata / "direct_url.json").write_text('{"url": "file:///PRIVATE_LOCAL_PATH"}')
-    (metadata / "RECORD").write_text("skyulf_core-0.9.5.dist-info/METADATA,,\n")
+    (metadata / "RECORD").write_text("automl_core-0.9.5.dist-info/METADATA,,\n")
     installed = PathDistribution(metadata)
     monkeypatch.setattr(core_wheel, "distribution", lambda name: installed)
     monkeypatch.setattr(core_wheel, "_package_root", lambda: package)
@@ -72,15 +72,15 @@ def test_wheel_retains_resources_license_metadata_and_safe_record(core_installat
 
     wheel = bundled_core_wheel()
     with zipfile.ZipFile(io.BytesIO(wheel.content)) as archive:
-        assert archive.read("skyulf/resources/settings.json") == b'{"active": true}'
-        assert archive.read("skyulf_core-0.9.5.dist-info/licenses/LICENSE") == b"TEST LICENSE"
-        assert b"Requires-Dist: numpy>=1.24" in archive.read("skyulf_core-0.9.5.dist-info/METADATA")
-        assert b"skyulf = skyulf:main" in archive.read(
-            "skyulf_core-0.9.5.dist-info/entry_points.txt"
+        assert archive.read("automl/resources/settings.json") == b'{"active": true}'
+        assert archive.read("automl_core-0.9.5.dist-info/licenses/LICENSE") == b"TEST LICENSE"
+        assert b"Requires-Dist: numpy>=1.24" in archive.read("automl_core-0.9.5.dist-info/METADATA")
+        assert b"automl = automl:main" in archive.read(
+            "automl_core-0.9.5.dist-info/entry_points.txt"
         )
         assert not any("direct_url" in name for name in archive.namelist())
         records = list(
-            csv.reader(io.StringIO(archive.read("skyulf_core-0.9.5.dist-info/RECORD").decode()))
+            csv.reader(io.StringIO(archive.read("automl_core-0.9.5.dist-info/RECORD").decode()))
         )
         assert {row[0] for row in records} == set(archive.namelist())
         for name, checksum, size in records:
@@ -97,10 +97,10 @@ def test_wheel_retains_resources_license_metadata_and_safe_record(core_installat
 @pytest.mark.parametrize(
     "relative_path,new_content",
     [
-        ("skyulf/__init__.py", "VALUE = 'modified'\n"),
-        ("skyulf/resources/settings.json", '{"active": false}'),
-        ("skyulf_core-0.9.5.dist-info/licenses/LICENSE", "REVISED LICENSE"),
-        ("skyulf_core-0.9.5.dist-info/entry_points.txt", "[console_scripts]\nx = skyulf:main"),
+        ("automl/__init__.py", "VALUE = 'modified'\n"),
+        ("automl/resources/settings.json", '{"active": false}'),
+        ("automl_core-0.9.5.dist-info/licenses/LICENSE", "REVISED LICENSE"),
+        ("automl_core-0.9.5.dist-info/entry_points.txt", "[console_scripts]\nx = automl:main"),
     ],
 )
 def test_wheel_cache_invalidates_changed_source_and_metadata(
@@ -207,7 +207,7 @@ def test_wheel_rejects_additional_top_level_package(core_installation):
     from backend.ml_pipeline.project_export.core_wheel import bundled_core_wheel
 
     _, metadata = core_installation
-    (metadata / "top_level.txt").write_text("skyulf\nextra_package\n")
+    (metadata / "top_level.txt").write_text("automl\nextra_package\n")
     with pytest.raises(ValueError, match="pure-Python"):
         bundled_core_wheel()
 
@@ -260,16 +260,16 @@ def test_wheel_keeps_actual_source_and_installs_offline(tmp_path):
     wheel_path = tmp_path / wheel.filename
     wheel_path.write_bytes(wheel.content)
     installed = _core_distribution()
-    import skyulf
+    import automl
 
-    source = Path(skyulf.__file__).parent
+    source = Path(automl.__file__).parent
     with zipfile.ZipFile(io.BytesIO(wheel.content)) as archive:
         for filename in source.rglob("*.py"):
-            assert archive.read("skyulf/" + filename.relative_to(source).as_posix()) == (
+            assert archive.read("automl/" + filename.relative_to(source).as_posix()) == (
                 filename.read_bytes()
             )
         assert (
-            archive.read(f"skyulf_core-{installed.version}.dist-info/METADATA")
+            archive.read(f"automl_core-{installed.version}.dist-info/METADATA")
             .decode()
             .splitlines()
         ) == installed.read_text("METADATA").splitlines()
@@ -290,8 +290,8 @@ def test_wheel_keeps_actual_source_and_installs_offline(tmp_path):
             "-I",
             "-c",
             "import importlib.metadata as m; from pathlib import Path; "
-            "d=m.distribution('skyulf-core'); "
-            "assert Path(d.locate_file('skyulf/preprocessing/pipeline.py')).is_file(); "
+            "d=m.distribution('automl-core'); "
+            "assert Path(d.locate_file('automl/preprocessing/pipeline.py')).is_file(); "
             f"assert d.version == {installed.version!r}; print(d.version)",
         ],
         cwd=tmp_path,
@@ -328,8 +328,8 @@ def test_changed_development_source_imports_from_offline_wheel(core_installation
             str(python),
             "-I",
             "-c",
-            "import skyulf; from pathlib import Path; import sys; "
-            "assert Path(skyulf.__file__).is_relative_to(sys.prefix); print(skyulf.VALUE)",
+            "import automl; from pathlib import Path; import sys; "
+            "assert Path(automl.__file__).is_relative_to(sys.prefix); print(automl.VALUE)",
         ],
         cwd=tmp_path,
         text=True,

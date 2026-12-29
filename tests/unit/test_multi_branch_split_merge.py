@@ -23,7 +23,7 @@ import pytest
 from backend.config import get_settings
 from backend.ml_pipeline._execution.engine._merge import MergeMixin
 from backend.ml_pipeline._execution.schemas import NodeConfig
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 class _Merger(MergeMixin):
@@ -52,7 +52,7 @@ def test_merge_xy_tuples_polars_returns_polars_frame(monkeypatch) -> None:
     """Merging Polars X parts must yield a Polars merged X (engine round-trip),
     keeping y from the first edge.
     """
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars", raising=False)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars", raising=False)
     y = pl.Series([0, 1])
     artifacts = [
         (pl.DataFrame({"a": [1, 2]}), y),
@@ -71,9 +71,9 @@ def test_merge_xy_tuples_polars_returns_polars_frame(monkeypatch) -> None:
 def test_merge_split_datasets_defaults_empty_test_to_polars_frame(monkeypatch) -> None:
     """When every branch's test split is empty, the merged test must default
     to an empty frame of the configured engine — hard-coding pandas here
-    would hand downstream nodes a foreign frame type under SKYULF_ENGINE=polars.
+    would hand downstream nodes a foreign frame type under AUTOML_ENGINE=polars.
     """
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars", raising=False)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars", raising=False)
     sd1 = SplitDataset(train=pl.DataFrame({"a": [1, 2]}), test=pl.DataFrame(), validation=None)
     sd2 = SplitDataset(train=pl.DataFrame({"b": [3, 4]}), test=pl.DataFrame(), validation=None)
     node = SimpleNamespace(node_id="m1")
@@ -88,7 +88,7 @@ def test_merge_split_datasets_defaults_empty_test_to_polars_frame(monkeypatch) -
 
 def test_merge_split_datasets_defaults_empty_test_to_pandas_frame(monkeypatch) -> None:
     """The same default stays pandas when the configured engine is pandas."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas", raising=False)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas", raising=False)
     sd1 = SplitDataset(train=pd.DataFrame({"a": [1, 2]}), test=pd.DataFrame(), validation=None)
     sd2 = SplitDataset(train=pd.DataFrame({"b": [3, 4]}), test=pd.DataFrame(), validation=None)
     node = SimpleNamespace(node_id="m1")
@@ -115,7 +115,7 @@ def test_strip_columns_polars() -> None:
 
 def test_strip_columns_tuple_payload(monkeypatch) -> None:
     """An ``(X, y)`` tuple payload keeps its shape; only X loses the columns."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars", raising=False)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars", raising=False)
     merger = _Merger()
     X = pl.DataFrame({"a": [1], "b": [2]})
     y = pl.Series([0])
@@ -130,7 +130,7 @@ def test_merge_split_dataset_xy_part_pandas_with_empty_branch(monkeypatch) -> No
     """Pandas ``(X, y)`` parts merge column-wise, and a branch whose X is
     empty is skipped rather than failing the whole merge.
     """
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "pandas", raising=False)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "pandas", raising=False)
     y = pd.Series([0, 1])
     non_empty = [
         (pd.DataFrame({"a": [1, 2]}), y),
@@ -150,7 +150,7 @@ def test_merge_fallback_frames_raises_on_empty_input(monkeypatch) -> None:
     """An empty flattened input must fail loudly with actionable guidance,
     not merge into a silently degraded frame.
     """
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", "polars", raising=False)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", "polars", raising=False)
     node = SimpleNamespace(node_id="m1")
 
     with pytest.raises(ValueError, match="empty DataFrame"):
@@ -206,7 +206,7 @@ def test_filtered_branch_merge_requires_shared_row_lineage(engine, population):
 @pytest.mark.parametrize("engine", ["pandas", "polars"])
 def test_later_filter_preserves_unknown_merge_denominator(engine):
     """A subsequent row filter may measure its own loss but cannot reconstruct original coverage."""
-    from skyulf.preprocessing.pipeline import FeatureEngineer
+    from automl.preprocessing.pipeline import FeatureEngineer
 
     merged = _coverage_dataset(engine)
     merged.evaluation_coverage["test"].update(
@@ -251,9 +251,9 @@ def test_empty_validation_merge_retains_population_evidence(
     engine, paired, population, monkeypatch
 ):
     """Fully excluded validation must survive fan-in and remain visible in the public model report."""
-    from skyulf.pipeline import SkyulfPipeline
+    from automl.pipeline import AutoMLPipeline
 
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     first = _empty_validation_dataset(engine, paired, population)
     merged = _Merger()._merge_split_datasets(
         NodeConfig(node_id="merge", step_type="merge", inputs=["left", "right"]),
@@ -265,7 +265,7 @@ def test_empty_validation_merge_retains_population_evidence(
     frame = merged.validation[0] if paired else merged.validation
     assert isinstance(frame, pl.DataFrame if engine == "polars" else pd.DataFrame)
     assert len(frame) == 0
-    report = SkyulfPipeline({"preprocessing": [], "modeling": {"type": "linear_regression"}}).fit(
+    report = AutoMLPipeline({"preprocessing": [], "modeling": {"type": "linear_regression"}}).fit(
         merged, "target"
     )["modeling"]
     if population == "originally_empty":

@@ -303,14 +303,14 @@ def test_load_reference_dataframe_passes_through_polars():
     assert df is ref
 
 
-def test_load_reference_dataframe_raises_skyulf_exception_on_failure():
-    """A load failure surfaces as a SkyulfException, not the raw exception."""
-    from backend.exceptions.core import SkyulfException
+def test_load_reference_dataframe_raises_automl_exception_on_failure():
+    """A load failure surfaces as a AutoMLException, not the raw exception."""
+    from backend.exceptions.core import AutoMLException
 
     artifact_store = MagicMock()
     artifact_store.load.side_effect = RuntimeError("boom")
 
-    with pytest.raises(SkyulfException):
+    with pytest.raises(AutoMLException):
         _load_reference_dataframe(artifact_store, "ref-key", "job-1")
 
 
@@ -969,7 +969,7 @@ def test_calculate_drift_records_a_failed_alert_when_the_calculator_raises():
     The alert history is what lets the UI distinguish "checked and failed"
     from "never checked", so the except branch has to write a row with
     ``evaluation_status='failed'`` and the underlying message before
-    re-raising as a SkyulfException.
+    re-raising as a AutoMLException.
     """
     import polars as pl
     from fastapi.testclient import TestClient

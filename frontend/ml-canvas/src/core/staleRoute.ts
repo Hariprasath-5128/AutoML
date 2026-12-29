@@ -1,4 +1,4 @@
-const recoveryKey = 'skyulf:reloaded-entry';
+const recoveryKey = 'automl:reloaded-entry';
 
 export function isModuleLoadError(error: Error): boolean {
   return /failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|unable to preload css/i.test(error.message);

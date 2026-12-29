@@ -25,7 +25,7 @@ def test_get_registry(client):
 
 
 def test_get_registry_has_no_duplicate_ids(client):
-    """Regression test: aliased skyulf-core nodes (e.g. Split/TrainTestSplitter,
+    """Regression test: aliased automl-core nodes (e.g. Split/TrainTestSplitter,
     PolynomialFeatures/PolynomialFeaturesNode, FeatureGeneration/FeatureMath/
     FeatureGenerationNode) previously produced a duplicate RegistryItem per
     alias since NodeRegistry.get_all_metadata() is keyed by registration name,

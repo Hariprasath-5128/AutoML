@@ -13,7 +13,7 @@ from starlette.requests import Request
 
 from backend.database.engine import Base
 from backend.database.models import DriftCheckResult
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.ml_pipeline.artifacts.factory import ArtifactFactory
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.monitoring.router import calculate_drift, get_drift_alert
@@ -45,7 +45,7 @@ async def test_nonfinite_input_records_a_durable_failed_drift_evaluation(
         async with database.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
         async with AsyncSession(database, expire_on_commit=False) as session:
-            with pytest.raises(SkyulfException, match="Drift calculation failed") as failure:
+            with pytest.raises(AutoMLException, match="Drift calculation failed") as failure:
                 await calculate_drift(
                     request=Request(
                         {

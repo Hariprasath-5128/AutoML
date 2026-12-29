@@ -327,8 +327,8 @@ const FlowCanvasContent: React.FC = () => {
       const position = screenToFlowPosition({ x: cx, y: cy });
       addNode(detail.type, position);
     };
-    window.addEventListener('skyulf:add-node-at-center', handler);
-    return () => window.removeEventListener('skyulf:add-node-at-center', handler);
+    window.addEventListener('automl:add-node-at-center', handler);
+    return () => window.removeEventListener('automl:add-node-at-center', handler);
   }, [screenToFlowPosition, addNode]);
 
   // Reveal requests from settings, sidebar additions, and deep links share

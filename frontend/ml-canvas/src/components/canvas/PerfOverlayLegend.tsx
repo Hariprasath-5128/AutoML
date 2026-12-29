@@ -11,8 +11,8 @@ interface Position {
   y: number;
 }
 
-const STORAGE_KEY = 'skyulf:perf-legend-pos';
-const COLLAPSED_KEY = 'skyulf:perf-legend-collapsed';
+const STORAGE_KEY = 'automl:perf-legend-pos';
+const COLLAPSED_KEY = 'automl:perf-legend-collapsed';
 
 // Default upper-right corner of the canvas viewport, matching the
 // pre-draggable layout so existing users see no jump on upgrade.

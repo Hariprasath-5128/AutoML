@@ -2,13 +2,13 @@ import unittest
 
 import polars as pl
 
-from skyulf.preprocessing.drop_and_missing import (
+from automl.preprocessing.drop_and_missing import (
     DeduplicateApplier,
     DeduplicateCalculator,
     DropMissingRowsApplier,
     DropMissingRowsCalculator,
 )
-from skyulf.preprocessing.encoding import (
+from automl.preprocessing.encoding import (
     LabelEncoderApplier,
     LabelEncoderCalculator,
     OneHotEncoderApplier,
@@ -16,10 +16,10 @@ from skyulf.preprocessing.encoding import (
     OrdinalEncoderApplier,
     OrdinalEncoderCalculator,
 )
-from skyulf.preprocessing.imputation import SimpleImputerApplier, SimpleImputerCalculator
-from skyulf.preprocessing.outliers import IQRApplier, IQRCalculator
-from skyulf.preprocessing.scaling import StandardScalerApplier, StandardScalerCalculator
-from skyulf.preprocessing.split import (
+from automl.preprocessing.imputation import SimpleImputerApplier, SimpleImputerCalculator
+from automl.preprocessing.outliers import IQRApplier, IQRCalculator
+from automl.preprocessing.scaling import StandardScalerApplier, StandardScalerCalculator
+from automl.preprocessing.split import (
     FeatureTargetSplitApplier,
     FeatureTargetSplitCalculator,
     SplitApplier,
@@ -335,7 +335,7 @@ class TestPreprocessingNodes(unittest.TestCase):
         """Test binning in Polars."""
         import polars as pl
 
-        from skyulf.preprocessing.bucketing import GeneralBinningApplier, GeneralBinningCalculator
+        from automl.preprocessing.bucketing import GeneralBinningApplier, GeneralBinningCalculator
 
         df_pl = pl.DataFrame({"A": [1.0, 2.0, 3.0, 4.0, 5.0, 10.0], "B": [10, 20, 30, 40, 50, 100]})
 
@@ -385,7 +385,7 @@ class TestPreprocessingNodes(unittest.TestCase):
         """Test Feature Generation (Math) and PolynomialFeatures in Polars."""
         import polars as pl
 
-        from skyulf.preprocessing.feature_generation import (
+        from automl.preprocessing.feature_generation import (
             FeatureGenerationApplier,
             FeatureGenerationCalculator,
             PolynomialFeaturesApplier,
@@ -467,7 +467,7 @@ class TestPreprocessingNodes(unittest.TestCase):
         """Test Feature Selection (Variance, Corr, Univariate) in Polars"""
         import polars as pl
 
-        from skyulf.preprocessing.feature_selection import (
+        from automl.preprocessing.feature_selection import (
             CorrelationThresholdApplier,
             CorrelationThresholdCalculator,
             UnivariateSelectionCalculator,
@@ -535,7 +535,7 @@ class TestPreprocessingNodes(unittest.TestCase):
         """Test Oversampling/Undersampling in Polars"""
         import polars as pl
 
-        from skyulf.preprocessing.resampling import (
+        from automl.preprocessing.resampling import (
             OversamplingApplier,
             OversamplingCalculator,
             UndersamplingApplier,

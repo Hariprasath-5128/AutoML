@@ -13,11 +13,11 @@ that converter on the backend.
 
 Two modes are supported:
 
-* ``compact`` — minimal notebook that wires up `SkyulfPipeline(config)`
+* ``compact`` — minimal notebook that wires up `AutoMLPipeline(config)`
   with a properly split `{preprocessing, modeling}` block, fits, evaluates,
   predicts on new data, and shows a save/load + FastAPI handoff snippet.
 * ``full`` — explains each preprocessing configuration, then trains through
-  `SkyulfPipeline` with partitioning before learned transforms. Fitted artifacts
+  `AutoMLPipeline` with partitioning before learned transforms. Fitted artifacts
   remain inspectable; save/load includes the model and raw-row inference.
 
 Cell builders live in `_notebook_builders` to keep this module focused on
@@ -401,17 +401,17 @@ def _build_compact_notebook(
     if model is None:
         return _build_full_notebook(cfg, dataset_id, dataset_name, db_file_path)
     # Compact mode hands the whole feature-engineering chain (including
-    # splitters) to SkyulfPipeline; FeatureEngineer skips splitters during
+    # splitters) to AutoMLPipeline; FeatureEngineer skips splitters during
     # transform, so this is safe.
     full_chain = (
         nb.training_chain(preprocess, feat_target, train_test)
         if model
         else [n for n in (feat_target, train_test) if n is not None] + preprocess
     )
-    skyulf_cfg = nb.build_skyulf_config(full_chain, model)
+    automl_cfg = nb.build_automl_config(full_chain, model)
     data_path = _resolve_dataset_path(loader, dataset_name, db_file_path)
     target_col = _resolve_target_column(feat_target, train_test, model) or "<target_column>"
-    config_json = nb._to_py_literal(skyulf_cfg)
+    config_json = nb._to_py_literal(automl_cfg)
     cells: list[dict[str, Any]] = [
         nb.md_cell(
             nb.compact_summary_md(

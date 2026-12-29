@@ -98,7 +98,7 @@ class TestWarningCaptureHandlerDefenses:
         """An active capture must tolerate records that cannot be formatted."""
         handler = WarningCaptureHandler()
         record = logging.LogRecord(
-            "skyulf.test", logging.WARNING, str(Path(__file__)), 1, _BrokenStr(), None, None
+            "automl.test", logging.WARNING, str(Path(__file__)), 1, _BrokenStr(), None, None
         )
         with handler.attach():
             handler.emit(record)  # handleError path: logs the error, never raises

@@ -1,7 +1,7 @@
 # Geospatial Stack (Optional)
 # Install with: pip install -r requirements-geo.txt
 #
-# These are NOT required for core Skyulf functionality.
+# These are NOT required for core AutoML functionality.
 # Only install if you need geospatial profiling, spatial joins,
 # or coordinate transforms in your ML pipelines.
 #

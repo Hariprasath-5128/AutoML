@@ -47,9 +47,9 @@ test.beforeEach(async ({ page }) => {
 /** Seed a saved graph through real graph actions and wait for ordinary settings initialization. */
 async function prepareModel(page: Page, model = 'random_forest_classifier', type = 'classification', pruner = 'hyperband', cvEnabled = model !== 'random_forest_classifier') {
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const ids = await page.evaluate(({ model, type, strategy, cvEnabled }) => {
-    const store = window.__skyulfTest!.graphStore;
+    const store = window.__automlTest!.graphStore;
     const state = store.getState();
     state.setGraph([], []);
     const dataset = state.addNode('dataset_node', { x: 0, y: 0 }, { datasetId: 'pruning-data', datasetName: 'Pruning data' });
@@ -62,17 +62,17 @@ async function prepareModel(page: Page, model = 'random_forest_classifier', type
   }, { model, type, strategy: { ...SAVED_STRATEGY, pruner }, cvEnabled });
   await expect(page.getByRole('button', { name: 'Search strategy settings', exact: true })).toBeVisible();
   if (type !== 'EnsembleNode') {
-    await expect.poll(() => page.evaluate(id => window.__skyulfTest!.graphStore.getState().nodes.find(node => node.id === id)!.data.search_space, ids.model))
+    await expect.poll(() => page.evaluate(id => window.__automlTest!.graphStore.getState().nodes.find(node => node.id === id)!.data.search_space, ids.model))
       .toEqual(searchSpace(model));
   }
-  await page.evaluate(() => window.__skyulfTest!.graphStore.temporal.getState().clear());
+  await page.evaluate(() => window.__automlTest!.graphStore.temporal.getState().clear());
   return ids;
 }
 
 /** Observe persisted config and undo history independently from the modal's local draft. */
 async function savedState(page: Page, id: string) {
   return page.evaluate(id => {
-    const store = window.__skyulfTest!.graphStore;
+    const store = window.__automlTest!.graphStore;
     return { config: store.getState().nodes.find(node => node.id === id)!.data.strategy_params,
       past: store.temporal.getState().pastStates.length, future: store.temporal.getState().futureStates.length };
   }, id);
@@ -159,7 +159,7 @@ for (const [type, model, choice] of [
 /** Connect a real scaling branch while keeping the active model's inspector mounted. */
 async function addScalingBranch(page: Page, ids: { dataset: string; model: string }) {
   return page.evaluate(ids => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     const scaling = state.addNode('scale_numeric_features', { x: 120, y: 200 }, { columns: ['x'], method: 'standard' });
     state.onConnect({ source: ids.dataset, sourceHandle: 'data', target: scaling, targetHandle: 'in' });
     state.selectNode(ids.model);
@@ -170,7 +170,7 @@ async function addScalingBranch(page: Page, ids: { dataset: string; model: strin
 /** Rewire the selected model through real edge actions without dismissing its local settings draft. */
 async function replaceModelInput(page: Page, model: string, source: string, sourceHandle: string) {
   await page.evaluate(({ model, source, sourceHandle }) => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.onEdgesChange(state.edges.filter(edge => edge.target === model).map(edge => ({ id: edge.id, type: 'remove' })));
     state.onConnect({ source, sourceHandle, target: model, targetHandle: 'in' });
   }, { model, source, sourceHandle });
@@ -201,14 +201,14 @@ test('Random Forest keeps fold pruning with scaling and CV changes restore its u
   await expect.poll(() => requests.at(-1)!.pipeline.nodes.find(node => node.node_id === ids.model)!.inputs).toEqual([scaling]);
   await expect(pruner).toBeEnabled();
   await expect(pruner).toHaveAccessibleDescription(/between CV folds/);
-  await page.evaluate(id => window.__skyulfTest!.graphStore.getState().updateNodeData(id, { cv_enabled: false }), ids.model);
+  await page.evaluate(id => window.__automlTest!.graphStore.getState().updateNodeData(id, { cv_enabled: false }), ids.model);
   await expect(pruner).toBeDisabled();
   await expect(pruner).toHaveValue('none');
   await expect(pruner).toHaveAccessibleDescription(FOLD_REASON);
   expect(requests.at(-1)!.pipeline.nodes.find(node => node.node_id === ids.model)!.inputs).toEqual([scaling]);
   const beforeRecovery = await savedState(page, ids.model);
   expect(beforeRecovery.config).toEqual(SAVED_STRATEGY);
-  await page.evaluate(id => window.__skyulfTest!.graphStore.getState().updateNodeData(id, { cv_enabled: true }), ids.model);
+  await page.evaluate(id => window.__automlTest!.graphStore.getState().updateNodeData(id, { cv_enabled: true }), ids.model);
   const afterRewire = await savedState(page, ids.model);
   await expect(pruner).toBeEnabled();
   await expect(pruner).toHaveValue('median');
@@ -268,7 +268,7 @@ test('late unsupported response cannot replace a reopened supported model select
   await expect(pruner).toHaveValue('hyperband');
   await dialog.press('Escape');
   await page.getByRole('combobox', { name: 'Model Type', exact: true }).selectOption('xgboost_classifier');
-  await expect.poll(() => page.evaluate(id => window.__skyulfTest!.graphStore.getState().nodes.find(node => node.id === id)!.data.search_space, ids.model))
+  await expect.poll(() => page.evaluate(id => window.__automlTest!.graphStore.getState().nodes.find(node => node.id === id)!.data.search_space, ids.model))
     .toEqual(searchSpace('xgboost_classifier'));
   const before = await savedState(page, ids.model);
   await openSettings(page);
@@ -298,7 +298,7 @@ test('restored graph waits for its new check and ignores the previous graph resp
   await replaceModelInput(page, ids.model, scaling, 'out');
   await expect.poll(() => pending.length).toBe(3);
   await expect(pruner).toBeDisabled();
-  await page.evaluate(() => window.__skyulfTest!.graphStore.temporal.getState().undo(2));
+  await page.evaluate(() => window.__automlTest!.graphStore.temporal.getState().undo(2));
   await expect.poll(() => pending.length).toBe(4);
   const before = await savedState(page, ids.model);
   await expect(pruner).toBeDisabled();

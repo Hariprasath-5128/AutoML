@@ -8,7 +8,7 @@ from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.constants import StepType
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 class _FakeModel:

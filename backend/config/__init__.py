@@ -1,6 +1,6 @@
 """Configuration package.
 
-© 2025 Murat Unsal — Skyulf Project
+© 2025 Murat Unsal — AutoML Project
 
 Re-exports the public API so existing imports continue to work:
     from backend.config import Settings, get_settings

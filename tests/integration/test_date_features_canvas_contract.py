@@ -7,8 +7,8 @@ import pytest
 from backend.ml_pipeline._execution._schema_graph import predict_schemas
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline._internal._schemas import PipelineConfigModel
-from skyulf.core.schema import SkyulfSchema
-from skyulf.registry import NodeRegistry
+from automl.core.schema import AutoMLSchema
+from automl.registry import NodeRegistry
 
 
 @pytest.mark.parametrize("engine", ["pandas", "polars"])
@@ -40,7 +40,7 @@ def test_date_canvas_wire_schema_matches_local_calendar_output(engine):
     )
     frame = pd.DataFrame({"date": ["2024-01-01T00:00:17Z"]})
     frame = pl.from_pandas(frame) if engine == "polars" else frame
-    predicted = predict_schemas(config, {"source": SkyulfSchema.from_dataframe(frame)})["calendar"]
+    predicted = predict_schemas(config, {"source": AutoMLSchema.from_dataframe(frame)})["calendar"]
     assert restored.nodes[1].params == params
     assert predicted is not None
     state = NodeRegistry.get_calculator("DateFeatures")().fit(frame, config.nodes[1].params)

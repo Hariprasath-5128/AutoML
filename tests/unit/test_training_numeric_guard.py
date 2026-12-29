@@ -113,7 +113,7 @@ def test_offending_column_list_is_truncated():
 
 
 def test_split_dataset_input_resolves_to_train_frame():
-    from skyulf.data.dataset import SplitDataset
+    from automl.data.dataset import SplitDataset
 
     train = pd.DataFrame({"city": ["a", "b"], "target": [0, 1]})
     data = SplitDataset(train=train, test=pd.DataFrame(), validation=None)
@@ -142,7 +142,7 @@ def test_nested_split_metadata_is_preserved_and_excluded_from_features(policy, c
 )
 def test_policy_holdout_rejects_overlapping_original_split(policy, column):
     """Invalid supplied final splits must fail before search or estimator fitting."""
-    from skyulf.data.dataset import SplitDataset
+    from automl.data.dataset import SplitDataset
 
     train = pd.DataFrame({"metadata": [1, 2], "x": [1.0, 2.0]})
     held = pd.DataFrame({"metadata": [2, 3], "x": [3.0, 4.0]})

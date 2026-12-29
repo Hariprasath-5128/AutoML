@@ -91,11 +91,11 @@ def record_pipeline_error(job_id: str, message: str, traceback: str) -> None:
         )
 
 
-async def skyulf_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    """Handle custom Skyulf app exceptions."""
-    from backend.exceptions.core import SkyulfException
+async def automl_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Handle custom AutoML app exceptions."""
+    from backend.exceptions.core import AutoMLException
 
-    if not isinstance(exc, SkyulfException):
+    if not isinstance(exc, AutoMLException):
         raise exc
 
     if exc.status_code >= 500:

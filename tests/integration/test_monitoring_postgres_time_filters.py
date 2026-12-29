@@ -32,11 +32,11 @@ class FrozenClock(datetime):
 @pytest.fixture(params=["UTC", "Asia/Kathmandu"])
 def postgres_sessions(request):
     """Use an opt-in PostgreSQL URL and an isolated disposable schema per test."""
-    url = os.environ.get("SKYULF_TEST_POSTGRES_URL")
+    url = os.environ.get("AUTOML_TEST_POSTGRES_URL")
     if not url:
-        pytest.skip("Set SKYULF_TEST_POSTGRES_URL to an isolated PostgreSQL+asyncpg test DB")
+        pytest.skip("Set AUTOML_TEST_POSTGRES_URL to an isolated PostgreSQL+asyncpg test DB")
     if not url.startswith("postgresql+asyncpg://"):
-        pytest.fail("SKYULF_TEST_POSTGRES_URL must use PostgreSQL+asyncpg")
+        pytest.fail("AUTOML_TEST_POSTGRES_URL must use PostgreSQL+asyncpg")
     schema = f"qw72_{uuid4().hex}"
     admin = create_async_engine(url, poolclass=NullPool)
     engine = create_async_engine(

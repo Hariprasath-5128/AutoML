@@ -25,8 +25,8 @@ test('show node restores panels and reveals the selection without discarding set
   await target.fill('outcome');
   await page.evaluate(() => {
     const hook = (window as unknown as {
-      __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } };
-    }).__skyulfTest;
+      __automlTest: { graphStore: { getState: () => Record<string, unknown> } };
+    }).__automlTest;
     const state = hook.graphStore.getState();
     (state.setExecutionResult as (result: unknown) => void)({
       pipeline_id: 'reveal-preview', status: 'success', node_results: {},
@@ -62,7 +62,7 @@ test('sidebar additions use the visible canvas above results in dark reduced-mot
   // Existing reveal requests must account for the results overlay and preserve focus at their origin.
   await mockBackend(page);
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'dark'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'dark'));
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto('/canvas');
   await page.getByRole('button', { name: 'Data cleaning', exact: true }).press('Enter');
@@ -89,9 +89,9 @@ test('read-only reveal moves canvas focus and later resizing preserves a manual 
   await expect(page.getByRole('button', { name: 'Read-only', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.evaluate(() => {
     const hook = (window as unknown as {
-      __skyulfTest: { graphStore: { getState: () => { nodes: { id: string }[] } } };
-    }).__skyulfTest;
-    window.dispatchEvent(new CustomEvent('skyulf:focus-node', {
+      __automlTest: { graphStore: { getState: () => { nodes: { id: string }[] } } };
+    }).__automlTest;
+    window.dispatchEvent(new CustomEvent('automl:focus-node', {
       detail: { id: hook.graphStore.getState().nodes[0].id, focusWrapper: true },
     }));
   });

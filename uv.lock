@@ -9,8 +9,8 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "skyulf",
-    "skyulf-core",
+    "automl",
+    "automl-core",
 ]
 
 [[package]]
@@ -5242,7 +5242,7 @@ wheels = [
 ]
 
 [[package]]
-name = "skyulf"
+name = "automl"
 version = "0.9.8"
 source = { virtual = "." }
 dependencies = [
@@ -5285,7 +5285,7 @@ dependencies = [
     { name = "sentry-sdk", extra = ["fastapi"] },
     { name = "shap" },
     { name = "sklearn-compat" },
-    { name = "skyulf-core" },
+    { name = "automl-core" },
     { name = "slowapi" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "statsmodels" },
@@ -5427,8 +5427,8 @@ requires-dist = [
     { name = "shap", specifier = ">=0.46.0,<1.0.0" },
     { name = "shapely", marker = "extra == 'geo'", specifier = ">=2.0.2,<2.2.0" },
     { name = "sklearn-compat", specifier = "==0.1.5" },
-    { name = "skyulf", extras = ["geo", "auth", "viz", "nlp"], marker = "extra == 'all'" },
-    { name = "skyulf-core", editable = "skyulf-core" },
+    { name = "automl", extras = ["geo", "auth", "viz", "nlp"], marker = "extra == 'all'" },
+    { name = "automl-core", editable = "automl-core" },
     { name = "slowapi", specifier = ">=0.1.9" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.0,<3.0.0" },
     { name = "statsmodels", specifier = ">=0.14.0,<1.0.0" },
@@ -5474,8 +5474,8 @@ dev = [
 ]
 
 [[package]]
-name = "skyulf-core"
-source = { editable = "skyulf-core" }
+name = "automl-core"
+source = { editable = "automl-core" }
 dependencies = [
     { name = "joblib" },
     { name = "numpy" },

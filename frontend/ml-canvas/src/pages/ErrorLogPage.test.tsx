@@ -87,7 +87,7 @@ function pipelineLog(overrides: Partial<PipelineRunLog> = {}): PipelineRunLog {
     node_id: 'node-xyz',
     node_type: 'encoder',
     level: 'error',
-    logger: 'skyulf',
+    logger: 'automl',
     message: 'node failed',
     run_at: '2026-08-07T10:05:00',
     ...overrides,

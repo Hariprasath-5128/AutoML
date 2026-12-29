@@ -7,8 +7,8 @@ import pytest
 from backend.ml_pipeline._execution._schema_graph import predict_schemas
 from backend.ml_pipeline._execution._schema_validator import find_broken_references
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
-from skyulf.preprocessing import SkyulfSchema
-from skyulf.preprocessing.drop_and_missing.missing_indicator import (
+from automl.preprocessing import AutoMLSchema
+from automl.preprocessing.drop_and_missing.missing_indicator import (
     MissingIndicatorApplier,
     MissingIndicatorCalculator,
 )
@@ -21,10 +21,10 @@ def test_missing_indicator_schema_matches_runtime_and_downstream_references(
     engine: str, suffix: str, selection: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A nonexistent source must not make its nonexistent flag look valid downstream."""
-    monkeypatch.setenv("SKYULF_ENGINE", engine)
+    monkeypatch.setenv("AUTOML_ENGINE", engine)
     data = {"x": [1.0, None]}
     frame = pd.DataFrame(data) if engine == "pandas" else pl.DataFrame(data)
-    source = SkyulfSchema.from_dataframe(frame)
+    source = AutoMLSchema.from_dataframe(frame)
     missing_source = f"x{suffix}" if selection == "cascade" else "ghost"
     columns = [missing_source] if selection == "absent" else ["x", missing_source]
     params = {"columns": columns, "flag_suffix": suffix}

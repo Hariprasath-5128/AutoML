@@ -1,7 +1,7 @@
 """Task 9 e2e smoke test — 9 scenarios covering all affected node types.
 
 Run with:
-    cd /Users/BH7043/Skyulf && python tests/smoke_test_task9_e2e.py
+    cd /Users/BH7043/AutoML && python tests/smoke_test_task9_e2e.py
 
 Scenarios:
   1. Classification fixed mode

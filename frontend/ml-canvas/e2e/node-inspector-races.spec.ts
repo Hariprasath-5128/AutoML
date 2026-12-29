@@ -15,7 +15,7 @@ async function prepare(page: Page, width: number) {
   await page.route('**/api/monitoring/pipeline-logs?*', route => route.fulfill({ json: {
     total: 1, total_unfiltered: 1,
     entries: [{ id: 51, pipeline_id: 'inspection-run', node_id: 'first', node_type: 'training',
-      level: 'error', logger: 'skyulf', message: 'Inspect this training step', run_at: '2026-09-10T10:00:00Z' }],
+      level: 'error', logger: 'automl', message: 'Inspect this training step', run_at: '2026-09-10T10:00:00Z' }],
     facets: { levels: ['error'], node_types: ['training'], node_ids: ['first'], pipeline_ids: ['inspection-run'] }, filters: {},
   } }));
 }

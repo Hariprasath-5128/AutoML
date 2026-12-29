@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mockBackend } from './fixtures/mockApi';
 
 type GraphState = Record<string, unknown>;
-type TestWindow = Window & { __skyulfTest: { graphStore: { getState: () => GraphState } } };
+type TestWindow = Window & { __automlTest: { graphStore: { getState: () => GraphState } } };
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -12,9 +12,9 @@ async function seedLeakageGraph(page: Page) {
   await page.route('**/api/pipeline/registry', route => route.fulfill({ json: [] }));
   await page.route('**/api/pipeline/hyperparameters/*', route => route.fulfill({ json: [] }));
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(() => {
-    const state = (window as TestWindow).__skyulfTest.graphStore.getState();
+    const state = (window as TestWindow).__automlTest.graphStore.getState();
     (state.setGraph as (nodes: unknown[], edges: unknown[]) => void)([
       { id: 'raw', type: 'custom', position: { x: 0, y: 140 }, data: { definitionType: 'dataset_node', label: 'Raw data', datasetId: 'leakage-demo' } },
       { id: 'missing', type: 'custom', position: { x: 400, y: 140 }, data: { definitionType: 'MissingIndicator', label: 'Missing flags', columns: [] } },
@@ -64,13 +64,13 @@ test('shows persistent node and edge advice, opens the guide, and clears fixed-c
   await expect(guide).toHaveCount(0);
 
   await page.evaluate(() => {
-    const state = (window as TestWindow).__skyulfTest.graphStore.getState();
+    const state = (window as TestWindow).__automlTest.graphStore.getState();
     (state.updateNodeData as (id: string, data: unknown) => void)('missing', { columns: ['age'] });
   });
   await expect(page.getByRole('button', { name: /^Data leakage error:/ })).toHaveCount(0);
   await expect(node.locator('[data-leakage-severity]')).toHaveCount(0);
   expect(await page.evaluate(() => {
-    const state = (window as TestWindow).__skyulfTest.graphStore.getState();
+    const state = (window as TestWindow).__automlTest.graphStore.getState();
     const graph = structuredClone({ nodes: state.nodes, edges: state.edges }) as {
       nodes: { data: Record<string, unknown> }[]; edges: { data?: Record<string, unknown> }[];
     };
@@ -98,7 +98,7 @@ test('clears an open warning when the learned operation is rewired onto the trai
   await page.locator('.react-flow__node[data-id="missing"]').getByRole('button', { name: /^Data leakage error:/ }).click();
   await expect(page.getByRole('dialog', { name: 'Data leakage details', exact: true })).toBeVisible();
   await page.evaluate(() => {
-    const state = (window as TestWindow).__skyulfTest.graphStore.getState();
+    const state = (window as TestWindow).__automlTest.graphStore.getState();
     (state.setGraph as (nodes: unknown[], edges: unknown[]) => void)(state.nodes as unknown[], [
       { id: 'raw-split', type: 'custom', source: 'raw', target: 'row-split', sourceHandle: 'data', targetHandle: 'in' },
       { id: 'train-missing', type: 'custom', source: 'row-split', target: 'missing', sourceHandle: 'train', targetHandle: 'in' },
@@ -119,7 +119,7 @@ test('keeps a backend leakage notice compact through dragging and clears it afte
     const feedbackModule = '/src/core/utils/leakageFeedback.ts';
     const { useViewStore } = await import(storeModule);
     const { graphSemanticSignature } = await import(feedbackModule);
-    const state = (window as TestWindow).__skyulfTest.graphStore.getState();
+    const state = (window as TestWindow).__automlTest.graphStore.getState();
     useViewStore.getState().setLeakageNotice({
       message, graphSignature: graphSemanticSignature(state.nodes, state.edges),
     });
@@ -133,7 +133,7 @@ test('keeps a backend leakage notice compact through dragging and clears it afte
   const node = page.locator('.react-flow__node[data-id="missing"]');
   const transform = await node.evaluate(element => getComputedStyle(element).transform);
   await page.evaluate(() => {
-    const state = (window as TestWindow).__skyulfTest.graphStore.getState();
+    const state = (window as TestWindow).__automlTest.graphStore.getState();
     (state.onNodesChange as (changes: unknown[]) => void)([{ id: 'missing', type: 'position', position: { x: 450, y: 220 } }]);
   });
   await expect(node).not.toHaveCSS('transform', transform);
@@ -145,7 +145,7 @@ test('keeps a backend leakage notice compact through dragging and clears it afte
     .getByRole('tab', { name: 'Preprocessing & Leakage', exact: true })).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
-    const state = (window as TestWindow).__skyulfTest.graphStore.getState();
+    const state = (window as TestWindow).__automlTest.graphStore.getState();
     (state.updateNodeData as (id: string, data: unknown) => void)('missing', { columns: ['age'] });
   });
 
@@ -248,7 +248,7 @@ test('keeps both connection controls on horizontal and bent paths after reroutin
   await expectControlsOnConnection(page);
   for (const position of [{ x: 550, y: 500 }, { x: 50, y: -150 }]) {
     await page.evaluate(position => {
-      const state = (window as TestWindow).__skyulfTest.graphStore.getState();
+      const state = (window as TestWindow).__automlTest.graphStore.getState();
       (state.onNodesChange as (changes: unknown[]) => void)([
         { id: 'row-split', type: 'position', position },
       ]);
@@ -265,7 +265,7 @@ test('keeps autosave behind the responsive guide and all three tabs accessible',
   await mockBackend(page);
   await page.route('**/api/pipeline/registry', route => route.fulfill({ json: [] }));
   await page.addInitScript(() => {
-    localStorage.setItem('skyulf:canvas:autosave:v1', JSON.stringify({
+    localStorage.setItem('automl:canvas:autosave:v1', JSON.stringify({
       version: 1, savedAt: new Date().toISOString(), edges: [],
       nodes: [{ id: 'saved', type: 'custom', position: { x: 0, y: 0 },
         data: { definitionType: 'dataset_node', label: 'Saved dataset' } }],

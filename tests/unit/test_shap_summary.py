@@ -1,7 +1,7 @@
 """Unit tests for `ArtifactsMixin._extract_shap_explanation` (backend data-shape resolution).
 
 The actual SHAP computation is implemented and tested in
-`skyulf.modeling._explainability` (see `skyulf-core/tests/test_explainability.py`).
+`automl.modeling._explainability` (see `automl-core/tests/test_explainability.py`).
 These tests only cover the backend-specific glue: resolving pipeline data
 shapes (`SplitDataset`, `(X, y)` tuple, plain DataFrame) into a feature-only
 DataFrame and unwrapping `(model, tuning_result)` tuples before delegating.
@@ -15,7 +15,7 @@ import pytest
 from sklearn.ensemble import RandomForestClassifier
 
 from backend.ml_pipeline._execution.engine._artifacts import ArtifactsMixin
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 
 class _Host(ArtifactsMixin):

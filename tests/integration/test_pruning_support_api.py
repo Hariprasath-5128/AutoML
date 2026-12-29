@@ -101,11 +101,11 @@ def test_graph_support_matches_actual_fold_resolution(client, steps, cv_enabled)
     """Stateless pre-split exclusions and post-split wrappers must match actual execution."""
     from backend.ml_pipeline._execution.engine import PipelineEngine
     from backend.ml_pipeline._execution.schemas import NodeConfig
-    from skyulf.data.dataset import SplitDataset
-    from skyulf.modeling._tuning.engine import TuningCalculator
-    from skyulf.modeling._tuning.schemas import TuningConfig
-    from skyulf.modeling._tuning.splitters import select_cv_by_type
-    from skyulf.modeling.classification import SGDClassifierCalculator
+    from automl.data.dataset import SplitDataset
+    from automl.modeling._tuning.engine import TuningCalculator
+    from automl.modeling._tuning.schemas import TuningConfig
+    from automl.modeling._tuning.splitters import select_cv_by_type
+    from automl.modeling.classification import SGDClassifierCalculator
 
     body = _body(steps=steps, tuning_config={"cv_enabled": cv_enabled})
     frame = pd.DataFrame({"x": [1.0, 2.0, 3.0, 4.0], "target": [0, 1, 0, 1]})
@@ -322,7 +322,7 @@ def test_ensemble_structure_is_prepared_like_advanced_training(client, model_typ
 )
 def test_canvas_default_search_candidates_match_runtime_capability(client, model_type, mode):
     """The real provider's candidate lists must remain eligible with CV and preprocessing."""
-    from skyulf.modeling.hyperparameters import get_default_search_space
+    from automl.modeling.hyperparameters import get_default_search_space
 
     body = _body(
         model_type,

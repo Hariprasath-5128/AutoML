@@ -4,7 +4,7 @@
 prefers polars for speed and falls back to pandas where polars cannot cope, which
 makes this module the polars/pandas boundary the rest of the app depends on: data
 ingestion and the EDA routes and tasks all load through it rather than calling
-polars or pandas readers directly, so a frame handed to a ``skyulf`` node has a
+polars or pandas readers directly, so a frame handed to a ``automl`` node has a
 known engine.
 """
 

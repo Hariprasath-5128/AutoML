@@ -9,7 +9,7 @@
       // Apply dark class BEFORE React mounts to avoid white-flash on hard refresh.
       (function () {
         try {
-          var stored = localStorage.getItem('skyulf-theme');
+          var stored = localStorage.getItem('automl-theme');
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           var dark = stored ? stored === 'dark' : prefersDark;
           if (dark) document.documentElement.classList.add('dark');

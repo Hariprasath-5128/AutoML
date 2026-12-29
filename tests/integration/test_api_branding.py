@@ -1,4 +1,4 @@
-"""Public API documentation identifies the  product and its Skyulf company."""
+"""Public API documentation identifies the  product and its AutoML company."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,8 +25,8 @@ def test_openapi_identifies_app_and_preserves_support(client):
     assert info["title"] == ""
     assert info["summary"].startswith(" ")
     assert "" in info["description"]
-    assert "by Skyulf" in info["description"]
-    assert info["contact"]["name"] == "Skyulf Support"
+    assert "by AutoML" in info["description"]
+    assert info["contact"]["name"] == "AutoML Support"
 
 
 @pytest.mark.parametrize("path", ["/docs", "/redoc"])

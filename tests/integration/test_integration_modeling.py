@@ -6,14 +6,14 @@ import pandas as pd
 import pytest
 
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.data.dataset import SplitDataset
-from skyulf.modeling._tuning import TuningCalculator, TuningConfig
-from skyulf.modeling.base import StatefulEstimator
-from skyulf.modeling.classification import (
+from automl.data.dataset import SplitDataset
+from automl.modeling._tuning import TuningCalculator, TuningConfig
+from automl.modeling.base import StatefulEstimator
+from automl.modeling.classification import (
     LogisticRegressionApplier,
     LogisticRegressionCalculator,
 )
-from skyulf.modeling.regression import (
+from automl.modeling.regression import (
     RidgeRegressionApplier,
     RidgeRegressionCalculator,
 )
@@ -207,9 +207,9 @@ def test_hyperparameter_tuning(classification_data, artifact_store):
 
 
 def test_halving_strategies(classification_data, artifact_store):
-    from skyulf.modeling._tuning.engine import TuningCalculator
-    from skyulf.modeling._tuning.schemas import TuningConfig
-    from skyulf.modeling.classification import LogisticRegressionCalculator
+    from automl.modeling._tuning.engine import TuningCalculator
+    from automl.modeling._tuning.schemas import TuningConfig
+    from automl.modeling.classification import LogisticRegressionCalculator
 
     model_calculator = LogisticRegressionCalculator()
     tuner = TuningCalculator(model_calculator)
@@ -256,8 +256,8 @@ def test_halving_strategies(classification_data, artifact_store):
 
 
 def test_advanced_features(classification_data, artifact_store):
-    from skyulf.modeling.base import StatefulEstimator
-    from skyulf.modeling.classification import (
+    from automl.modeling.base import StatefulEstimator
+    from automl.modeling.classification import (
         LogisticRegressionApplier,
         LogisticRegressionCalculator,
     )

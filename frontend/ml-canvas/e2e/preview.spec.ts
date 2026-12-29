@@ -8,7 +8,7 @@ import { mockBackend } from './fixtures/mockApi';
  * the response lands in `useGraphStore.executionResult`, and
  * `ResultsPanel` renders the rows.
  *
- * Why we seed via `window.__skyulfTest.graphStore` instead of dragging:
+ * Why we seed via `window.__automlTest.graphStore` instead of dragging:
  * React Flow's HTML5 connection drag (handle → handle) is unreliable
  * under headless Chromium even with `dispatchEvent` — empirically less
  * than 50% reliable on CI. The dev hook (gated to `import.meta.env.DEV`)
@@ -53,7 +53,7 @@ test.describe('Run Preview happy path', () => {
 
     // Wait until the dev hook has installed itself.
     await page.waitForFunction(
-      () => Boolean((window as unknown as { __skyulfTest?: unknown }).__skyulfTest),
+      () => Boolean((window as unknown as { __automlTest?: unknown }).__automlTest),
       undefined,
       { timeout: 5_000 },
     );
@@ -63,8 +63,8 @@ test.describe('Run Preview happy path', () => {
     await page.evaluate(() => {
       type AnyRec = Record<string, unknown>;
       const hook = (window as unknown as {
-        __skyulfTest: { graphStore: { getState: () => AnyRec } };
-      }).__skyulfTest;
+        __automlTest: { graphStore: { getState: () => AnyRec } };
+      }).__automlTest;
       const state = hook.graphStore.getState();
       const setGraph = state.setGraph as (n: unknown[], e: unknown[]) => void;
 

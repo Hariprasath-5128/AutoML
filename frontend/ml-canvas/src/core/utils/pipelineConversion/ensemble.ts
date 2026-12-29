@@ -18,7 +18,7 @@ const MODEL_SOURCE_TYPES = new Set([
 
 // Maps a full training-node `model_type` back to the short ensemble base-learner
 // key the core resolver understands. Mirrors `_BASE_KEY_TO_REGISTRY_*` in
-// `skyulf.modeling.hyperparameters._registry` (inverted). Unsupported model types
+// `automl.modeling.hyperparameters._registry` (inverted). Unsupported model types
 // (xgboost, lightgbm, extra_trees, …) are intentionally absent — the ensemble core
 // only supports these base learners, so anything else is skipped.
 const ENSEMBLE_BASE_KEY_BY_MODEL_TYPE: Record<'classification' | 'regression', Record<string, string>> = {

@@ -5,17 +5,17 @@ import time
 import numpy as np
 import pandas as pd
 
-# Add local skyulf-core to path
-sys.path.append(os.path.join(os.getcwd(), "skyulf-core"))
+# Add local automl-core to path
+sys.path.append(os.path.join(os.getcwd(), "automl-core"))
 
-from skyulf.engines.pandas_engine import PandasEngine
-from skyulf.pipeline import SkyulfPipeline
+from automl.engines.pandas_engine import PandasEngine
+from automl.pipeline import AutoMLPipeline
 
 # Try importing Polars
 try:
     import polars as pl
 
-    from skyulf.engines.polars_engine import PolarsEngine
+    from automl.engines.polars_engine import PolarsEngine
 
     HAS_POLARS = True
 except ImportError:
@@ -59,7 +59,7 @@ def run_benchmark():
 
     # 1. Standard Pandas (Baseline)
     print("\n--- Benchmarking Standard Pandas (Direct) ---")
-    pipe_pandas = SkyulfPipeline(pipeline_config)
+    pipe_pandas = AutoMLPipeline(pipeline_config)
 
     start = time.time()
     pipe_pandas.fit(df, target_column="target")
@@ -76,9 +76,9 @@ def run_benchmark():
     print(f"Predict: {predict_time:.4f}s")
     results.append({"Mode": "Pandas (Direct)", "Fit": fit_time, "Predict": predict_time})
 
-    # 2. Wrapped Pandas (SkyulfDataFrame Protocol)
-    print("\n--- Benchmarking SkyulfDataFrame Wrapper (Pandas) ---")
-    pipe_wrapped = SkyulfPipeline(pipeline_config)
+    # 2. Wrapped Pandas (AutoMLDataFrame Protocol)
+    print("\n--- Benchmarking AutoMLDataFrame Wrapper (Pandas) ---")
+    pipe_wrapped = AutoMLPipeline(pipeline_config)
     # We copy to ensure fair comparison (no cache hits if any)
     df_wrapped = PandasEngine.wrap(df.copy())
 
@@ -105,7 +105,7 @@ def run_benchmark():
             df_polars = pl.from_pandas(df)
             df_wrapped_polars = PolarsEngine.wrap(df_polars)
 
-            pipe_polars = SkyulfPipeline(pipeline_config)
+            pipe_polars = AutoMLPipeline(pipeline_config)
 
             start = time.time()
             pipe_polars.fit(df_wrapped_polars, target_column="target")

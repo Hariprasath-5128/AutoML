@@ -8,8 +8,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Import nodes
-from skyulf.preprocessing.bucketing import KBinsDiscretizerApplier, KBinsDiscretizerCalculator
-from skyulf.preprocessing.cleaning import (
+from automl.preprocessing.bucketing import KBinsDiscretizerApplier, KBinsDiscretizerCalculator
+from automl.preprocessing.cleaning import (
     AliasReplacementApplier,
     AliasReplacementCalculator,
     InvalidValueReplacementApplier,
@@ -17,13 +17,13 @@ from skyulf.preprocessing.cleaning import (
     TextCleaningApplier,
     TextCleaningCalculator,
 )
-from skyulf.preprocessing.feature_generation import (
+from automl.preprocessing.feature_generation import (
     FeatureGenerationApplier,
     FeatureGenerationCalculator,
     PolynomialFeaturesApplier,
     PolynomialFeaturesCalculator,
 )
-from skyulf.preprocessing.inspection import DatasetProfileCalculator
+from automl.preprocessing.inspection import DatasetProfileCalculator
 
 
 class TestPolarsPreprocessingFull(unittest.TestCase):

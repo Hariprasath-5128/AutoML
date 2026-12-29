@@ -1,6 +1,6 @@
 """Phase 2 (backend Polars migration): engine-selected ingestion in the catalogs.
 
-``catalog.load`` must honor ``Settings.SKYULF_ENGINE``:
+``catalog.load`` must honor ``Settings.AUTOML_ENGINE``:
 
 - ``polars`` (the platform default) returns Polars frames end-to-end.
 - ``pandas`` keeps the historical behavior exactly.
@@ -9,7 +9,7 @@ The ingestion parity cases required by the migration plan are pinned here:
 a literal ``NaN`` token, empty fields, and mixed int/null columns. Note the
 deliberate engine difference for the ``NaN`` token: ``pl.read_csv`` stores it
 as float ``NaN`` (distinct from null in Polars) where pandas stores missing —
-skyulf-core's NaN-aware operators (F-04/F-06/F-13) handle both forms.
+automl-core's NaN-aware operators (F-04/F-06/F-13) handle both forms.
 """
 
 from decimal import Decimal
@@ -22,7 +22,7 @@ import pytest
 
 from backend.config import get_settings
 from backend.data.catalog import FileSystemCatalog
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.preprocessing.pipeline import FeatureEngineer
 
 NAN_CSV = "a,b,c\n1,x,NaN\n,y,2\n3,z,\n"
 
@@ -30,7 +30,7 @@ NAN_CSV = "a,b,c\n1,x,NaN\n,y,2\n3,z,\n"
 @pytest.mark.parametrize("engine", ["pandas", "polars"])
 def test_parquet_decimal_pipeline_imputes_scales_and_replays(tmp_path, monkeypatch, engine):
     """Uploaded Decimal prices must survive ingestion and reach every automatic numeric step."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     source = pl.DataFrame(
         {
             "price": pl.Series([Decimal("1.25"), None, Decimal("3.75")], dtype=pl.Decimal(10, 2)),
@@ -58,14 +58,14 @@ def test_parquet_decimal_pipeline_imputes_scales_and_replays(tmp_path, monkeypat
 @pytest.fixture
 def polars_engine(monkeypatch):
     settings = get_settings()
-    monkeypatch.setattr(settings, "SKYULF_ENGINE", "polars", raising=False)
+    monkeypatch.setattr(settings, "AUTOML_ENGINE", "polars", raising=False)
     return settings
 
 
 @pytest.fixture
 def pandas_engine(monkeypatch):
     settings = get_settings()
-    monkeypatch.setattr(settings, "SKYULF_ENGINE", "pandas", raising=False)
+    monkeypatch.setattr(settings, "AUTOML_ENGINE", "pandas", raising=False)
     return settings
 
 

@@ -14,10 +14,10 @@ from backend.ml_pipeline._execution.model_components import get_model_components
 from backend.ml_pipeline._execution.schemas import NodeConfig
 from backend.ml_pipeline._internal._schemas import PipelineConfigModel
 from backend.ml_pipeline.constants import StepType
-from skyulf.leakage import train_test_splitters
-from skyulf.modeling._tuning.engine import TuningCalculator
-from skyulf.modeling._tuning.schemas import TuningConfig
-from skyulf.modeling._tuning.splitters import select_cv_by_type
+from automl.leakage import train_test_splitters
+from automl.modeling._tuning.engine import TuningCalculator
+from automl.modeling._tuning.schemas import TuningConfig
+from automl.modeling._tuning.splitters import select_cv_by_type
 
 router = APIRouter(tags=["ML Pipeline"])
 

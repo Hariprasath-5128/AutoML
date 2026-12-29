@@ -1,19 +1,19 @@
-# © 2025 Murat Unsal — Skyulf Project
+# © 2025 Murat Unsal — AutoML Project
 #
 # Full-monorepo test image: runs the whole pytest suite (backend/ + tests/ +
-# skyulf-core/tests, via requirements-ci.txt) in isolation from the host
+# automl-core/tests, via requirements-ci.txt) in isolation from the host
 # machine. Mirrors the "test" job in .github/workflows/ci.yml — useful
 # locally when you don't want a Python venv, or want to reproduce a CI
 # failure in a clean container.
 #
 # NOTE: this intentionally installs the full backend stack (fastapi, celery,
-# sqlalchemy, ...). If you only want to test skyulf-core in isolation — e.g.
+# sqlalchemy, ...). If you only want to test automl-core in isolation — e.g.
 # to verify it has no hidden dependency on backend/ — use
-# skyulf-core/tests/docker/Dockerfile.unittests instead, which installs only
-# skyulf-core's own package extras.
+# automl-core/tests/docker/Dockerfile.unittests instead, which installs only
+# automl-core's own package extras.
 #
-# Build:  docker build -f tests/docker/Dockerfile.unittests -t skyulf-full-tests .
-# Run:    docker run --rm skyulf-full-tests
+# Build:  docker build -f tests/docker/Dockerfile.unittests -t automl-full-tests .
+# Run:    docker run --rm automl-full-tests
 
 FROM python:3.12-slim
 
@@ -25,9 +25,9 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential git && \
     rm -rf /var/lib/apt/lists/*
 
-# Copy the whole repo in one shot (requirements-ci.txt installs skyulf-core
-# via `-e ./skyulf-core`, so there's no separate skyulf-core-only copy step
-# here — that isolated setup lives in skyulf-core/tests/docker/ instead).
+# Copy the whole repo in one shot (requirements-ci.txt installs automl-core
+# via `-e ./automl-core`, so there's no separate automl-core-only copy step
+# here — that isolated setup lives in automl-core/tests/docker/ instead).
 COPY . .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements-ci.txt
@@ -39,7 +39,7 @@ ENV DATABASE_URL=sqlite+aiosqlite:///./mlops_database.db
 
 # Scope testing exclusively to tests/unit/ (the backend unit test suite),
 # matching backend-tests.yml. Running pytest without target directories auto-discovers
-# skyulf-core/tests/, which is already covered in complete, isolated Docker conditions
-# by skyulf-core-tests.yml's own standalone Docker runner.
+# automl-core/tests/, which is already covered in complete, isolated Docker conditions
+# by automl-core-tests.yml's own standalone Docker runner.
 CMD ["python", "-m", "pytest", "tests/unit", "-q", "--disable-warnings", "--import-mode=importlib", \
      "--cov=backend", "--cov-branch", "--cov-report=term-missing", "--cov-report=html"]

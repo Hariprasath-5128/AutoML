@@ -15,14 +15,14 @@ from backend.ml_pipeline._execution.engine import PipelineEngine
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.deployment.service import DeploymentService
-from skyulf.modeling.base import extract_xy
+from automl.modeling.base import extract_xy
 
 
 @pytest.mark.parametrize("frame_engine", ["pandas", "polars"])
 async def test_full_inference_pipeline(tmp_path, monkeypatch, frame_engine):
     """Training, row filtering, encoding and scaling must survive artifact reload and deployment."""
-    monkeypatch.setenv("SKYULF_ENGINE", frame_engine)
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", frame_engine)
+    monkeypatch.setenv("AUTOML_ENGINE", frame_engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", frame_engine)
     base_path = str(tmp_path / "artifacts")
     store = LocalArtifactStore(base_path)
     catalog = FileSystemCatalog(str(tmp_path))

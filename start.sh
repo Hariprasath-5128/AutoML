@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================
-#  Skyulf - One-Click Starter for macOS / Linux
-#  This script sets up and runs Skyulf with zero configuration.
+#  AutoML - One-Click Starter for macOS / Linux
+#  This script sets up and runs AutoML with zero configuration.
 #  Same logic as start.bat — prefers Python 3.12, auto-recovers.
 # ============================================================
 
@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 
 echo ""
 echo " ============================"
-echo "  Skyulf - Quick Start"
+echo "  AutoML - Quick Start"
 echo " ============================"
 echo ""
 echo " Working directory: $(pwd)"
@@ -94,7 +94,7 @@ if [ "$PY_MINOR" -gt 12 ]; then
     echo "  [WARNING] Python 3.$PY_MINOR detected."
     echo " ====================================================="
     echo ""
-    echo " Skyulf is tested with Python 3.10-3.12."
+    echo " AutoML is tested with Python 3.10-3.12."
     echo " Some dependencies (numba, llvmlite) may not work on 3.$PY_MINOR."
     echo ""
 
@@ -285,7 +285,7 @@ if ! python -c "import uvicorn" 2>/dev/null; then
         echo "  [ERROR] No internet connection after 5 attempts."
         echo " ====================================================="
         echo ""
-        echo " Skyulf needs to download packages from pypi.org."
+        echo " AutoML needs to download packages from pypi.org."
         echo " Check your network, VPN, or proxy settings."
         echo ""
         exit 1
@@ -307,7 +307,7 @@ fi
 # ---------------------------------------------------------------
 echo ""
 echo " ====================================================="
-echo "  [START] Launching Skyulf..."
+echo "  [START] Launching AutoML..."
 echo " ====================================================="
 echo ""
 echo "  API docs:  http://127.0.0.1:8000/docs"
@@ -316,4 +316,4 @@ echo ""
 echo "  Press Ctrl+C to stop the server."
 echo ""
 
-python run_skyulf.py
+python run_automl.py

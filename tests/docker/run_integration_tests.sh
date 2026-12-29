@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# © 2025 Murat Unsal — Skyulf Project
+# © 2025 Murat Unsal — AutoML Project
 # Runs the pytest suite against a live Redis instance (real Celery
 # broker/result-backend), via docker-compose.test.yml.
 set -euo pipefail

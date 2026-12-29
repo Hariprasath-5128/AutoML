@@ -6,7 +6,7 @@ import pytest
 from backend.ml_pipeline._execution._schema_graph import predict_schemas
 from backend.ml_pipeline._execution._schema_validator import find_broken_references
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
-from skyulf.preprocessing import SkyulfSchema
+from automl.preprocessing import AutoMLSchema
 
 
 @pytest.mark.parametrize(
@@ -106,8 +106,8 @@ def test_feature_math_generated_calendar_names_and_collision_suffixes_are_valid_
     assert find_broken_references(config, {"loader": _seed()}) == []
 
 
-def _seed() -> SkyulfSchema:
-    return SkyulfSchema.from_dataframe(pd.DataFrame({"a": [1.0], "b": [2.0], "c": ["x"]}))
+def _seed() -> AutoMLSchema:
+    return AutoMLSchema.from_dataframe(pd.DataFrame({"a": [1.0], "b": [2.0], "c": ["x"]}))
 
 
 @pytest.mark.parametrize("operations", [None, 12, "invalid", {"operation_type": "arithmetic"}])

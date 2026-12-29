@@ -55,7 +55,7 @@ it('persists execution actions as data alongside existing warning entries', () =
   const store = useNotificationsStore.getState();
   store.addMany([{ node_id: 'a', node_type: 'Scaler', message: 'Warning', level: 'warning', logger: 'pipeline' }]);
   store.upsertExecution('run', 'Submitted', { type: 'jobs', run: { label: 'Experiments', jobIds: ['job'] } });
-  const persisted = JSON.parse(localStorage.getItem('skyulf-notifications') || '{}');
+  const persisted = JSON.parse(localStorage.getItem('automl-notifications') || '{}');
   expect(persisted.state.items[0].action).toEqual({ type: 'jobs', run: { label: 'Experiments', jobIds: ['job'] } });
   expect(persisted.state.items[1].message).toBe('Warning');
 });

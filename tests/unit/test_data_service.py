@@ -56,13 +56,13 @@ async def test_save_artifact_converts_pandas_via_polars(tmp_path) -> None:
 
 
 async def test_save_artifact_writes_wrapped_polars_native(tmp_path) -> None:
-    """A SkyulfPolarsWrapper must be written via its native polars frame
+    """A AutoMLPolarsWrapper must be written via its native polars frame
     (unwrap, no pandas round-trip), pinning the wrapper save path.
     """
-    from skyulf.engines.polars_engine import SkyulfPolarsWrapper
+    from automl.engines.polars_engine import AutoMLPolarsWrapper
 
     path = tmp_path / "out.parquet"
-    wrapper = SkyulfPolarsWrapper(pl.DataFrame({"a": [1, 2]}))
+    wrapper = AutoMLPolarsWrapper(pl.DataFrame({"a": [1, 2]}))
     await DataService().save_artifact(wrapper, path)
     assert pl.read_parquet(path)["a"].to_list() == [1, 2]
 

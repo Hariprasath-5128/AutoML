@@ -26,15 +26,15 @@ async function prepare(page: Page, width = 1440) {
     species: { name: 'species', dtype: 'object' },
   } } }));
   await page.setViewportSize({ width, height: 900 });
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'light'));
 }
 
 /** Seed real node definitions and select settings using the public graph actions. */
 async function seedSettings(page: Page) {
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   return page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const dataset = state.addNode('dataset_node', { x: 0, y: 0 });
     const scaling = state.addNode('scale_numeric_features', { x: 240, y: 0 });
@@ -42,7 +42,7 @@ async function seedSettings(page: Page) {
     state.updateNodeData(dataset, { datasetId: 'iris-demo', datasetName: 'Iris' });
     state.onConnect({ source: dataset, sourceHandle: 'data', target: scaling, targetHandle: 'in' });
     state.onConnect({ source: scaling, sourceHandle: 'out', target: outlier, targetHandle: 'in' });
-    state.onNodesChange(window.__skyulfTest!.graphStore.getState().nodes.map(node => ({
+    state.onNodesChange(window.__automlTest!.graphStore.getState().nodes.map(node => ({
       id: node.id, type: 'select', selected: node.id === scaling,
     })));
     return { scaling, outlier };
@@ -52,7 +52,7 @@ async function seedSettings(page: Page) {
 /** Selection updates must not discard either node's controlled settings. */
 async function selectNode(page: Page, id: string) {
   await page.evaluate(id => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.onNodesChange(state.nodes.map(node => ({ id: node.id, type: 'select', selected: node.id === id })));
   }, id);
 }
@@ -74,14 +74,14 @@ test('processing fan-in cancel is atomic and accepted wiring supports undo and r
   // Canceling the real confirmation must leave the first input and both source nodes intact.
   await prepare(page);
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     state.addNode('imputation_node', { x: 0, y: 0 });
     state.addNode('imputation_node', { x: 0, y: 240 });
     state.addNode('encoding', { x: 400, y: 120 });
-    state.setGraph(window.__skyulfTest!.graphStore.getState().nodes.map((node, index) => ({
+    state.setGraph(window.__automlTest!.graphStore.getState().nodes.map((node, index) => ({
       ...node, id: `fan-${index}`, selected: false,
     })), [{ id: 'existing', source: 'fan-0', sourceHandle: 'out', target: 'fan-2', targetHandle: 'in', type: 'custom' }]);
   });
@@ -168,7 +168,7 @@ for (const width of [1440, 1100]) {
     await expectSettingsLayout(page, false);
     await page.screenshot({ path: `test-results/ccn8-settings-${width}.png`, animations: 'disabled' });
     const configs = await page.evaluate(ids => {
-      const nodes = window.__skyulfTest!.graphStore.getState().nodes;
+      const nodes = window.__automlTest!.graphStore.getState().nodes;
       return [ids.scaling, ids.outlier].map(id => nodes.find(node => node.id === id)!.data);
     }, ids);
     expect(configs[0]).toMatchObject({ columns: ['age'], method: 'minmax', feature_range_min: 0, feature_range_max: 2, quantile_range_min: 10, quantile_range_max: 90, with_centering: false });

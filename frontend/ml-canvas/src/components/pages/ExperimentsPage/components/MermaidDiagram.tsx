@@ -47,7 +47,7 @@ export const MermaidDiagram: React.FC<Props> = ({ chart, className }) => {
 
   useEffect(() => {
     let cancelled = false;
-    const id = `skyulf-mermaid-${++diagramCounter}`;
+    const id = `automl-mermaid-${++diagramCounter}`;
 
     const showNotice = (message: string | null, isError = false) => {
       const el = noticeRef.current;

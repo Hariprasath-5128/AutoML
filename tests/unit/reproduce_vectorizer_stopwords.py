@@ -9,14 +9,14 @@ the new sklearn passthrough knobs take effect:
 
 import pandas as pd
 
-from skyulf.preprocessing.vectorization.count_vectorizer import (
+from automl.preprocessing.vectorization.count_vectorizer import (
     CountVectorizerApplier,
     CountVectorizerCalculator,
 )
-from skyulf.preprocessing.vectorization.hashing_vectorizer import (
+from automl.preprocessing.vectorization.hashing_vectorizer import (
     HashingVectorizerCalculator,
 )
-from skyulf.preprocessing.vectorization.tfidf_vectorizer import (
+from automl.preprocessing.vectorization.tfidf_vectorizer import (
     TfidfVectorizerCalculator,
 )
 

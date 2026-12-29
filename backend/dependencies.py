@@ -1,6 +1,6 @@
 """Dependency Injection for FastAPI.
 
-© 2025 Murat Unsal — Skyulf Project
+© 2025 Murat Unsal — AutoML Project
 
 This module provides common dependencies used across the application,
 including database sessions and configuration.

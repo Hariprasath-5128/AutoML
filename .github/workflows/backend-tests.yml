@@ -38,7 +38,7 @@ jobs:
         # green under both DataFrame engines; polars is the platform default.
         engine: [polars, pandas]
     env:
-      SKYULF_ENGINE: ${{ matrix.engine }}
+      AUTOML_ENGINE: ${{ matrix.engine }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -79,12 +79,12 @@ jobs:
 
       - name: Run backend tests
         # Scoped to the root tests/ dir (backend API, Celery, DB, node
-        # wiring) — skyulf-core's own test suite lives in skyulf-core/tests
-        # and runs in skyulf-core-tests.yml instead.
+        # wiring) — automl-core's own test suite lives in automl-core/tests
+        # and runs in automl-core-tests.yml instead.
         # No -s: keeps captured stdout/print output out of the log for
         # passing tests (still shown automatically for any failure).
         # Report all failures in one run.
-        # No --cov-fail-under: OC-77 scoped the ratchet to skyulf-core, whose
+        # No --cov-fail-under: OC-77 scoped the ratchet to automl-core, whose
         # floor of 45 sat 51 points under its actual coverage. Backend measures
         # 77% on both engine legs (CI run 34032836559), so a floor here is a
         # separate decision — it has to be chosen against 77, not copied.

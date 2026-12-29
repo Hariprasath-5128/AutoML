@@ -8,9 +8,9 @@ async function seedConnection(page: Page) {
   await page.route('**/api/pipeline/hyperparameters/*', route => route.fulfill({ json: [] }));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(() => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
     (state.setGraph as (nodes: unknown[], edges: unknown[]) => void)([
       { id: 'input-technical-id', type: 'custom', position: { x: 0, y: 0 }, data: { definitionType: 'MissingIndicator', label: 'Prepare data', columns: [] } },
       { id: 'output-technical-id', type: 'custom', position: { x: 450, y: 100 }, data: { definitionType: 'MissingIndicator', label: 'Fill gaps', columns: [] } },
@@ -93,7 +93,7 @@ test('node IDs open from the header without accumulating across node selections'
   await expect(dialog.getByText('output-technical-id', { exact: true })).toBeVisible();
   for (const nodeId of ['input-technical-id', 'output-technical-id', 'input-technical-id', 'output-technical-id']) {
     await page.evaluate(id => {
-      const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+      const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
       (state.selectNode as (id: string) => void)(id);
     }, nodeId);
     await expect(dialog).toHaveCount(0);
@@ -123,7 +123,7 @@ test('connected nodes can still be copied and pasted with editable connections',
   // Presentation-only edge state must remain cloneable and must not lock pasted connections.
   await seedConnection(page);
   await page.evaluate(() => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
     (state.onNodesChange as (changes: unknown[]) => void)(['input-technical-id', 'output-technical-id'].map(id => ({ type: 'select', id, selected: true })));
   });
   await page.locator('.react-flow').locator('..').focus();
@@ -140,7 +140,7 @@ test('long connection names float above nearby nodes and clear after inspection'
   const sourceName = 'Prepare customer purchase history and account details for the complete training dataset';
   const targetName = 'Generate additional features and fill all missing customer values before model training';
   await page.evaluate(({ sourceName, targetName }) => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
     (state.updateNodeData as (id: string, data: unknown) => void)('input-technical-id', { label: sourceName });
     (state.updateNodeData as (id: string, data: unknown) => void)('output-technical-id', { label: targetName });
     (state.onNodesChange as (changes: unknown[]) => void)([{ id: 'output-technical-id', type: 'position', position: { x: 295, y: 0 } }]);
@@ -177,12 +177,12 @@ test('long connection names float above nearby nodes and clear after inspection'
 for (const theme of ['light', 'dark'] as const) {
   test(`branch names and merge winners remain readable on a compact ${theme} canvas`, async ({ page }) => {
     // Removing idle controls must preserve the information that distinguishes experiment branches.
-    await page.addInitScript(value => localStorage.setItem('skyulf-theme', value), theme);
+    await page.addInitScript(value => localStorage.setItem('automl-theme', value), theme);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await seedConnection(page);
     await page.setViewportSize({ width: 1100, height: 800 });
     await page.evaluate(() => {
-      const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+      const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
       (state.setGraph as (nodes: unknown[], edges: unknown[]) => void)([
         ...['source-a', 'source-b'].map((id, index) => ({ id, type: 'custom', position: { x: 0, y: index * 350 }, data: { definitionType: 'MissingIndicator', label: 'Features', columns: [] } })),
         ...['model-a', 'model-b'].map((id, index) => ({ id, type: 'custom', position: { x: 450, y: index * 350 }, data: { definitionType: 'classification', label: 'Model', model_type: 'random_forest_classifier', target_column: 'outcome' } })),

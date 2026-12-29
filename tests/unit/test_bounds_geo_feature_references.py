@@ -5,7 +5,7 @@ import pytest
 from backend.ml_pipeline._execution._schema_graph import predict_schemas
 from backend.ml_pipeline._execution._schema_validator import find_broken_references
 from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
-from skyulf.core.schema import SkyulfSchema
+from automl.core.schema import AutoMLSchema
 
 
 @pytest.mark.parametrize("split_type", ["feature_target_split", "TrainTestSplitter", "Split"])
@@ -27,7 +27,7 @@ def test_feature_operations_reject_a_separated_target(split_type, step_type, fie
             NodeConfig("operation", step_type, params=params, inputs=["pass"]),
         ],
     )
-    schema = SkyulfSchema.from_columns(["age", "target"], {"age": "float64", "target": "float64"})
+    schema = AutoMLSchema.from_columns(["age", "target"], {"age": "float64", "target": "float64"})
     predicted = predict_schemas(pipeline, {"load": schema})
     assert find_broken_references(pipeline, predicted) == [
         {"node_id": "operation", "field": field, "column": "target", "upstream_node_id": "pass"}
@@ -51,7 +51,7 @@ def test_bounds_can_filter_a_column_before_it_becomes_a_target():
             ),
         ],
     )
-    predicted = predict_schemas(pipeline, {"load": SkyulfSchema.from_columns(["target"])})
+    predicted = predict_schemas(pipeline, {"load": AutoMLSchema.from_columns(["target"])})
     assert find_broken_references(pipeline, predicted) == []
 
 
@@ -69,7 +69,7 @@ def test_group_imputer_flags_a_missing_group_column():
             ),
         ],
     )
-    schema = SkyulfSchema.from_columns(["age", "industry"], {"age": "float64", "industry": "str"})
+    schema = AutoMLSchema.from_columns(["age", "industry"], {"age": "float64", "industry": "str"})
     predicted = predict_schemas(pipeline, {"load": schema})
     assert find_broken_references(pipeline, predicted) == [
         {"node_id": "fill", "field": "group_by", "column": "industri", "upstream_node_id": "load"}

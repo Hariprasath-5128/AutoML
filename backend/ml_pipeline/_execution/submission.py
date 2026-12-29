@@ -16,7 +16,7 @@ _memory_locks: WeakKeyDictionary[AsyncEngine, asyncio.Lock] = WeakKeyDictionary(
 
 def _advisory_key(key: tuple[str, str, int]) -> int:
     """Produce a stable signed PostgreSQL lock key without delimiter ambiguity."""
-    payload = json.dumps(["skyulf-job-submission", *key], ensure_ascii=True).encode()
+    payload = json.dumps(["automl-job-submission", *key], ensure_ascii=True).encode()
     return int.from_bytes(hashlib.sha256(payload).digest()[:8], "big", signed=True)
 
 

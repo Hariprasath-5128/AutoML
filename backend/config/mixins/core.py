@@ -9,7 +9,7 @@ from typing import Literal
 def _application_version() -> str:
     """Prefer installed release metadata, then the version of this source checkout."""
     try:
-        installed_version = version("skyulf")
+        installed_version = version("automl")
     except PackageNotFoundError:
         installed_version = None
     if isinstance(installed_version, str) and installed_version.strip():
@@ -48,7 +48,7 @@ class CoreMixin:
     # DataFrame engine used end-to-end by dataset reads and pipeline execution
     # (backend Polars migration, Phase 1). Polars is the platform default;
     # pandas remains a first-class, explicitly selectable option.
-    SKYULF_ENGINE: Literal["polars", "pandas"] = "polars"
+    AUTOML_ENGINE: Literal["polars", "pandas"] = "polars"
 
     # Environment name reported by health checks / monitoring (e.g. "development",
     # "staging", "production"). Read from the ENVIRONMENT env var. When unset, falls
@@ -61,7 +61,7 @@ class CoreMixin:
     PORT: int = 8000
     WORKERS: int = 1
 
-    # Public demo (api.skyulf.com): seed Iris, hide every other source, refuse
+    # Public demo (api.automl.com): seed Iris, hide every other source, refuse
     # uploads, new sources and deletions. See backend/data_ingestion/demo.py.
     DEMO_MODE: bool = False
 

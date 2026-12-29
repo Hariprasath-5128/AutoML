@@ -15,6 +15,6 @@ export function applyTheme(dark: boolean): void {
     });
   });
   try {
-    localStorage.setItem('skyulf-theme', dark ? 'dark' : 'light');
+    localStorage.setItem('automl-theme', dark ? 'dark' : 'light');
   } catch { /* Theme switching also works when storage is unavailable. */ }
 }

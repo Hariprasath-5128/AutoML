@@ -6,7 +6,7 @@ test('theme switching updates every surface together and preserves normal motion
   // Mixed color-transition durations must not leave panels in the previous theme.
   await mockBackend(page);
   await page.addInitScript(() => {
-    if (!localStorage.getItem('skyulf-theme')) localStorage.setItem('skyulf-theme', 'light');
+    if (!localStorage.getItem('automl-theme')) localStorage.setItem('automl-theme', 'light');
   });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/canvas');
@@ -33,7 +33,7 @@ test('theme switching updates every surface together and preserves normal motion
   expect((await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()).violations).toEqual([]);
   await page.screenshot({ path: 'test-results/theme-light.png' });
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
-  expect(await page.evaluate(() => localStorage.getItem('skyulf-theme'))).toBe('dark');
+  expect(await page.evaluate(() => localStorage.getItem('automl-theme'))).toBe('dark');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 24, 27)');
@@ -60,7 +60,7 @@ test('the real logo loads on desktop and mobile with reduced motion', async ({ p
 test('primary actions share colors across pages in both themes', async ({ page }) => {
   // Shared brand colors must also keep labels readable on existing upload actions.
   await mockBackend(page);
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'light'));
   await page.goto('/data');
   const upload = page.getByRole('button', { name: 'Upload File', exact: true });
   await expect(upload).toBeVisible();

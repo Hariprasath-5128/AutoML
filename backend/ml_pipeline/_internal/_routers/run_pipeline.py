@@ -36,7 +36,7 @@ from backend.ml_pipeline.constants import StepType
 from backend.ml_pipeline.resolution import resolve_pipeline_nodes
 from backend.ml_pipeline.tasks import run_pipeline_batch_task, run_pipeline_task
 from backend.realtime.events import JobEvent, publish_job_event
-from skyulf.leakage import OnLeakage
+from automl.leakage import OnLeakage
 
 logger = logging.getLogger(__name__)
 

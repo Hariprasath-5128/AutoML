@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 MAX_ROWS = 50
 MAX_COLUMNS = 100

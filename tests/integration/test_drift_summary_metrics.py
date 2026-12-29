@@ -16,7 +16,7 @@ from backend.dependencies import get_db
 from backend.ml_pipeline.artifacts.factory import ArtifactFactory
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.monitoring.router import _build_drift_column_summary, router
-from skyulf.profiling.drift import ColumnDrift, DriftMetric, DriftReport
+from automl.profiling.drift import ColumnDrift, DriftMetric, DriftReport
 
 
 @pytest.mark.parametrize("metric_name", ["psi", "psi_categorical"])

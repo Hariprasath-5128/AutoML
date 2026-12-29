@@ -46,8 +46,8 @@ assert any("Branch B" in "".join(c.get("source", [])) for c in nb["cells"])
 
 nb2 = ne._build_compact_notebook(cfg, "test-id", "My Test Pipeline")
 print(f"compact multi-branch ok: {len(nb2['cells'])} cells")
-assert any("skyulf_pipeline_A.pkl" in "".join(c.get("source", [])) for c in nb2["cells"])
-assert any("skyulf_pipeline_B.pkl" in "".join(c.get("source", [])) for c in nb2["cells"])
+assert any("automl_pipeline_A.pkl" in "".join(c.get("source", [])) for c in nb2["cells"])
+assert any("automl_pipeline_B.pkl" in "".join(c.get("source", [])) for c in nb2["cells"])
 
 single = _PipelineIn(nodes=nodes[:5])
 nb3 = ne._build_full_notebook(single, "test-id", "My Test")

@@ -19,7 +19,7 @@ def test_real_training_requires_complete_preprocessing_bundle(
     tmp_path, monkeypatch, damage, frame_engine, retained_transform
 ):
     """A lost scaler cannot turn a successfully trained model into an unsafe raw-data bundle."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", frame_engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", frame_engine)
     source = tmp_path / "source.csv"
     pd.DataFrame({"x": list(range(80)), "target": [0] * 40 + [1] * 40}).to_csv(source, index=False)
     store = LocalArtifactStore(str(tmp_path / "artifacts"))

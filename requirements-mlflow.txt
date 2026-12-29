@@ -1,4 +1,4 @@
-# Optional MLflow tracking/model integration for skyulf-core.
+# Optional MLflow tracking/model integration for automl-core.
 # This file is separate from the base and Spark environments.
 mlflow>=3.18,<4.0
 Mako>=1.4.2             # Patched Windows template lookup via Alembic

@@ -26,7 +26,7 @@ test('an issue reveals a distant model, opens its tab, and retains typing focus 
   await page.getByRole('button', { name: 'Add Classification node', exact: true }).click();
   await page.getByRole('button', { name: 'Hyperparameters', exact: true }).click();
   await page.evaluate(() => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
     const nodes = state.nodes as { id: string }[];
     (state.onNodesChange as (changes: unknown[]) => void)([{ type: 'position', id: nodes[0].id, position: { x: 3000, y: 2000 } }]);
     (state.setExecutionResult as (result: unknown) => void)({ pipeline_id: 'validation', status: 'success', node_results: {}, preview_data: [{ outcome: 'retained-row' }], recommendations: [] });
@@ -89,9 +89,9 @@ test('revealed preprocessing sections stay scoped to their node on a compact dar
   // A local validation reveal must not expose irrelevant fields on another node of the same type.
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1100, height: 800 });
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   await page.evaluate(() => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
     const nodes = ['a', 'b'].map((id, index) => ({ id, type: 'custom', position: { x: index * 300, y: 0 }, data: { definitionType: 'BinningNode', label: `Bins ${id}`, columns: ['age'], strategy: 'custom', n_bins: index ? 5 : 1 } }));
     (state.setGraph as (nodes: unknown[], edges: unknown[]) => void)(nodes, []);
   });
@@ -101,7 +101,7 @@ test('revealed preprocessing sections stay scoped to their node on a compact dar
   await expect(invalid).toHaveAccessibleDescription(/at least 2/);
   await expectNodeRevealed(page);
   await page.evaluate(() => {
-    const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => Record<string, unknown> } } }).__skyulfTest.graphStore.getState();
+    const state = (window as unknown as { __automlTest: { graphStore: { getState: () => Record<string, unknown> } } }).__automlTest.graphStore.getState();
     (state.onNodesChange as (changes: unknown[]) => void)([{ type: 'select', id: 'a', selected: false }, { type: 'select', id: 'b', selected: true }]);
   });
   await expect(page.getByRole('heading', { name: 'Bins b', exact: true })).toBeVisible();

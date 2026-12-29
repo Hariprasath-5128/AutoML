@@ -1,5 +1,5 @@
 /**
- * Shared shape for `node.data` across every Skyulf canvas node.
+ * Shared shape for `node.data` across every AutoML canvas node.
  *
  * Every node carries three universal fields plus a node-specific payload.
  * Per-node payloads (e.g. `BasicTrainingConfig`, `OutlierConfig`) live in

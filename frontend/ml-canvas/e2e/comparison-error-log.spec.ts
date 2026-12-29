@@ -40,7 +40,7 @@ async function mockErrorLog(page: Page) {
       resolved_at: null, traceback: '' },
   ];
   const logs = [{ id: 51, pipeline_id: null, node_id: null, node_type: 'encoder',
-    level: 'error', logger: 'skyulf', message: 'Encoding failed', run_at: '2026-09-09T10:02:00' }];
+    level: 'error', logger: 'automl', message: 'Encoding failed', run_at: '2026-09-09T10:02:00' }];
   await page.route('**/api/monitoring/errors?*', route => {
     const query = new URL(route.request().url()).searchParams;
     errorQueries.push(query);

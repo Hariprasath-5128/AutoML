@@ -27,7 +27,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from backend.config import get_settings
 from backend.data_ingestion.schemas.ingestion import IngestionStatus
 from backend.data_ingestion.service import DataIngestionService
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 
 settings = get_settings()
 DATABASE_URL = f"sqlite+aiosqlite:///{settings.DB_PATH}"
@@ -88,8 +88,8 @@ async def test_fetch_s3_sample_happy_path_returns_dicts():
 
 
 @pytest.mark.asyncio
-async def test_fetch_s3_sample_generic_exception_maps_to_skyulf_exception():
-    """A non-typed exception from the connector maps to a generic SkyulfException,
+async def test_fetch_s3_sample_generic_exception_maps_to_automl_exception():
+    """A non-typed exception from the connector maps to a generic AutoMLException,
     not a raw/unclassified error.
     """
     with (
@@ -98,7 +98,7 @@ async def test_fetch_s3_sample_generic_exception_maps_to_skyulf_exception():
             "backend.data_ingestion.connectors.s3.S3Connector.fetch_data",
             new=AsyncMock(side_effect=RuntimeError("boom")),
         ),
-        pytest.raises(SkyulfException),
+        pytest.raises(AutoMLException),
     ):
         await DataIngestionService._fetch_s3_sample("s3://bucket/key.csv", {}, limit=5)
 
@@ -119,10 +119,10 @@ async def test_sample_local_parquet_reads_local_file(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_sample_local_parquet_missing_file_raises_skyulf_exception(tmp_path):
-    """A nonexistent local parquet path surfaces as a SkyulfException, not a raw error."""
+async def test_sample_local_parquet_missing_file_raises_automl_exception(tmp_path):
+    """A nonexistent local parquet path surfaces as a AutoMLException, not a raw error."""
     missing = tmp_path / "does_not_exist.parquet"
-    with pytest.raises(SkyulfException):
+    with pytest.raises(AutoMLException):
         await DataIngestionService._sample_local_parquet(str(missing), limit=10)
 
 
@@ -337,7 +337,7 @@ async def test_create_file_source_and_ingest_happy_path(db_session, tmp_path):
 @pytest.mark.asyncio
 async def test_create_file_source_and_ingest_db_failure_cleans_up_file(tmp_path):
     """A DB failure during row creation must delete the just-saved file and
-    surface a SkyulfException instead of leaving an orphaned upload.
+    surface a AutoMLException instead of leaving an orphaned upload.
     """
     file_path = tmp_path / "uploaded.csv"
     file_path.write_text("a,b\n1,2\n")
@@ -347,7 +347,7 @@ async def test_create_file_source_and_ingest_db_failure_cleans_up_file(tmp_path)
     bad_session.commit = AsyncMock(side_effect=RuntimeError("db down"))
 
     service = DataIngestionService(session=bad_session)
-    with pytest.raises(SkyulfException):
+    with pytest.raises(AutoMLException):
         await service._create_file_source_and_ingest(
             file_id=str(uuid.uuid4()),
             raw_name="uploaded.csv",

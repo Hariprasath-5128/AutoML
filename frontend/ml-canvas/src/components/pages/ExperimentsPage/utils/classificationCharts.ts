@@ -106,8 +106,8 @@ export function applyThreshold(
  * Redraws a multiclass confusion matrix client-side using tuned per-class
  * thresholds, without a backend round-trip.
  *
- * This is the frontend parity implementation of skyulf-core's
- * `apply_thresholds()` (see `skyulf-core/skyulf/modeling/_evaluation/thresholds.py`):
+ * This is the frontend parity implementation of automl-core's
+ * `apply_thresholds()` (see `automl-core/automl/modeling/_evaluation/thresholds.py`):
  * for 3+ classes, that function is a scaled argmax —
  * `classes[argmax(y_proba / thresholds, axis=1)]` — where `thresholds` is a
  * dict covering every class. Equal thresholds across all classes reduce to

@@ -1,8 +1,8 @@
 # NLP / Text Stack (Optional)
 # Install with: pip install -r requirements-nlp.txt
-#   (or, from the core package:  pip install skyulf-core[nlp])
+#   (or, from the core package:  pip install automl-core[nlp])
 #
-# These are NOT required for core Skyulf functionality.
+# These are NOT required for core AutoML functionality.
 # The Count / TF-IDF / Hashing vectorizers, Tokenizer, and the
 # Multinomial / Bernoulli Naive Bayes nodes all work with the base
 # install (scikit-learn) and need NOTHING from this file.

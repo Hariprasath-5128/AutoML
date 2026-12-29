@@ -19,12 +19,12 @@ upstream-input resolution helpers, and the ``log`` shim.
 Engine data-type invariant
 --------------------------
 **Every frame flowing through the engine matches the configured
-``SKYULF_ENGINE`` (``polars`` by default, ``pandas`` selectable).** This is
+``AUTOML_ENGINE`` (``polars`` by default, ``pandas`` selectable).** This is
 true by construction, not by coincidence:
 
 * the catalogs in ``backend/data/catalog.py`` read via the engine's native
-  readers, selected by ``SKYULF_ENGINE``;
-* skyulf-core's ``apply_dual_engine`` dispatches on the *input* engine, so a
+  readers, selected by ``AUTOML_ENGINE``;
+* automl-core's ``apply_dual_engine`` dispatches on the *input* engine, so a
   frame keeps its engine through every node — nothing converts mid-pipeline;
 * intermediate artifacts round-trip through joblib (pickle), which is
   type-faithful;
@@ -45,8 +45,8 @@ from typing import Any, cast
 import pandas as pd
 import polars as pl
 
-from skyulf.data.catalog import DataCatalog
-from skyulf.leakage import OnLeakage
+from automl.data.catalog import DataCatalog
+from automl.leakage import OnLeakage
 
 from ...artifacts.store import ArtifactStore
 from ...constants import StepType

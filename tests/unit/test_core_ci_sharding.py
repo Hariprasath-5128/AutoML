@@ -41,7 +41,7 @@ def _select(plugin, root, paths):
 
 def test_shards_partition_every_item_and_keep_files_together(shard_plugin, tmp_path):
     """Parallel CI must retain all tests exactly once and preserve module fixtures."""
-    paths = [f"skyulf-core/tests/unit/test_case_{i}.py" for i in range(40)]
+    paths = [f"automl-core/tests/unit/test_case_{i}.py" for i in range(40)]
     expected = {f"{path}::test_case[{i}]" for path in paths for i in range(3)}
     assigned = set()
     owners = {}
@@ -60,7 +60,7 @@ def test_shards_partition_every_item_and_keep_files_together(shard_plugin, tmp_p
 
 def test_shard_assignment_ignores_checkout_and_collection_order(shard_plugin, tmp_path):
     """Runner directories and unrelated test additions must not move existing files."""
-    paths = [f"skyulf-core/tests/integration/test_case_{i}.py" for i in range(20)]
+    paths = [f"automl-core/tests/integration/test_case_{i}.py" for i in range(20)]
     for index in range(4):
         first, _ = _select(shard_plugin(index, 4), tmp_path / "first", paths)
         second, _ = _select(shard_plugin(index, 4), tmp_path / "second", paths[::-1])
@@ -121,7 +121,7 @@ def coverage_checkout(tmp_path, monkeypatch):
     """Use real coverage databases and a nested source root like the CI checkout."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".coveragerc").write_text("[run]\nrelative_files = true\n", encoding="utf-8")
-    source = Path("skyulf-core/skyulf/demo.py")
+    source = Path("automl-core/automl/demo.py")
     source.parent.mkdir(parents=True)
     source.write_text(
         "def choose(value):\n    if value:\n        return 1\n    return 0\n", encoding="utf-8"
@@ -159,7 +159,7 @@ def test_coverage_combines_complementary_arcs_and_preserves_xml_paths(coverage_c
     assert {(2, 3), (2, 4)} <= set(arcs)
     classes = ET.parse("coverage-core.xml").findall(".//class")
     assert [item.attrib["filename"] for item in classes] == ["demo.py"]
-    assert f"skyulf-core/skyulf/{classes[0].attrib['filename']}" == coverage_checkout.as_posix()
+    assert f"automl-core/automl/{classes[0].attrib['filename']}" == coverage_checkout.as_posix()
 
 
 @pytest.mark.parametrize("native", ["spark", "delta"])

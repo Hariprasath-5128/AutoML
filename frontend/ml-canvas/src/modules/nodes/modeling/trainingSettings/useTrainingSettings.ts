@@ -71,7 +71,7 @@ export function useTrainingSettings(
           setIsLoadingModels(true);
           try {
               const nodes = await registryApi.getAllNodes();
-              // Accept both "Model" (old) and "Modeling" (new skyulf-core).
+              // Accept both "Model" (old) and "Modeling" (new automl-core).
               const models = nodes.filter(n => isTrainingModel(n, taskTag));
               setAvailableModels(models);
           } catch (error) {

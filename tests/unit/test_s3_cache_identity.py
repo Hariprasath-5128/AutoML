@@ -17,7 +17,7 @@ from backend.data.catalog import S3Catalog
 @pytest.mark.parametrize("keys", [("data/train", "data_train"), ("a/b_c", "a_b/c")])
 def test_distinct_keys_keep_distinct_cached_rows(tmp_path, monkeypatch, engine, extension, keys):
     """Fresh cache hits must retain each remote object's own data on both engines."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     with patch.dict("sys.modules", {"s3fs": MagicMock()}):
         catalog = S3Catalog("bucket", cache_dir=str(tmp_path))
     catalog.fs.info.return_value = {"LastModified": datetime(2000, 1, 1, tzinfo=UTC)}
@@ -39,7 +39,7 @@ def test_distinct_keys_keep_distinct_cached_rows(tmp_path, monkeypatch, engine, 
 @pytest.mark.parametrize("engine", ["pandas", "polars"])
 def test_ambiguous_legacy_cache_is_not_reused(tmp_path, monkeypatch, engine):
     """An old flattened cache cannot establish which remote object its rows belong to."""
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     pd.DataFrame({"value": [-1]}).to_csv(tmp_path / "bucket_data_train.csv", index=False)
     with patch.dict("sys.modules", {"s3fs": MagicMock()}):
         catalog = S3Catalog("bucket", cache_dir=str(tmp_path))

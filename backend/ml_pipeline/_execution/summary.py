@@ -26,7 +26,7 @@ from typing import Any
 import pandas as pd
 import polars as pl
 
-from skyulf.data.dataset import SplitDataset
+from automl.data.dataset import SplitDataset
 
 logger = logging.getLogger(__name__)
 

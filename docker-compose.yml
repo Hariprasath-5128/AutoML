@@ -1,7 +1,7 @@
-# © 2025 Murat Unsal — Skyulf Project
+# © 2025 Murat Unsal — AutoML Project
 # Docker Compose configuration for local development
 
-name: skyulf-dev
+name: automl-dev
 
 services:
   redis:
@@ -49,4 +49,4 @@ services:
 
 networks:
   default:
-    name: skyulf-net
+    name: automl-net

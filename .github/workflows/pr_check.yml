@@ -75,18 +75,18 @@ jobs:
         run: bash .github/scripts/run_check.sh "Ruff lint" ruff check .
 
       - name: Check generated Databricks template schema
-        run: python skyulf-core/templates/databricks/build_schema.py --check
+        run: python automl-core/templates/databricks/build_schema.py --check
 
       - name: Format check (Ruff)
-        run: bash .github/scripts/run_check.sh "Ruff format" ruff format --check backend skyulf-core tests run_skyulf.py celery_worker.py
+        run: bash .github/scripts/run_check.sh "Ruff format" ruff format --check backend automl-core tests run_automl.py celery_worker.py
 
       - name: Format Markdown Python examples (Ruff)
         run: |
-          git ls-files -z -- 'backend/**/*.md' 'skyulf-core/**/*.md' 'tests/**/*.md' | \
+          git ls-files -z -- 'backend/**/*.md' 'automl-core/**/*.md' 'tests/**/*.md' | \
             xargs -0 -r ruff format --preview --check
 
       - name: Type check (Ty)
-        run: bash .github/scripts/run_check.sh "Ty type check" ty check backend skyulf-core/skyulf skyulf-core/tests run_skyulf.py celery_worker.py
+        run: bash .github/scripts/run_check.sh "Ty type check" ty check backend automl-core/automl automl-core/tests run_automl.py celery_worker.py
 
   databricks-example-gate:
     name: Databricks example projects drift
@@ -110,7 +110,7 @@ jobs:
           tar -xzf databricks.tar.gz -C databricks-bin databricks
           echo "$RUNNER_TEMP/databricks-bin" >> "$GITHUB_PATH"
       - name: Check the example projects against the template
-        run: bash .github/scripts/run_check.sh "Databricks example drift" python skyulf-core/templates/databricks/build_example_project.py --check
+        run: bash .github/scripts/run_check.sh "Databricks example drift" python automl-core/templates/databricks/build_example_project.py --check
       # The core test shards have no CLI, so this is the only CI job that renders.
       - name: Set up uv
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
@@ -125,18 +125,18 @@ jobs:
         run: uv pip install --system -q -r requirements-ci.txt
       - name: Check CLI-dependent template contracts and render snapshots
         env:
-          SKYULF_BUNDLE_OFFLINE_CLI: "1"
+          AUTOML_BUNDLE_OFFLINE_CLI: "1"
         run: |
           bash .github/scripts/run_check.sh "Databricks template CLI contracts" \
             python -m pytest \
-              skyulf-core/tests/integration/platforms/test_template_source_setup.py \
-              skyulf-core/tests/integration/platforms/test_template_operational_controls.py \
-              skyulf-core/tests/integration/platforms/test_databricks_bundle_template.py \
-              skyulf-core/tests/integration/platforms/test_databricks_bundle_generation.py \
-              skyulf-core/tests/integration/platforms/test_bundle_runtime_packaging.py \
-              skyulf-core/tests/integration/platforms/test_databricks_example_project.py \
-              skyulf-core/tests/integration/platforms/test_monitoring_defaults_cleanup.py \
-              skyulf-core/tests/integration/platforms/test_databricks_render_snapshots.py -q
+              automl-core/tests/integration/platforms/test_template_source_setup.py \
+              automl-core/tests/integration/platforms/test_template_operational_controls.py \
+              automl-core/tests/integration/platforms/test_databricks_bundle_template.py \
+              automl-core/tests/integration/platforms/test_databricks_bundle_generation.py \
+              automl-core/tests/integration/platforms/test_bundle_runtime_packaging.py \
+              automl-core/tests/integration/platforms/test_databricks_example_project.py \
+              automl-core/tests/integration/platforms/test_monitoring_defaults_cleanup.py \
+              automl-core/tests/integration/platforms/test_databricks_render_snapshots.py -q
 
   backend-tests:
     name: Backend Tests
@@ -145,8 +145,8 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   core-tests:
-    name: Skyulf-Core Tests
-    uses: ./.github/workflows/skyulf-core-tests.yml
+    name: AutoML-Core Tests
+    uses: ./.github/workflows/automl-core-tests.yml
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -191,7 +191,7 @@ jobs:
           name: coverage-backend
           path: .
 
-      - name: Download skyulf-core coverage
+      - name: Download automl-core coverage
         uses: actions/download-artifact@v8
         with:
           name: coverage-core
@@ -208,7 +208,7 @@ jobs:
       - name: Normalize Python coverage paths for SonarQube
         run: |
           sed -i 's/filename="/filename="backend\//g' coverage-backend.xml
-          sed -i 's/filename="/filename="skyulf-core\/skyulf\//g' coverage-core.xml
+          sed -i 's/filename="/filename="automl-core\/automl\//g' coverage-core.xml
           sed -i 's|<source>.*</source>|<source>.</source>|' coverage-backend.xml coverage-core.xml
           test -s frontend/ml-canvas/coverage/lcov.info
 

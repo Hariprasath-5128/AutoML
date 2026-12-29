@@ -6,7 +6,7 @@ from backend.ml_pipeline._internal._routers._notebook_builders import (
     _canvas_modeling_block,
     _NodeIn,
 )
-from skyulf.pipeline import SkyulfPipeline
+from automl.pipeline import AutoMLPipeline
 
 
 @pytest.mark.parametrize(
@@ -25,7 +25,7 @@ def test_canvas_export_resolves_runtime_model_aliases(algorithm, task, expected)
         params={"model_type": algorithm, "task_type": task, "hyperparameters": {}},
     )
     config = _canvas_modeling_block(node)
-    pipeline = SkyulfPipeline({"preprocessing": [], "modeling": config})
+    pipeline = AutoMLPipeline({"preprocessing": [], "modeling": config})
     assert config["base_model"]["type"] == expected
     assert pipeline.model_estimator is not None
 

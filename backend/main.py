@@ -1,6 +1,6 @@
 """FastAPI MLops Application Entry Point.
 
-© 2025 Murat Unsal — Skyulf Project
+© 2025 Murat Unsal — AutoML Project
 
 This module creates and configures the FastAPI application instance.
 It provides better concurrency support compared to the Flask implementation.
@@ -29,13 +29,13 @@ from backend.data_ingestion.router import router as data_ingestion_router
 from backend.data_ingestion.router import sources_router as data_sources_router
 from backend.database.engine import close_db, create_tables, init_db
 from backend.eda.router import router as eda_router
-from backend.exceptions.core import SkyulfException
+from backend.exceptions.core import AutoMLException
 from backend.exceptions.handlers import (
     _record_error,
     generic_http_exception_handler,
     method_not_allowed_exception_handler,
     not_found_exception_handler,
-    skyulf_exception_handler,
+    automl_exception_handler,
     unauthorized_exception_handler,
     validation_exception_handler,
 )
@@ -490,8 +490,8 @@ def _add_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(HTTPException, generic_http_exception_handler)
     app.add_exception_handler(StarletteHTTPException, generic_http_exception_handler)
 
-    # Handle custom Skyulf exceptions
-    app.add_exception_handler(SkyulfException, skyulf_exception_handler)
+    # Handle custom AutoML exceptions
+    app.add_exception_handler(AutoMLException, automl_exception_handler)
 
     # Add general exception handler for unhandled Python exceptions
     @app.exception_handler(Exception)

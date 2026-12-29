@@ -18,9 +18,9 @@ async function openPreviewBranches(page: Page, width: number) {
     pipeline_id: 'path-schema', predicted_schemas: {}, broken_references: [],
   } }));
   await page.goto('/canvas');
-  await page.waitForFunction(() => Boolean(window.__skyulfTest));
+  await page.waitForFunction(() => Boolean(window.__automlTest));
   await page.evaluate(() => {
-    window.__skyulfTest!.graphStore.getState().setGraph([
+    window.__automlTest!.graphStore.getState().setGraph([
       { id: 'ds', type: 'custom', position: { x: 60, y: 230 },
         data: { definitionType: 'dataset_node', datasetId: 'iris-demo' } },
       { id: 'impute', type: 'custom', position: { x: 420, y: 80 },

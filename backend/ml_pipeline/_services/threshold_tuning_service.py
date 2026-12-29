@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.database.models import TrainingJob
 from backend.ml_pipeline._services.evaluation_service import EvaluationService
 from backend.ml_pipeline._services.prediction_utils import _to_int_like_array
-from skyulf.modeling import optimize_thresholds
+from automl.modeling import optimize_thresholds
 
 
 class ThresholdTuningError(ValueError):

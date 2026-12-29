@@ -22,9 +22,9 @@ test('Basic 400/7 switched to empty Advanced search blocks fifty-trial submissio
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   const id = await page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const dataset = state.addNode('dataset_node', { x: 0, y: 0 }, { datasetId: 'data', datasetName: 'Data' });
     const model = state.addNode('classification', { x: 260, y: 0 }, {
@@ -43,7 +43,7 @@ test('Basic 400/7 switched to empty Advanced search blocks fifty-trial submissio
   await issue.click();
   await expect(page.locator('[data-validation-field="search_space"]')).toBeVisible();
   await expect(page.getByText(/Basic-mode values are retained for Basic runs only/)).toBeVisible();
-  expect(await page.evaluate(id => window.__skyulfTest!.graphStore.getState().nodes.find(node => node.id === id)!.data, id))
+  expect(await page.evaluate(id => window.__automlTest!.graphStore.getState().nodes.find(node => node.id === id)!.data, id))
     .toMatchObject({ run_mode: 'advanced', hyperparameters: { n_estimators: 400, max_depth: 7 }, search_space: {}, n_trials: 50, random_state: 0 });
   expect(submissions).toBe(0);
 });

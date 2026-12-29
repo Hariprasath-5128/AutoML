@@ -20,8 +20,8 @@ from backend.database.models import Base, TrainingJob
 from backend.ml_pipeline._execution.basic_training_manager import BasicTrainingManager
 from backend.ml_pipeline._execution.engine._feature_eng import FeatureEngMixin
 from backend.ml_pipeline._execution.engine._node_runners import NodeRunnersMixin
-from skyulf.data.dataset import SplitDataset
-from skyulf.engines.polars_engine import SkyulfPolarsWrapper
+from automl.data.dataset import SplitDataset
+from automl.engines.polars_engine import AutoMLPolarsWrapper
 
 
 class _Harness(NodeRunnersMixin):
@@ -59,8 +59,8 @@ def test_resolve_train_engine_detects_polars():
     assert _Harness()._resolve_train_engine(pl.DataFrame({"a": [1]})) == "polars"
 
 
-def test_resolve_train_engine_unwraps_skyulf_wrapper():
-    wrapped = SkyulfPolarsWrapper(pl.DataFrame({"a": [1]}))
+def test_resolve_train_engine_unwraps_automl_wrapper():
+    wrapped = AutoMLPolarsWrapper(pl.DataFrame({"a": [1]}))
     assert _Harness()._resolve_train_engine(wrapped) == "polars"
 
 
@@ -71,7 +71,7 @@ def test_resolve_train_engine_unwraps_split_dataset():
 
 def test_resolve_train_engine_falls_back_to_settings(monkeypatch):
     settings = get_settings()
-    monkeypatch.setattr(settings, "SKYULF_ENGINE", "pandas", raising=False)
+    monkeypatch.setattr(settings, "AUTOML_ENGINE", "pandas", raising=False)
     assert _Harness()._resolve_train_engine(None) == "pandas"
 
 
@@ -137,7 +137,7 @@ async def async_session():
 @pytest.mark.asyncio
 async def test_create_training_job_records_engine(async_session, monkeypatch):
     settings = get_settings()
-    monkeypatch.setattr(settings, "SKYULF_ENGINE", "polars", raising=False)
+    monkeypatch.setattr(settings, "AUTOML_ENGINE", "polars", raising=False)
 
     job_id = await BasicTrainingManager.create_training_job(
         async_session,

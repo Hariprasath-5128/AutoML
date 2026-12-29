@@ -86,9 +86,9 @@ for (const dark of [false, true]) {
     await page.goto('/canvas');
     await page.evaluate((isDark) => {
       document.documentElement.classList.toggle('dark', isDark);
-      const state = (window as unknown as { __skyulfTest: { graphStore: { getState: () => {
+      const state = (window as unknown as { __automlTest: { graphStore: { getState: () => {
         addNode: (type: string, position: { x: number; y: number }, data: unknown) => string;
-      } } } }).__skyulfTest.graphStore.getState();
+      } } } }).__automlTest.graphStore.getState();
       state.addNode('FeatureGenerationNode', { x: 200, y: 200 }, { operations: [
         { operation_type: 'arithmetic', method: 'add', input_columns: [], secondary_columns: [], isExpanded: true },
         { operation_type: 'ratio', method: 'ratio', input_columns: [], secondary_columns: [], isExpanded: true },

@@ -1,4 +1,4 @@
-"""Storage backends behind ``skyulf``'s ``DataCatalog`` interface.
+"""Storage backends behind ``automl``'s ``DataCatalog`` interface.
 
 ``FileSystemCatalog`` reads and writes the local upload directory, ``S3Catalog``
 does the same against a bucket with a local read cache in front of it, and
@@ -21,7 +21,7 @@ import polars as pl
 from sqlalchemy.orm import Session
 
 from backend.config import get_settings
-from skyulf.data.catalog import DataCatalog
+from automl.data.catalog import DataCatalog
 
 logger = logging.getLogger(__name__)
 
@@ -88,7 +88,7 @@ class FileSystemCatalog(DataCatalog):
             **kwargs: ``limit`` caps how many rows are read; other keys are ignored.
 
         Returns:
-            A pandas frame, or a polars one when ``SKYULF_ENGINE`` is ``polars``.
+            A pandas frame, or a polars one when ``AUTOML_ENGINE`` is ``polars``.
 
         Raises:
             FileNotFoundError: nothing matches, even after the ``.parquet``/``.csv``
@@ -168,8 +168,8 @@ class FileSystemCatalog(DataCatalog):
     )
 
     def _read_dataframe(self, path: str, dataset_id: str, limit: int | None) -> Any:
-        """Dispatch to the reader matching the file's extension, honoring SKYULF_ENGINE."""
-        engine = get_settings().SKYULF_ENGINE
+        """Dispatch to the reader matching the file's extension, honoring AUTOML_ENGINE."""
+        engine = get_settings().AUTOML_ENGINE
         for suffix, reader in self._EXTENSION_READERS:
             if path.endswith(suffix):
                 return reader(path, limit, engine)
@@ -177,7 +177,7 @@ class FileSystemCatalog(DataCatalog):
 
     def _read_fallback_parquet(self, path: str, dataset_id: str, limit: int | None) -> Any:
         """Try reading a file with no recognized extension as parquet, or raise ValueError."""
-        engine = get_settings().SKYULF_ENGINE
+        engine = get_settings().AUTOML_ENGINE
         try:
             if engine == "polars":
                 df = pl.read_parquet(path)
@@ -196,7 +196,7 @@ class FileSystemCatalog(DataCatalog):
 
         The writers called here are the pandas ones (``to_csv``/``to_parquet`` with
         ``index=False``), so a polars frame has to be converted before it reaches
-        this method even when ``SKYULF_ENGINE`` is ``polars``.
+        this method even when ``AUTOML_ENGINE`` is ``polars``.
 
         Args:
             dataset_id: Destination name or path, contained by ``base_path``.
@@ -250,7 +250,7 @@ class S3Catalog(DataCatalog):
                 ``s3://`` URI.
             region_name: Region for the S3 client, folded into the stored options
                 and moved to ``client_kwargs['region_name']`` per call.
-            cache_dir: Directory for cached reads; defaults to ``skyulf_s3_cache``
+            cache_dir: Directory for cached reads; defaults to ``automl_s3_cache``
                 under the system temp dir and is created if absent.
             storage_options: Credentials and client options in AWS naming. Copied,
                 not retained, and mapped to s3fs names on each use rather than here.
@@ -265,7 +265,7 @@ class S3Catalog(DataCatalog):
             self.storage_options["region"] = region_name
 
         # Cache setup
-        self.cache_dir = cache_dir or str(Path(tempfile.gettempdir()) / "skyulf_s3_cache")
+        self.cache_dir = cache_dir or str(Path(tempfile.gettempdir()) / "automl_s3_cache")
         Path(self.cache_dir).mkdir(parents=True, exist_ok=True)
 
         # Check for s3fs
@@ -372,7 +372,7 @@ class S3Catalog(DataCatalog):
 
                 if s3_info["LastModified"].timestamp() < local_mtime:
                     logger.info(f"Cache hit for {path}")
-                    engine = get_settings().SKYULF_ENGINE
+                    engine = get_settings().AUTOML_ENGINE
                     if path.endswith(".csv"):
                         if engine == "polars":
                             return pl.read_csv(cache_path, n_rows=limit, infer_schema_length=None)
@@ -392,7 +392,7 @@ class S3Catalog(DataCatalog):
 
         Source reads go through pandas (its fsspec integration handles the
         full S3 feature set); when the engine is polars the frame is
-        converted before returning so ``load`` honors SKYULF_ENGINE. A
+        converted before returning so ``load`` honors AUTOML_ENGINE. A
         native ``pl.read_*`` fast-path is a future optimization.
         """
         if path.endswith(".csv"):
@@ -405,7 +405,7 @@ class S3Catalog(DataCatalog):
             df = pd.read_parquet(path, storage_options=storage_options)
         if limit:
             df = df.head(limit)
-        if get_settings().SKYULF_ENGINE == "polars":
+        if get_settings().AUTOML_ENGINE == "polars":
             return pl.from_pandas(df)
         return df
 
@@ -434,7 +434,7 @@ class S3Catalog(DataCatalog):
                 supplies per-call credentials merged over the instance ones.
 
         Returns:
-            A pandas frame, or a polars one when ``SKYULF_ENGINE`` is ``polars``.
+            A pandas frame, or a polars one when ``AUTOML_ENGINE`` is ``polars``.
 
         Per-call ``storage_options`` bypass the cache in both directions — it is
         neither validated against nor written from a differently-credentialed read —
@@ -619,7 +619,7 @@ class SmartCatalog(DataCatalog):
         selects the S3 or filesystem delegate.
 
         The return annotation is a cast, not a guarantee: the delegate hands back a
-        polars frame when ``SKYULF_ENGINE`` is ``polars``.
+        polars frame when ``AUTOML_ENGINE`` is ``polars``.
         """
         resolved_id, options = self._resolve_id(dataset_id)
 

@@ -32,7 +32,7 @@ if hasattr(os, "register_at_fork"):
 
 # Single broadcast channel. Per-user filtering can be added later when
 # auth is wired up; today every endpoint already returns every job.
-JOB_EVENTS_CHANNEL = "skyulf:jobs:events"
+JOB_EVENTS_CHANNEL = "automl:jobs:events"
 
 JobEventType = Literal["status", "progress", "created", "deleted", "trial", "iteration"]
 

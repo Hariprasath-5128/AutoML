@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
-from skyulf.data.dataset import SplitDataset
-from skyulf.preprocessing.base import BaseApplier, BaseCalculator, StatefulTransformer
+from automl.data.dataset import SplitDataset
+from automl.preprocessing.base import BaseApplier, BaseCalculator, StatefulTransformer
 
 
 # Dummy Scaler Implementation for Testing

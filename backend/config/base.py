@@ -1,6 +1,6 @@
 """Base settings model.
 
-© 2025 Murat Unsal — Skyulf Project
+© 2025 Murat Unsal — AutoML Project
 
 Combines all domain mixins into one flat ``Settings`` class.
 Each mixin lives in ``backend/config/mixins/`` and owns one domain's fields.
@@ -121,10 +121,10 @@ class Settings(
             )
         return self
 
-    @field_validator("SKYULF_ENGINE", mode="before")
+    @field_validator("AUTOML_ENGINE", mode="before")
     @classmethod
-    def normalize_skyulf_engine(cls, v: Any) -> Any:
-        """Trim and case-fold ``SKYULF_ENGINE`` so engine names compare case-insensitively.
+    def normalize_automl_engine(cls, v: Any) -> Any:
+        """Trim and case-fold ``AUTOML_ENGINE`` so engine names compare case-insensitively.
 
         Runs ``mode="before"``, so non-string input reaches the field's own
         type validation untouched.

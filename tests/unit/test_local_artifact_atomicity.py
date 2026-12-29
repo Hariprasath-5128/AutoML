@@ -86,7 +86,7 @@ def test_staging_file_is_not_listed_during_save(tmp_path, monkeypatch):
 def test_leftover_staging_files_are_not_listed(tmp_path):
     """Crash leftovers must stay hidden without hiding unrelated legacy artifacts."""
     store = local.LocalArtifactStore(str(tmp_path))
-    (tmp_path / ".skyulf-artifact-abandoned.tmp").write_bytes(b"partial pickle")
+    (tmp_path / ".automl-artifact-abandoned.tmp").write_bytes(b"partial pickle")
     (tmp_path / "legacy.tmp").write_bytes(b"legacy data")
-    store.save(".skyulf-artifact-model", {"version": "old"})
-    assert sorted(store.list_artifacts()) == [".skyulf-artifact-model", "legacy.tmp"]
+    store.save(".automl-artifact-model", {"version": "old"})
+    assert sorted(store.list_artifacts()) == [".automl-artifact-model", "legacy.tmp"]

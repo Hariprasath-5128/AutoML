@@ -1,4 +1,4 @@
-"""Pytest configuration helpers for Skyulf test suite."""
+"""Pytest configuration helpers for AutoML test suite."""
 
 import os
 import sys

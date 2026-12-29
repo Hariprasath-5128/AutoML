@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from skyulf import SkyulfPipeline
+from automl import AutoMLPipeline
 
 
 def create_large_dataset(n_rows=100_000):
@@ -70,7 +70,7 @@ def run_benchmark():
         "modeling": {},
     }
 
-    pipeline = SkyulfPipeline(config)
+    pipeline = AutoMLPipeline(config)
 
     # --- Benchmark Pandas ---
     print("\n--- Benchmarking Pandas Engine ---")

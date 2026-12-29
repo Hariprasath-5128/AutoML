@@ -21,7 +21,7 @@ from backend.database.models import Base, TrainingJob
 from backend.ml_pipeline.artifacts.local import LocalArtifactStore
 from backend.ml_pipeline.deployment.api import get_async_session, router
 from backend.ml_pipeline.deployment.service import DeploymentService
-from skyulf.preprocessing.pipeline import FeatureEngineer
+from automl.preprocessing.pipeline import FeatureEngineer
 
 
 def fitted_bundle(classification=False, engine="pandas"):
@@ -225,7 +225,7 @@ def test_actual_training_records_raw_schema_before_encoding(tmp_path, monkeypatc
     from backend.ml_pipeline._execution.engine import PipelineEngine
     from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     source = tmp_path / "source.csv"
     pd.DataFrame(
         {
@@ -579,7 +579,7 @@ def test_pipeline_graph_layouts_export_raw_input_parity(tmp_path, monkeypatch, e
     from backend.ml_pipeline._execution.engine import PipelineEngine
     from backend.ml_pipeline._execution.schemas import NodeConfig, PipelineConfig
 
-    monkeypatch.setattr(get_settings(), "SKYULF_ENGINE", engine)
+    monkeypatch.setattr(get_settings(), "AUTOML_ENGINE", engine)
     frame = pd.DataFrame(
         {
             "x": np.linspace(1, 60, 60),

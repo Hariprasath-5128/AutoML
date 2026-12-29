@@ -13,11 +13,11 @@ async function prepare(page: Page, width = 1440) {
     species: { name: 'species', dtype: 'object' },
   } } }));
   await page.setViewportSize({ width, height: 900 });
-  await page.addInitScript(() => localStorage.setItem('skyulf-theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('automl-theme', 'light'));
   await page.goto('/canvas');
-  await page.waitForFunction(() => '__skyulfTest' in window);
+  await page.waitForFunction(() => '__automlTest' in window);
   return page.evaluate(() => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.setGraph([], []);
     const dataset = state.addNode('dataset_node', { x: 0, y: 0 });
     const replacement = state.addNode('InvalidValueReplacement', { x: 240, y: 0 });
@@ -27,7 +27,7 @@ async function prepare(page: Page, width = 1440) {
     state.onConnect({ source: dataset, sourceHandle: 'data', target: replacement, targetHandle: 'in' });
     state.onConnect({ source: replacement, sourceHandle: 'out', target: casting, targetHandle: 'in' });
     state.onConnect({ source: casting, sourceHandle: 'out', target: binning, targetHandle: 'in' });
-    state.onNodesChange(window.__skyulfTest!.graphStore.getState().nodes.map(node => ({
+    state.onNodesChange(window.__automlTest!.graphStore.getState().nodes.map(node => ({
       id: node.id, type: 'select', selected: node.id === replacement,
     })));
     return { replacement, casting, binning };
@@ -37,7 +37,7 @@ async function prepare(page: Page, width = 1440) {
 /** Switching selection must retain the values sent by the previous node. */
 async function selectNode(page: Page, id: string) {
   await page.evaluate(id => {
-    const state = window.__skyulfTest!.graphStore.getState();
+    const state = window.__automlTest!.graphStore.getState();
     state.onNodesChange(state.nodes.map(node => ({ id: node.id, type: 'select', selected: node.id === id })));
   }, id);
 }
