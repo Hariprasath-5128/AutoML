@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, GitBranch, Trash2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Plus, GitBranch, Trash2, CheckCircle2, AlertCircle, Copy, Check } from 'lucide-react';
 import { DatasetService } from '../../core/api/datasets';
 import { Dataset } from '../../core/types/api';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
@@ -50,6 +50,26 @@ export const FeatureEngineeringPage: React.FC = () => {
   const [expression, setExpression] = useState<string>(EXAMPLES.Mathematical ?? '');
   const [description, setDescription] = useState('');
   const [features, setFeatures] = useState<EngineeredFeature[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyExpression = async () => {
+    if (!expression.trim()) return;
+    try {
+      await navigator.clipboard.writeText(expression);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Fallback for restricted clipboard contexts
+      const el = document.createElement('textarea');
+      el.value = expression;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }
+  };
 
   useEffect(() => {
     DatasetService.getUsable().then((list) => {
@@ -203,12 +223,32 @@ export const FeatureEngineeringPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="feat-expr" className="block text-xs font-medium text-foreground mb-1">
-                Formula / Expression
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="feat-expr" className="block text-xs font-medium text-foreground">
+                  Formula / Expression
+                </label>
+                <button
+                  type="button"
+                  onClick={handleCopyExpression}
+                  disabled={!expression.trim()}
+                  className="inline-flex items-center gap-1 h-7 px-2 rounded border border-border bg-background text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
+                  aria-label="Copy formula expression"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={12} className="text-emerald-600" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={12} /> Copy
+                    </>
+                  )}
+                </button>
+              </div>
               <textarea
                 id="feat-expr"
                 rows={2}
+                spellCheck={false}
                 value={expression}
                 onChange={(e) => setExpression(e.target.value)}
                 className="w-full p-2.5 rounded-md border border-border bg-background text-xs font-mono focus:outline-none focus:ring-2 focus:ring-ring"
