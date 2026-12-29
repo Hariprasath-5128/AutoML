@@ -88,14 +88,15 @@ export const DataCleaningPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedOpId, setSelectedOpId] = useState(CLEANING_CATALOG[0].id);
+  const defaultOp = CLEANING_CATALOG[0]!;
+  const [selectedOpId, setSelectedOpId] = useState<string>(defaultOp.id);
   const [selectedColumn, setSelectedColumn] = useState('');
-  const [selectedMethod, setSelectedMethod] = useState(CLEANING_CATALOG[0].methods[0]);
+  const [selectedMethod, setSelectedMethod] = useState<string>(defaultOp.methods[0] ?? '');
   const [fillValue, setFillValue] = useState('');
   const [steps, setSteps] = useState<AppliedStep[]>([]);
   const [previewCount, setPreviewCount] = useState<number | null>(null);
 
-  const selectedOp = CLEANING_CATALOG.find((o) => o.id === selectedOpId) ?? CLEANING_CATALOG[0];
+  const selectedOp: CleaningOperation = CLEANING_CATALOG.find((o) => o.id === selectedOpId) ?? defaultOp;
 
   useEffect(() => {
     DatasetService.getUsable()
@@ -128,7 +129,7 @@ export const DataCleaningPage: React.FC = () => {
 
   const handleSelectOp = (op: CleaningOperation) => {
     setSelectedOpId(op.id);
-    setSelectedMethod(op.methods[0]);
+    setSelectedMethod(op.methods[0] ?? '');
     setPreviewCount(null);
   };
 

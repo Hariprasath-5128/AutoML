@@ -47,7 +47,7 @@ export const FeatureEngineeringPage: React.FC = () => {
   const [columns, setColumns] = useState<string[]>([]);
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [featureName, setFeatureName] = useState('');
-  const [expression, setExpression] = useState(EXAMPLES.Mathematical);
+  const [expression, setExpression] = useState<string>(EXAMPLES.Mathematical ?? '');
   const [description, setDescription] = useState('');
   const [features, setFeatures] = useState<EngineeredFeature[]>([]);
 
@@ -147,7 +147,7 @@ export const FeatureEngineeringPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setCategory(cat);
-                setExpression(EXAMPLES[cat]);
+                setExpression(EXAMPLES[cat] ?? '');
               }}
               className={`w-full text-left px-2.5 py-2 rounded-md text-xs transition-colors ${
                 category === cat ? 'bg-accent text-primary font-semibold' : 'text-foreground hover:bg-muted'

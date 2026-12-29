@@ -1,5 +1,5 @@
-import React from 'react';
 import {
+  LucideIcon,
   LayoutDashboard,
   FolderKanban,
   Database,
@@ -25,7 +25,7 @@ export interface NavItem {
   label: string;
   to: string;
   aliases?: string[];
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: LucideIcon;
   badgeKey?: 'drift' | 'error';
   keywords?: string;
 }

@@ -14,7 +14,7 @@ export const ExperimentsPage: React.FC = () => {
   useEffect(() => {
     jobsApi
       .getJobs(50, 0)
-      .then((res) => setJobs(res.jobs || []))
+      .then((res) => setJobs(Array.isArray(res) ? res : []))
       .catch(() => setJobs([]))
       .finally(() => setLoading(false));
   }, []);

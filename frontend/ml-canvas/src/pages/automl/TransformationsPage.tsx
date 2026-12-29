@@ -42,12 +42,13 @@ export const TransformationsPage: React.FC = () => {
   const { activeDatasetId, setActiveDataset } = useWorkspaceStore();
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [columns, setColumns] = useState<string[]>([]);
-  const [selectedId, setSelectedId] = useState(TRANSFORMS[0].id);
+  const defaultTransform = TRANSFORMS[0]!;
+  const [selectedId, setSelectedId] = useState<string>(defaultTransform.id);
   const [selectedColumn, setSelectedColumn] = useState('');
-  const [params, setParams] = useState(TRANSFORMS[0].paramsHint);
+  const [params, setParams] = useState<string>(defaultTransform.paramsHint);
   const [history, setHistory] = useState<AppliedTransform[]>([]);
 
-  const selected = TRANSFORMS.find((t) => t.id === selectedId) ?? TRANSFORMS[0];
+  const selected: TransformSpec = TRANSFORMS.find((t) => t.id === selectedId) ?? defaultTransform;
 
   useEffect(() => {
     DatasetService.getUsable().then((list) => {
