@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GitBranch, Undo2, Plus, CheckCircle2 } from 'lucide-react';
-import { DatasetService } from '../../core/api/datasets';
+import { GitBranch, Undo2, Plus, CheckCircle2, Table2 } from 'lucide-react';
+import { DatasetService, DatasetProfile } from '../../core/api/datasets';
 import { Dataset } from '../../core/types/api';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
 import { PageHeader } from '../../components/automl/PageHeader';
@@ -36,12 +36,15 @@ interface AppliedTransform {
   params: string;
 }
 
-/** Dedicated Transformations studio keeping original datasets intact. */
+/** Dedicated Transformations studio with live Target Column inspection and preview. */
 export const TransformationsPage: React.FC = () => {
   const navigate = useNavigate();
   const { activeDatasetId, setActiveDataset } = useWorkspaceStore();
   const [datasets, setDatasets] = useState<Dataset[]>([]);
-  const [columns, setColumns] = useState<string[]>([]);
+  const [profile, setProfile] = useState<DatasetProfile | null>(null);
+  const [sampleRows, setSampleRows] = useState<Record<string, unknown>[]>([]);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+
   const defaultTransform = TRANSFORMS[0]!;
   const [selectedId, setSelectedId] = useState<string>(defaultTransform.id);
   const [selectedColumn, setSelectedColumn] = useState('');
@@ -49,6 +52,8 @@ export const TransformationsPage: React.FC = () => {
   const [history, setHistory] = useState<AppliedTransform[]>([]);
 
   const selected: TransformSpec = TRANSFORMS.find((t) => t.id === selectedId) ?? defaultTransform;
+  const columns = profile ? profile.columns.map((c) => c.name) : [];
+  const columnMeta = profile?.columns.find((c) => c.name === selectedColumn) ?? null;
 
   useEffect(() => {
     DatasetService.getUsable().then((list) => {
@@ -58,14 +63,25 @@ export const TransformationsPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!activeDatasetId) return;
-    DatasetService.getProfile(activeDatasetId)
-      .then((profile) => {
-        const cols = profile.columns.map((c) => c.name);
-        setColumns(cols);
-        setSelectedColumn(cols[0] ?? '');
+    if (!activeDatasetId) {
+      setProfile(null);
+      setSampleRows([]);
+      setSelectedColumn('');
+      return;
+    }
+    setLoadingPreview(true);
+    Promise.all([
+      DatasetService.getProfile(activeDatasetId).catch(() => null),
+      DatasetService.getSample(activeDatasetId, 20).catch(() => []),
+    ])
+      .then(([prof, sample]) => {
+        setProfile(prof);
+        const rows = (sample as Record<string, unknown>[]) || [];
+        setSampleRows(rows);
+        const firstCol = prof?.columns[0]?.name ?? (rows[0] ? Object.keys(rows[0])[0] : '') ?? '';
+        setSelectedColumn(firstCol);
       })
-      .catch(() => setColumns([]));
+      .finally(() => setLoadingPreview(false));
   }, [activeDatasetId]);
 
   const handleSelect = (t: TransformSpec) => {
@@ -162,7 +178,7 @@ export const TransformationsPage: React.FC = () => {
                   type="text"
                   value={params}
                   onChange={(e) => setParams(e.target.value)}
-                  className="w-full h-9 px-2.5 rounded-md border border-border bg-background text-xs font-mono"
+                  className="w-full h-9 px-3 rounded-md border border-border bg-background text-xs font-mono"
                 />
               </div>
             </div>
@@ -180,6 +196,103 @@ export const TransformationsPage: React.FC = () => {
                 <Plus size={14} /> Add Step
               </button>
             </div>
+          </section>
+
+          {/* Target Column Viewer */}
+          <section className="rounded-lg border border-border bg-card overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-muted/40">
+              <div className="flex items-center gap-2">
+                <Table2 size={14} className="text-primary" />
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                  Target Column Preview
+                </h3>
+              </div>
+              {selectedColumn && (
+                <span className="font-mono text-xs text-primary font-medium">{selectedColumn}</span>
+              )}
+            </div>
+
+            {loadingPreview ? (
+              <div className="p-6 text-center text-xs text-muted-foreground">Loading column details…</div>
+            ) : !selectedColumn ? (
+              <div className="p-6 text-center text-xs text-muted-foreground">
+                Select a dataset above to inspect the target column&apos;s type, summary statistics, and sample values.
+              </div>
+            ) : (
+              <div className="p-5 space-y-4">
+                {columnMeta && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="rounded border border-border bg-background px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Data Type</div>
+                      <div className="text-xs font-semibold font-mono text-foreground mt-0.5 truncate">{columnMeta.dtype}</div>
+                    </div>
+                    <div className="rounded border border-border bg-background px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Missing</div>
+                      <div className="text-xs font-semibold font-mono text-foreground mt-0.5">
+                        {columnMeta.missing_count} ({columnMeta.missing_percentage.toFixed(1)}%)
+                      </div>
+                    </div>
+                    <div className="rounded border border-border bg-background px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Distinct</div>
+                      <div className="text-xs font-semibold font-mono text-foreground mt-0.5">{columnMeta.distinct_count}</div>
+                    </div>
+                    {columnMeta.numeric_summary ? (
+                      <div className="rounded border border-border bg-background px-3 py-2">
+                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Mean / Std</div>
+                        <div className="text-xs font-semibold font-mono text-foreground mt-0.5 truncate">
+                          {Number(columnMeta.numeric_summary.mean ?? 0).toFixed(2)} / {Number(columnMeta.numeric_summary.std ?? 0).toFixed(2)}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded border border-border bg-background px-3 py-2">
+                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Sample Rows</div>
+                        <div className="text-xs font-semibold font-mono text-foreground mt-0.5">{sampleRows.length}</div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {columnMeta?.numeric_summary && (
+                  <div className="flex items-center gap-4 text-[11px] font-mono text-muted-foreground">
+                    <span>Min: <strong className="text-foreground">{Number(columnMeta.numeric_summary.minimum ?? 0).toFixed(3)}</strong></span>
+                    <span>Max: <strong className="text-foreground">{Number(columnMeta.numeric_summary.maximum ?? 0).toFixed(3)}</strong></span>
+                  </div>
+                )}
+
+                <div className="rounded border border-border overflow-auto max-h-56">
+                  <table className="w-full text-xs text-left">
+                    <thead className="sticky top-0 bg-muted border-b border-border text-muted-foreground">
+                      <tr>
+                        <th className="px-3 py-1.5 w-14 font-mono">#</th>
+                        <th className="px-3 py-1.5 font-mono text-foreground">{selectedColumn}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {sampleRows.length === 0 ? (
+                        <tr>
+                          <td colSpan={2} className="px-3 py-4 text-center text-muted-foreground">
+                            No sample rows returned for this dataset.
+                          </td>
+                        </tr>
+                      ) : (
+                        sampleRows.slice(0, 15).map((row, idx) => {
+                          const val = row[selectedColumn];
+                          const isNull = val === null || val === undefined || val === '';
+                          return (
+                            <tr key={idx} className="hover:bg-muted/30">
+                              <td className="px-3 py-1.5 font-mono text-muted-foreground">{idx + 1}</td>
+                              <td className={`px-3 py-1.5 font-mono ${isNull ? 'text-amber-700 dark:text-amber-400 italic' : 'text-foreground'}`}>
+                                {isNull ? 'null' : String(val)}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="rounded-lg border border-border bg-card p-5">
