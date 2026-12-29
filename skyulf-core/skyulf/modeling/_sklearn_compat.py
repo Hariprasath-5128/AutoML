@@ -1,0 +1,59 @@
+"""Compatibility shims for sklearn API deprecations.
+
+sklearn >=1.8 deprecates ``LogisticRegression(penalty=...)`` in favor of
+``l1_ratio``/``C`` (0 = pure L2, 1 = pure L1, in-between = elasticnet mixing;
+``C=inf`` = no penalty at all) and will remove the ``penalty`` constructor
+argument entirely in sklearn 1.10.
+
+We keep ``penalty`` (``"l1"``/``"l2"``/``"elasticnet"``/``None``) as *our*
+public config/UI field everywhere (hyperparameter registry, tuning search
+spaces, node params) since it's the familiar, well-documented concept users
+expect to configure. Older sklearn versions still require that field;
+translate it only when the installed estimator exposes the newer API.
+"""
+
+import math
+from typing import Any
+
+from sklearn.linear_model import LogisticRegression
+
+
+def normalize_logistic_regression_params(params: dict[str, Any]) -> dict[str, Any]:
+    """Preserve a public penalty using the installed sklearn estimator's API.
+
+    No-op if ``penalty`` isn't present. Returns a new dict — never mutates
+    *params* in place. Explicit L1/L2 penalties determine the ratio, including
+    when an unrelated Elastic Net ratio remains in the configuration. Only
+    Elastic Net uses the supplied ratio; ``None`` uses the omitted default.
+
+    Mapping (matches sklearn's own deprecation-warning guidance):
+      - ``penalty="l2"``        -> ``l1_ratio=0.0``
+      - ``penalty="l1"``        -> ``l1_ratio=1.0``
+      - ``penalty="elasticnet"``-> ``l1_ratio=0.5`` if missing or ``None`` (a real
+        elasticnet mix; sklearn's own new default of ``l1_ratio=0.0`` would
+        otherwise silently degrade an "elasticnet" choice into pure L2)
+      - ``penalty=None``        -> ``C=math.inf`` (no penalty at all)
+    """
+    if "penalty" not in params:
+        return params
+    params = dict(params)
+    penalty = params.pop("penalty")
+    if penalty not in ("l1", "l2", "elasticnet", None):
+        raise ValueError(
+            f"Invalid Logistic Regression penalty: {penalty!r}. "
+            "Expected 'l1', 'l2', 'elasticnet', or None."
+        )
+    if penalty == "elasticnet" and params.get("l1_ratio") is None:
+        params["l1_ratio"] = 0.5
+    if LogisticRegression().get_params().get("penalty", "deprecated") != "deprecated":
+        params["penalty"] = penalty
+        if penalty != "elasticnet":
+            params.pop("l1_ratio", None)
+        return params
+    if penalty == "l2":
+        params["l1_ratio"] = 0.0
+    elif penalty == "l1":
+        params["l1_ratio"] = 1.0
+    elif penalty is None:
+        params["C"] = math.inf
+    return params

@@ -1,0 +1,610 @@
+{
+  "competition_ensemble_SLOT_regression_base_count": {
+    "order": 0,
+    "type": "string",
+    "default": "2",
+    "description": "2. Candidate SLOT ensemble | Number of distinct base models for this candidate. Select their names from the next menus; automatic search spaces follow your choices.",
+    "enum": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "regression"
+              },
+              "competition_regression_model_SLOT": {
+                "enum": [
+                  "voting_regressor",
+                  "stacking_regressor"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_regression_base_1": {
+    "order": 1,
+    "type": "string",
+    "default": "linear_regression",
+    "description": "2. Candidate SLOT ensemble | Base model 1. Select a different model for each position. XGBoost/LightGBM require their optional dependencies.",
+    "enum": [
+      "linear_regression",
+      "ridge",
+      "lasso",
+      "elasticnet",
+      "random_forest",
+      "extra_trees",
+      "gradient_boosting",
+      "hist_gradient_boosting",
+      "adaboost",
+      "decision_tree",
+      "svr",
+      "knn",
+      "xgboost",
+      "lightgbm"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "regression"
+              },
+              "competition_regression_model_SLOT": {
+                "enum": [
+                  "voting_regressor",
+                  "stacking_regressor"
+                ]
+              },
+              "competition_ensemble_SLOT_regression_base_count": {
+                "enum": [
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "13",
+                  "14"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_regression_weight_1": {
+    "order": 2,
+    "type": "string",
+    "default": "1",
+    "description": "2. Candidate SLOT ensemble | Weight of base model 1 in this voting candidate (nonnegative; at least one weight must be positive).",
+    "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "regression"
+              },
+              "competition_regression_model_SLOT": {
+                "enum": [
+                  "voting_regressor"
+                ]
+              },
+              "competition_ensemble_SLOT_regression_base_count": {
+                "enum": [
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "13",
+                  "14"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_classification_base_count": {
+    "order": 29,
+    "type": "string",
+    "default": "2",
+    "description": "2. Candidate SLOT ensemble | Number of distinct base models for this candidate. Select their names from the next menus; automatic search spaces follow your choices.",
+    "enum": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "voting_classifier",
+                  "stacking_classifier"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_classification_base_1": {
+    "order": 30,
+    "type": "string",
+    "default": "logistic_regression",
+    "description": "2. Candidate SLOT ensemble | Base model 1. Select a different model for each position. XGBoost/LightGBM require their optional dependencies.",
+    "enum": [
+      "logistic_regression",
+      "random_forest",
+      "extra_trees",
+      "gradient_boosting",
+      "hist_gradient_boosting",
+      "adaboost",
+      "decision_tree",
+      "gaussian_nb",
+      "sgd_classifier",
+      "svc",
+      "knn",
+      "xgboost",
+      "lightgbm"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "voting_classifier",
+                  "stacking_classifier"
+                ]
+              },
+              "competition_ensemble_SLOT_classification_base_count": {
+                "enum": [
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "13"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_classification_weight_1": {
+    "order": 31,
+    "type": "string",
+    "default": "1",
+    "description": "2. Candidate SLOT ensemble | Weight of base model 1 in this voting candidate (nonnegative; at least one weight must be positive).",
+    "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "voting_classifier"
+                ]
+              },
+              "competition_ensemble_SLOT_classification_base_count": {
+                "enum": [
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "13"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_voting": {
+    "order": 56,
+    "type": "string",
+    "default": "soft",
+    "description": "2. Candidate SLOT ensemble | Voting type: soft averages probabilities; hard uses majority votes.",
+    "enum": [
+      "soft",
+      "hard"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "voting_classifier"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_cv": {
+    "order": 57,
+    "type": "string",
+    "default": "3",
+    "description": "2. Candidate SLOT ensemble | Stacking internal out-of-fold count (2-20), separate from shared search/evaluation CV.",
+    "pattern": "^(?:[2-9]|1[0-9]|20)$",
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "regression"
+              },
+              "competition_regression_model_SLOT": {
+                "enum": [
+                  "stacking_regressor"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "stacking_classifier"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_regression_final": {
+    "order": 58,
+    "type": "string",
+    "default": "ridge",
+    "description": "2. Candidate SLOT ensemble | Stacking meta-model, trained on out-of-fold base predictions.",
+    "enum": [
+      "linear_regression",
+      "ridge",
+      "lasso",
+      "elasticnet",
+      "random_forest",
+      "extra_trees",
+      "gradient_boosting",
+      "hist_gradient_boosting",
+      "adaboost",
+      "decision_tree",
+      "svr",
+      "knn",
+      "xgboost",
+      "lightgbm"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "regression"
+              },
+              "competition_regression_model_SLOT": {
+                "enum": [
+                  "stacking_regressor"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_classification_final": {
+    "order": 59,
+    "type": "string",
+    "default": "logistic_regression",
+    "description": "2. Candidate SLOT ensemble | Stacking meta-model, trained on out-of-fold base predictions.",
+    "enum": [
+      "logistic_regression",
+      "random_forest",
+      "extra_trees",
+      "gradient_boosting",
+      "hist_gradient_boosting",
+      "adaboost",
+      "decision_tree",
+      "gaussian_nb",
+      "sgd_classifier",
+      "svc",
+      "knn",
+      "xgboost",
+      "lightgbm"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "stacking_classifier"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_passthrough": {
+    "order": 60,
+    "type": "string",
+    "default": "false",
+    "description": "2. Candidate SLOT ensemble | Also give original input features to this stacking meta-model.",
+    "enum": [
+      "false",
+      "true"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "regression"
+              },
+              "competition_regression_model_SLOT": {
+                "enum": [
+                  "stacking_regressor"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "stacking_classifier"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_calibrate": {
+    "order": 61,
+    "type": "string",
+    "default": "false",
+    "description": "2. Candidate SLOT ensemble | Calibrate probabilities of this candidate's base classifiers.",
+    "enum": [
+      "false",
+      "true"
+    ],
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "voting_classifier",
+                  "stacking_classifier"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "competition_ensemble_SLOT_calibration_cv": {
+    "order": 62,
+    "type": "string",
+    "default": "3",
+    "description": "2. Candidate SLOT ensemble | Calibration fold count for this candidate.",
+    "pattern": "^(?:[2-9]|1[0-9]|20)$",
+    "skip_prompt_if": {
+      "not": {
+        "anyOf": [
+          {
+            "properties": {
+              "training_layout": {
+                "const": "model_competition"
+              },
+              "competition_candidate_count": {
+                "pattern": "^[SLOT-8]$"
+              },
+              "task": {
+                "const": "classification"
+              },
+              "competition_classification_model_SLOT": {
+                "enum": [
+                  "voting_classifier",
+                  "stacking_classifier"
+                ]
+              },
+              "competition_ensemble_SLOT_calibrate": {
+                "const": "true"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

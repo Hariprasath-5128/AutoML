@@ -1,0 +1,228 @@
+import React from 'react';
+import { Plus, Trash2, ArrowRight } from 'lucide-react';
+import { useUpstreamData } from '../../../core/hooks/useUpstreamData';
+import { useDatasetSchema } from '../../../core/hooks/useDatasetSchema';
+import { useUpstreamDroppedColumns } from '../../../core/hooks/useUpstreamDroppedColumns';
+import { ColumnMultiSelect } from '../shared/ColumnMultiSelect';
+import { useIsWideContainer } from '../../../core/hooks/useIsWideContainer';
+
+export interface ReplacementItem {
+  old: unknown;
+  new: unknown;
+  oldType: 'string' | 'number' | 'boolean' | 'null' | 'nan';
+  newType: 'string' | 'number' | 'boolean' | 'null' | 'nan';
+}
+
+export interface ValueReplacementConfig {
+  columns: string[];
+  replacements: ReplacementItem[];
+}
+
+type ValueReplacementValueType = ReplacementItem['oldType'];
+
+const TypedInput: React.FC<{
+  label: string;
+  value: unknown;
+  type: ValueReplacementValueType;
+  onChange: (val: unknown, type: ValueReplacementValueType) => void;
+  placeholder?: string;
+}> = ({ label, value, type, onChange, placeholder }) => {
+
+  const handleTypeChange = (newType: ValueReplacementValueType) => {
+    let newValue = value;
+    if (newType === 'number') newValue = Number(value) || 0;
+    if (newType === 'boolean') newValue = Boolean(value);
+    if (newType === 'string') newValue = String(value);
+    if (newType === 'null') newValue = null;
+    if (newType === 'nan') newValue = 'NaN';
+
+    onChange(newValue, newType);
+  };
+
+  const handleValueChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    let val: unknown = e.target.value;
+    if (type === 'number') val = Number.parseFloat(val as string);
+    onChange(val, type);
+  };
+
+  return (
+    <div className="flex gap-1">
+      <select
+        aria-label={`${label} type`}
+        className="w-20 text-[10px] rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-1"
+        value={type}
+        onChange={(e) => { handleTypeChange(e.target.value as ValueReplacementValueType); }}
+      >
+        <option value="string">Text</option>
+        <option value="number">Num</option>
+        <option value="boolean">Bool</option>
+        <option value="null">Null</option>
+      </select>
+
+      {type === 'string' && (
+        <input
+          aria-label={label}
+          type="text"
+          className="flex-1 min-w-0 text-xs rounded border border-gray-300 dark:border-gray-600 px-2 py-1"
+          value={(value as string) || ''}
+          onChange={handleValueChange}
+          placeholder={placeholder}
+        />
+      )}
+      {type === 'number' && (
+        <input
+          aria-label={label}
+          type="number"
+          className="flex-1 min-w-0 text-xs rounded border border-gray-300 dark:border-gray-600 px-2 py-1"
+          value={(value as number) || ''}
+          onChange={handleValueChange}
+          placeholder={placeholder}
+        />
+      )}
+      {type === 'boolean' && (
+        <select
+          aria-label={label}
+          className="flex-1 min-w-0 text-xs rounded border border-gray-300 dark:border-gray-600 px-2 py-1"
+          value={String(value)}
+          onChange={(e) => onChange(e.target.value === 'true', 'boolean')}
+        >
+          <option value="true">True</option>
+          <option value="false">False</option>
+        </select>
+      )}
+      {(type === 'null' || type === 'nan') && (
+        <div className="flex-1 min-w-0 text-xs rounded border border-gray-300 dark:border-gray-600 px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-500 italic flex items-center">
+          {type === 'null' ? 'None / Null' : 'NaN'}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ReplacementEditor: React.FC<{
+  index: number;
+  item: ReplacementItem;
+  onChange: (item: ReplacementItem) => void;
+  onDelete: () => void;
+}> = ({ index, item, onChange, onDelete }) => {
+  return (
+    <div className="p-2 border rounded-md bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <div className="text-[10px] text-gray-500 uppercase font-semibold tracking-wider">Find</div>
+        <button
+          aria-label={`Remove replacement ${index + 1}`}
+          onClick={onDelete} className="text-gray-400 hover:text-red-500 transition-colors p-1">
+          <Trash2 size={14} />
+        </button>
+      </div>
+
+      <TypedInput
+        label={`Find value for replacement ${index + 1}`}
+        value={item.old}
+        type={item.oldType}
+        onChange={(val, type) => onChange({ ...item, old: val, oldType: type })}
+        placeholder="Value to find"
+      />
+
+      <div className="flex items-center gap-2">
+        <div className="text-gray-400">
+          <ArrowRight size={14} className="rotate-90" />
+        </div>
+        <div className="text-[10px] text-gray-500 uppercase font-semibold tracking-wider">Replace With</div>
+      </div>
+
+      <TypedInput
+        label={`Replace With value for replacement ${index + 1}`}
+        value={item.new}
+        type={item.newType}
+        onChange={(val, type) => onChange({ ...item, new: val, newType: type })}
+        placeholder="New value"
+      />
+    </div>
+  );
+};
+
+export const ValueReplacementSettings: React.FC<{ config: ValueReplacementConfig; onChange: (c: ValueReplacementConfig) => void; nodeId?: string }> = ({
+  config,
+  onChange,
+  nodeId
+}) => {
+  const upstreamData = useUpstreamData(nodeId || '');
+  const datasetId = upstreamData.find((d: unknown) => (d as Record<string, unknown>)?.datasetId)?.datasetId as string | undefined;
+  const { data: schema } = useDatasetSchema(datasetId);
+  const droppedUpstream = useUpstreamDroppedColumns(nodeId);
+  const availableColumns = schema ? Object.values(schema.columns).map((c) => c.name).filter(n => !droppedUpstream.has(n)) : [];
+
+  const addReplacement = () => {
+    onChange({
+      ...config,
+      replacements: [
+        ...config.replacements,
+        { old: '', new: '', oldType: 'string', newType: 'string' }
+      ]
+    });
+  };
+
+  const updateReplacement = (index: number, item: ReplacementItem) => {
+    const newReplacements = [...config.replacements];
+    newReplacements[index] = item;
+    onChange({ ...config, replacements: newReplacements });
+  };
+
+  const removeReplacement = (index: number) => {
+    const newReplacements = config.replacements.filter((_, i) => i !== index);
+    onChange({ ...config, replacements: newReplacements });
+  };
+
+  // Responsive layout: switch to a 2-column layout once the panel is wider than 450px.
+  const [containerRef, isWide] = useIsWideContainer();
+
+  return (
+    <div ref={containerRef} className={`p-1 gap-4 ${isWide ? 'grid grid-cols-2 items-start' : 'space-y-4'}`}>
+      <div className="space-y-2">
+        <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Target Columns</span>
+        <ColumnMultiSelect
+
+          aria-label="Target Columns"
+          variant="compact"
+          columns={availableColumns}
+          selected={config.columns}
+          onChange={(cols) => onChange({ ...config, columns: cols })}
+        />
+        <p className="text-[10px] text-gray-500">
+          Select columns to apply replacements to. If no columns are selected, this node does nothing.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Replacements</span>
+          <button
+            aria-label="Add replacement"
+            onClick={addReplacement}
+            className="text-xs flex items-center gap-1 text-blue-600 hover:text-blue-700 dark:text-blue-400"
+          >
+            <Plus size={12} /> Add
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          {config.replacements.map((item, i) => (
+            <ReplacementEditor
+              index={i}
+              key={i}
+              item={item}
+              onChange={(newItem) => { updateReplacement(i, newItem); }}
+              onDelete={() => { removeReplacement(i); }}
+            />
+          ))}
+          {config.replacements.length === 0 && (
+            <div className="text-center py-4 text-xs text-gray-500 border border-dashed rounded">
+              No replacements defined.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

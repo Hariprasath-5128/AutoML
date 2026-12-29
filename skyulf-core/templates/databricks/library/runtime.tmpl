@@ -1,0 +1,42 @@
+{{- define "runtime_packages" -}}
+{{- /* Collect active selections first; each optional package has one exact pin below. */ -}}
+{{- $models := "" -}}{{- $optuna := false -}}
+{{- $count := "1" -}}
+{{- if eq .training_layout "multi_target" -}}{{- $count = .branch_count -}}
+{{- else if eq .training_layout "model_competition" -}}{{- $count = .competition_candidate_count -}}{{- end -}}
+{{- range $slot := (regexp "[1-8]").FindAllString "12345678" -1 -}}{{- if le $slot $count -}}
+{{- $p := "" -}}{{- $task := $.task -}}{{- $ensemble := "single_ensemble_" -}}
+{{- if eq $.training_layout "multi_target" -}}
+{{- $p = printf "branch_%s_" $slot -}}{{- $task = index $ (print $p "task") -}}{{- $ensemble = print $p "ensemble_" -}}
+{{- else if eq $.training_layout "model_competition" -}}{{- $ensemble = printf "competition_ensemble_%s_" $slot -}}{{- end -}}
+{{- $suffix := "" -}}{{- if eq (index $ (print $p "sample_weight_enabled")) "true" -}}{{- $suffix = "_weighted" -}}{{- end -}}
+{{- $model := index $ (print $p $task "_model" $suffix) -}}
+{{- $params := index $ (print $p "model_params") -}}
+{{- if eq $.training_layout "model_competition" -}}
+{{- $model = index $ (printf "competition_%s_model_%s%s" $task $slot $suffix) -}}{{- $params = "{}" -}}{{- end -}}
+{{- $optuna = or $optuna (eq (index $ (print $p "search_strategy")) "optuna") -}}
+{{- $models = printf "%s %s" $models $model -}}
+{{- if and $params (ne $params "{}") -}}
+{{- $models = printf "%s %s" $models $params -}}
+{{- else if (regexp "^(voting|stacking)_").MatchString $model -}}
+{{- $baseCount := index $ (printf "%s%s_base_count" $ensemble $task) -}}
+{{- range $base := (regexp "[0-9]+").FindAllString "1 2 3 4 5 6 7 8 9 10 11 12 13 14" -1 -}}
+{{- if or (lt (len $base) (len $baseCount)) (and (eq (len $base) (len $baseCount)) (le $base $baseCount)) -}}
+{{- $models = printf "%s %s" $models (index $ (printf "%s%s_base_%s%s" $ensemble $task $base $suffix)) -}}
+{{- end -}}{{- end -}}
+{{- if (regexp "^stacking_").MatchString $model -}}
+{{- $models = printf "%s %s" $models (index $ (printf "%s%s_final%s" $ensemble $task $suffix)) -}}
+{{- end -}}{{- end -}}
+{{- end -}}{{- end -}}
+{{- if $optuna }}
+optuna==4.5.0
+optuna-integration==4.5.0
+cmaes==0.13.0
+{{ end -}}
+{{- if (regexp "xgboost").MatchString $models }}
+xgboost==3.0.5
+{{ end -}}
+{{- if (regexp "lgbm|lightgbm").MatchString $models }}
+lightgbm==4.6.0
+{{ end -}}
+{{- end -}}

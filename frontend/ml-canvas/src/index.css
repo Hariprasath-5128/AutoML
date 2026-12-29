@@ -1,0 +1,203 @@
+@import './styles/variables.css';
+@import './styles/layout.css';
+@import './styles/canvas.css';
+@import './styles/nodes.css';
+@import './styles/components.css';
+@import './styles/recommendations.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Suppress per-component color timing only while the theme is being applied. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Prevent body scroll */
+  }
+
+  /* Soft dawn light theme and neutral charcoal dark theme. */
+  :root {
+    color-scheme: light;
+    --background: 231.429 53.846% 97.451%;
+    --foreground: 255.556 45.763% 11.569%;
+    --card: 0 0% 100%;
+    --card-foreground: 255.556 45.763% 11.569%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 255.556 45.763% 11.569%;
+    --primary: 40.714 87.5% 31.373%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 228 41.667% 95.294%;
+    --secondary-foreground: 255.556 16.364% 32.353%;
+    --muted: 228 41.667% 95.294%;
+    --muted-foreground: 252.727 14.163% 45.686%;
+    --accent: 245 33.333% 92.941%;
+    --accent-foreground: 255.556 45.763% 11.569%;
+    --destructive: 0 72.222% 50.588%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 253.333 14.754% 88.039%;
+    --input: 257.143 16.031% 74.314%;
+    --ring: 40.714 87.5% 31.373%;
+    --brand-action: 45.366 88.745% 54.706%;
+    --brand-action-foreground: 255.556 45.763% 11.569%;
+    --link: 232.993 53.725% 50%;
+    --radius: 0.5rem;
+    --neutral-50: 231.429 53.846% 97.451%;
+    --neutral-100: 228 41.667% 95.294%;
+    --neutral-200: 253.333 14.754% 88.039%;
+    --neutral-300: 258.462 41.935% 81.765%;
+    --neutral-400: 256.098 22.404% 64.118%;
+    --neutral-500: 252.727 14.163% 45.686%;
+    --neutral-600: 255.556 16.364% 32.353%;
+    --neutral-700: 265 28.125% 25.098%;
+    --neutral-800: 262.286 52.239% 13.137%;
+    --neutral-900: 265.714 61.404% 11.176%;
+    --neutral-950: 266.087 58.974% 7.647%;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 216 10.204% 9.608%;
+    --foreground: 220 14.286% 95.882%;
+    --card: 214.286 9.333% 14.706%;
+    --card-foreground: 220 14.286% 95.882%;
+    --popover: 214.286 9.333% 14.706%;
+    --popover-foreground: 220 14.286% 95.882%;
+    --primary: 208.594 86.486% 70.98%;
+    --primary-foreground: 212 30.612% 9.608%;
+    --secondary: 213.333 9.677% 18.235%;
+    --secondary-foreground: 216 11.111% 82.353%;
+    --muted: 213.333 9.677% 18.235%;
+    --muted-foreground: 220 7.692% 69.412%;
+    --accent: 215 10.345% 22.745%;
+    --accent-foreground: 220 14.286% 95.882%;
+    --destructive: 0 70% 35.294%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 9.231% 25.49%;
+    --input: 215.294 7.692% 43.333%;
+    --ring: 208.594 86.486% 70.98%;
+    --brand-action: 208.594 86.486% 70.98%;
+    --brand-action-foreground: 212 30.612% 9.608%;
+    --link: 209.375 90.566% 79.216%;
+    --neutral-50: 210 12.5% 96.863%;
+    --neutral-100: 220 11.111% 94.706%;
+    --neutral-200: 214.286 12.727% 89.216%;
+    --neutral-300: 216 11.111% 82.353%;
+    --neutral-400: 220 7.692% 69.412%;
+    --neutral-500: 217.5 6.4% 49.02%;
+    --neutral-600: 216 8.108% 36.275%;
+    --neutral-700: 215 9.231% 25.49%;
+    --neutral-800: 214.286 9.333% 14.706%;
+    --neutral-900: 214.286 11.111% 12.353%;
+    --neutral-950: 216 10.204% 9.608%;
+    --color-gradient-start: #75b8f5;
+    --color-gradient-middle: #75b8f5;
+    --color-gradient-end: #75b8f5;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Honour OS-level "reduce motion" by collapsing every transition,
+     animation, and smooth-scroll to a near-zero duration. Single rule
+     covers all Tailwind animate- and transition- usages without touching
+     each call site. Use 0.01ms (not 0) so events that depend on
+     animation/transition end still fire. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Shared action colors; callers own spacing and sizing. */
+  .action-primary {
+    @apply bg-brand-action text-brand-action-foreground;
+  }
+
+  .action-primary:not(:disabled):hover {
+    @apply bg-brand-action/90;
+  }
+
+  .action-secondary {
+    @apply border border-border bg-card text-foreground;
+  }
+
+  .action-secondary:not(:disabled):hover {
+    @apply bg-accent;
+  }
+
+  /* Unified focus ring. Apply to interactive elements that are not the
+     shadcn Button/Input (those already include their own ring styles). */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* One-shot validation pulse: fires when a node first becomes invalid.
+     The element manages its own remount via a `key` change so the
+     animation always plays from frame 0; we run for 3 cycles at 1.6s
+     each (~4.8 s total) — slow enough that the ring is clearly
+     readable as an alert rather than a flicker, then settles into the
+     steady-state soft red border defined inline in CustomNodeWrapper. */
+  .animate-validation-pulse {
+    animation: validation-pulse 1.6s ease-in-out 3;
+  }
+}
+
+@keyframes validation-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.55);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 dark:bg-gray-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400 dark:bg-gray-600;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #eda-report-container, #eda-report-container * { visibility: visible; }
+  #eda-report-container { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; overflow: visible !important; }
+  .no-print { display: none !important; }
+  html, body, #root { overflow: visible !important; height: auto !important; }
+  .recharts-wrapper, canvas { visibility: visible !important; }
+}

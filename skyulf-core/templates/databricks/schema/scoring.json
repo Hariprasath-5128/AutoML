@@ -1,0 +1,280 @@
+{
+  "score_source_table_name": {
+    "order": 7.1,
+    "type": "string",
+    "default": "",
+    "description": "1. Data | Prediction INPUT table: rows for batch predictions or the endpoint smoke sample. This is NOT the output table. Blank = same input as training",
+    "pattern": "^(?:[A-Za-z_][A-Za-z0-9_]*)?$",
+    "skip_prompt_if": {
+      "properties": {
+        "source_layout": {
+          "enum": [
+            "single_table",
+            "separate_outcomes"
+          ]
+        }
+      }
+    }
+  },
+  "prediction_table_name": {
+    "order": 8,
+    "type": "string",
+    "default": "",
+    "description": "1. Data | Prediction OUTPUT table name, e.g. customer_predictions. Results are written here; blank uses <project_name>_predictions",
+    "pattern": "^(?:[A-Za-z_][A-Za-z0-9_]*)?$",
+    "skip_prompt_if": {
+      "anyOf": [
+        {
+          "properties": {
+            "prediction_delivery": {
+              "const": "endpoint"
+            }
+          }
+        },
+        {
+          "properties": {
+            "training_layout": {
+              "const": "multi_target"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "initial_scoring": {
+    "order": 722.5,
+    "type": "string",
+    "default": "full_snapshot",
+    "enum": [
+      "full_snapshot",
+      "from_now"
+    ],
+    "description": "4. Scoring | First run: full_snapshot predicts existing rows; from_now skips existing rows and starts predicting later inserts on subsequent runs. Model changes and recovery keep previously skipped rows excluded.",
+    "skip_prompt_if": {
+      "properties": {
+        "prediction_delivery": {
+          "const": "endpoint"
+        }
+      }
+    }
+  },
+  "on_model_change": {
+    "order": 723,
+    "type": "string",
+    "default": "score_new_rows",
+    "description": "4. Lifecycle | When the selected model/model set changes: score_new_rows keeps old predictions and scores only new rows; rescore_all recomputes eligible source rows with the new selection, preserving any from_now boundary. Independent of source UPDATE/DELETE handling",
+    "enum": [
+      "score_new_rows",
+      "rescore_all"
+    ],
+    "skip_prompt_if": {
+      "properties": {
+        "prediction_delivery": {
+          "const": "endpoint"
+        }
+      }
+    }
+  },
+  "score_model_selection": {
+    "order": 725,
+    "type": "string",
+    "default": "pinned_version",
+    "description": "4. Lifecycle | Score with one pinned version or resolve the controlled champion on each run",
+    "enum": [
+      "pinned_version",
+      "champion"
+    ],
+    "skip_prompt_if": {
+      "anyOf": [
+        {
+          "properties": {
+            "prediction_delivery": {
+              "const": "endpoint"
+            }
+          }
+        },
+        {
+          "properties": {
+            "training_layout": {
+              "const": "multi_target"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "promotion_policy": {
+    "order": 726,
+    "type": "string",
+    "default": "manual_approval",
+    "description": "4. Lifecycle | Require operator approval or promote automatically after quality gates pass",
+    "enum": [
+      "manual_approval",
+      "automatic"
+    ],
+    "skip_prompt_if": {
+      "properties": {
+        "training_layout": {
+          "const": "multi_target"
+        }
+      }
+    }
+  },
+  "score_follow_champion": {
+    "order": 727,
+    "type": "string",
+    "default": "false",
+    "description": "4. Lifecycle | Start the score job automatically when a new champion is approved (first champion, promotion or rollback; single, competition or model set)? Pending approval, failed quality and rejection do not start scoring",
+    "enum": [
+      "false",
+      "true"
+    ],
+    "skip_prompt_if": {
+      "properties": {
+        "prediction_delivery": {
+          "const": "endpoint"
+        }
+      }
+    }
+  },
+  "regression_metric": {
+    "order": 728,
+    "type": "string",
+    "default": "heldout_rmse",
+    "description": "4. Lifecycle | Metric for comparing regression models on separate test data (heldout). Lower error is better; higher R2 or explained variance is better",
+    "enum": [
+      "heldout_rmse",
+      "heldout_explained_variance",
+      "heldout_mae",
+      "heldout_mape",
+      "heldout_mse",
+      "heldout_r2"
+    ],
+    "skip_prompt_if": {
+      "anyOf": [
+        {
+          "properties": {
+            "training_layout": {
+              "const": "multi_target"
+            }
+          }
+        },
+        {
+          "properties": {
+            "task": {
+              "const": "classification"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "classification_metric": {
+    "order": 729,
+    "type": "string",
+    "default": "heldout_accuracy",
+    "description": "4. Lifecycle | Metric for comparing classification models on separate test data (heldout). Some metrics need probabilities or specific class counts",
+    "enum": [
+      "heldout_accuracy",
+      "heldout_balanced_accuracy",
+      "heldout_f1",
+      "heldout_f1_weighted",
+      "heldout_g_score",
+      "heldout_log_loss",
+      "heldout_matthews_corrcoef",
+      "heldout_pr_auc",
+      "heldout_pr_auc_weighted",
+      "heldout_precision",
+      "heldout_precision_weighted",
+      "heldout_recall",
+      "heldout_recall_weighted",
+      "heldout_roc_auc",
+      "heldout_roc_auc_ovo",
+      "heldout_roc_auc_ovo_weighted",
+      "heldout_roc_auc_ovr",
+      "heldout_roc_auc_ovr_weighted",
+      "heldout_roc_auc_weighted"
+    ],
+    "skip_prompt_if": {
+      "anyOf": [
+        {
+          "properties": {
+            "training_layout": {
+              "const": "multi_target"
+            }
+          }
+        },
+        {
+          "properties": {
+            "task": {
+              "const": "regression"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "min_improvement": {
+    "order": 730,
+    "type": "number",
+    "default": 0.0,
+    "minimum": 0,
+    "description": "4. Lifecycle | Minimum metric improvement required for manual or automatic promotion; ties never pass",
+    "skip_prompt_if": {}
+  },
+  "min_scored_fraction": {
+    "order": 755,
+    "type": "string",
+    "default": "0.90",
+    "description": "4. Lifecycle | Minimum fraction of holdout rows the candidate must score (0 to 1); null disables this coverage gate.",
+    "pattern": "^(?:null|0(?:\\.[0-9]+)?|1(?:\\.0+)?)$",
+    "skip_prompt_if": {}
+  },
+  "max_coverage_drop": {
+    "order": 756,
+    "type": "string",
+    "default": "0.05",
+    "description": "4. Lifecycle | Maximum scored-fraction loss versus champion (0 to 1); 0.05 means five percentage points; null disables this gate.",
+    "pattern": "^(?:null|0(?:\\.[0-9]+)?|1(?:\\.0+)?)$",
+    "skip_prompt_if": {}
+  },
+  "quality_threshold": {
+    "order": 731,
+    "type": "string",
+    "default": "null",
+    "description": "4. Lifecycle | Absolute quality gate; numeric required for automatic promotion or manual first-champion approval. Choose for your metric and task.",
+    "pattern": "^(null|-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)$",
+    "skip_prompt_if": {
+      "properties": {
+        "training_layout": {
+          "const": "multi_target"
+        }
+      }
+    }
+  },
+  "rescore_when_history_expires": {
+    "order": 724,
+    "type": "string",
+    "default": "false",
+    "description": "4. Lifecycle | Automatically rescore when the source table's retained Delta change history has expired? Adds a visible recovery task to the score job. May rescore the full source; independent of the model-change setting",
+    "enum": [
+      "false",
+      "true"
+    ],
+    "skip_prompt_if": {
+      "properties": {
+        "prediction_delivery": {
+          "const": "endpoint"
+        }
+      }
+    }
+  },
+  "risk_category": {
+    "order": 732,
+    "type": "string",
+    "default": "",
+    "description": "4. Lifecycle | Optional business risk label (e.g. Low, Medium, High); leave blank when unused. This label does not change promotion gates.",
+    "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9 ._-]{0,63})?$",
+    "skip_prompt_if": {}
+  }
+}

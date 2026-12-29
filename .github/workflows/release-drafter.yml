@@ -1,0 +1,60 @@
+name: Release Drafter
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "pyproject.toml"
+      - "changelog/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: release-drafter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update_release_draft:
+    name: Draft & Publish GitHub Release from Changelog
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Extract Release Notes
+        id: changelog
+        run: python .github/scripts/draft_release_from_changelog.py
+
+      - name: Create or Update GitHub Release Draft
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.changelog.outputs.version }}
+          TITLE: ${{ steps.changelog.outputs.title }}
+          NOTES_FILE: ${{ steps.changelog.outputs.notes_file }}
+        run: |
+          echo "Updating release draft for tag: $TAG"
+          # Attempt to edit the existing release draft; fall back to creating a new one if it doesn't exist.
+          gh release edit "$TAG" \
+            --title "$TITLE" \
+            --notes-file "$NOTES_FILE" \
+            --draft || \
+          gh release create "$TAG" \
+            --title "$TITLE" \
+            --notes-file "$NOTES_FILE" \
+            --draft
+
+      - name: Publish Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.changelog.outputs.version }}
+        run: |
+          echo "Publishing release: $TAG"
+          gh release edit "$TAG" --draft=false

@@ -1,0 +1,118 @@
+# © 2025-2026 Murat Unsal — Skyulf Project
+#
+# Auto-publishes skyulf-core to PyPI on merge to master IF the version in
+# skyulf-core/setup.py has changed.
+# Uses PyPI Trusted Publishing (OIDC) — no API token stored in the repo.
+
+name: Release skyulf-core
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write # Upgraded to write so the bot can create and push the new version tag
+
+jobs:
+  # 1. GATEKEEPER: Check if the version is new
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.check.outputs.should_release }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Required to fetch existing git tags for comparison
+
+      - name: Detect version changes
+        id: check
+        run: |
+          # Extract version (e.g. version="0.3.2") from setup.py using grep only,
+          # avoiding Python/shell quote-escaping and YAML heredoc indentation issues.
+          VERSION=$(grep -E '^[[:space:]]*version[[:space:]]*=' skyulf-core/setup.py | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          if [ -z "$VERSION" ]; then
+            echo "ERROR: could not find version in skyulf-core/setup.py" >&2
+            exit 1
+          fi
+          echo "Found version in setup.py: $VERSION"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+          TAG_NAME="core-v$VERSION"
+
+          # Check if this tag already exists in the repository
+          if git rev-parse -q --verify "refs/tags/$TAG_NAME"; then
+            echo "Tag $TAG_NAME already exists. No new release needed."
+            echo "should_release=false" >> $GITHUB_OUTPUT
+          else
+            echo "New version detected! Will proceed with release for $TAG_NAME."
+            echo "should_release=true" >> $GITHUB_OUTPUT
+          fi
+
+  # 2. BUILD: Only runs if check-version says "true"
+  build:
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist + wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+        working-directory: skyulf-core
+
+      - name: Check distribution metadata
+        run: |
+          python -m pip install --upgrade twine
+          twine check dist/*
+        working-directory: skyulf-core
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: skyulf-core-dist
+          path: skyulf-core/dist/*
+
+  # 3. PUBLISH: Only runs if check-version says "true" AND build succeeds
+  publish:
+    needs: [check-version, build]
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: write # Needed to push the tag
+      id-token: write # Required for PyPI Trusted Publishing (OIDC)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: skyulf-core-dist
+          path: dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1 (v1.14.0)
+
+      - name: Create and push Git tag
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+
+          TAG_NAME="core-v${{ needs.check-version.outputs.version }}"
+          echo "Tagging repository with $TAG_NAME"
+
+          git tag $TAG_NAME
+          git push origin $TAG_NAME

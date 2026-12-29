@@ -1,0 +1,89 @@
+# Stable endpoint setup is ready to run when selected at initialization.
+# Enable rollout and online-feature jobs only after completing their settings.
+# The rollout must already be initialized; the daily job never creates endpoints.
+online_feature_lookup:
+  enabled: false
+  # Set true only when no other job or person changes this endpoint. Existing endpoints are never overwritten.
+  exclusive_writer: false
+  tracking_uri: databricks
+  registry_uri: databricks-uc
+  endpoint:
+    endpoint_name: ""
+    model_name: ""
+    model_version: "" # A registered model version number, such as 7; not a name like champion.
+    workload_type: CPU # CPU | CPU_MEDIUM | CPU_LARGE
+    workload_size: Small # Small | Medium | Large
+    scale_to_zero_enabled: true
+    ready_timeout_s: 3600 # Setup waits for READY + NOT_UPDATING.
+    # Databricks writes <logging_catalog>.<logging_schema>.<logging_table_prefix>_payload.
+    logging_catalog: "workspace"
+    logging_schema: "taxi_fare_online"
+    logging_table_prefix: "taxi_fare_online_endpoint"
+    # telemetry | ai_gateway | disabled (no inference table; no rollout or serving monitoring).
+    logging_mode: telemetry
+  # Exactly one existing accessible online copy per lookup source, including external publication.
+  publications:
+    - source_table: ""
+      source_table_id: ""
+      online_table: ""
+      online_store: ""
+      publish_mode: TRIGGERED # Match the existing publication's mode.
+
+rollout:
+  enabled: false
+  # Set true only when no other job or person changes this endpoint or its champion assignment.
+  exclusive_writer: false
+  run_id: ""
+  # Use these same values when initializing the rollout; changing them needs a new run.
+  traffic_step_percent: 10
+  stage_minimum_hours: 24.0
+  evidence_max_age_hours: 24.0
+  tracking_uri: databricks
+  registry_uri: databricks-uc
+  comparison_sha256: ""
+  approval:
+    model_name: ""
+    metric: heldout_rmse
+    min_improvement: 0.0
+    min_scored_fraction: 0.90
+    max_coverage_drop: 0.05
+    quality_threshold: null
+    quality_gates: null
+    max_rows: 10000
+    max_input_mb: 64
+    tracking_uri: databricks
+    registry_uri: databricks-uc
+  # Example requests with the saved model input columns; both model versions are checked.
+  smoke_records: []
+  health:
+    minimum_requests: 100
+    maximum_error_rate: 0.01
+    # Bounds p99 model execution time; absent/null p99 falls back to the maximum.
+    maximum_latency_ms: 1000.0
+    minimum_labeled_rows: 30
+    minimum_label_coverage: 0.8
+  monitoring:
+    environment: syst # Fallback label; the daily_rollout job records its Bundle target instead.
+    project: taxi_fare_online
+    model_name: ""
+    model_version: ""
+    serving_endpoint: ""
+    # Both names select the same pinned endpoint inference payload table.
+    source_table: ""
+    prediction_table: ""
+    # Labels retain databricks_request_id and request_row_index for request attribution.
+    label_table: ""
+    result_available_at_column: ""
+    execution_engine: spark
+    reference_namespace: ""
+
+online_publication:
+  enabled: false
+  publish_mode: TRIGGERED
+  # Set true only when other writers cannot change this source or publication while this job runs.
+  exclusive_writer: false
+  # Existing Delta feature table with one current row per key, change data feed enabled, and no null keys.
+  source_table: ""
+  source_table_id: ""
+  online_table: ""
+  online_store: ""

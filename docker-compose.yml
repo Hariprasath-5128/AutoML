@@ -1,0 +1,52 @@
+# © 2025 Murat Unsal — Skyulf Project
+# Docker Compose configuration for local development
+
+name: skyulf-dev
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  api:
+    build: .
+    volumes:
+      - ./:/app
+    environment:
+      FASTAPI_ENV: development
+      HOST: 0.0.0.0
+      PORT: 8000
+      USE_CELERY: "true"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: sqlite+aiosqlite:///./mlops_database.db
+      # Maximum upload size in bytes. Default: 10 GB (10737418240).
+      # Increase for larger datasets, e.g. 21474836480 = 20 GB.
+      MAX_UPLOAD_SIZE: "10737418240"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  worker:
+    build: .
+    volumes:
+      - ./:/app
+    environment:
+      FASTAPI_ENV: development
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    command: >-
+      python -m celery -A celery_worker.celery_app worker
+      --pool=solo --loglevel=info --queues mlops-training
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+networks:
+  default:
+    name: skyulf-net

@@ -1,0 +1,84 @@
+# FastAPI MLops Application Requirements
+# This file contains dependencies specific to the FastAPI implementation
+
+# === LOCAL MONOREPO PACKAGES ===
+# Provides the `skyulf` Python package (core preprocessing/modeling/pipeline engine)
+-e ./skyulf-core
+
+# === CORE FASTAPI DEPENDENCIES ===
+fastapi>=0.104.0,<1.0.0
+anyio>=4.14.2,<5.0.0                 # Security floor for TLS and process-pool fixes
+uvicorn[standard]>=0.24.0,<1.0.0
+pydantic>=2.4.0,<3.0.0
+pydantic-settings>=2.0.0,<3.0.0
+python-dotenv>=1.2.2,<2.0.0        # Environment variable loading
+python-multipart>=0.0.27            # Form data / file upload support for FastAPI
+
+# === ASYNC TASK QUEUE ===
+celery[redis]>=5.4.0,<6.0.0
+redis>=5.0.0,<6.0.0
+
+# === CAUSAL INFERENCE ===
+causal-learn>=0.1.3.0
+
+# === ASYNC DATABASE SUPPORT ===
+sqlalchemy[asyncio]>=2.0.0,<3.0.0
+aiosqlite>=0.19.0,<1.0.0            # Async SQLite support
+asyncpg>=0.29.0,<1.0.0              # Async PostgreSQL support (optional)
+
+# === DATA STORAGE & FORMATS ===
+pyarrow>=23.0.1                      # Parquet support for Pandas/Polars
+boto3>=1.34.0                        # AWS SDK (transitive via s3fs, pinned for stability)
+s3fs>=2023.12.0                      # S3 Filesystem for Pandas
+fsspec>=2026.6.0                     # Patched reference-filesystem template handling
+aiohttp>=3.14.4,<4.0.0              # Security floor; also avoids backtracking via s3fs
+aiofiles>=24.1.0                     # Async file operations
+
+# === STATISTICS & ANALYSIS ===
+scipy>=1.10.0,<2.0.0
+statsmodels>=0.14.0,<1.0.0
+patsy>=0.5.0,<1.0.0                  # Required by statsmodels
+shapely>=2.0.2,<2.2.0                # Geometric operations
+
+# === HTTP CLIENT (ASYNC) ===
+httpx>=0.25.0,<1.0.0
+urllib3>=2.8.0,<3.0.0               # Security floor for transitive HTTP clients
+
+# === RATE LIMITING ===
+slowapi>=0.1.9                       # Per-endpoint rate limiting for FastAPI
+
+# === OBSERVABILITY ===
+sentry-sdk[fastapi]>=2.61.1,<3       # v3 removes start_transaction and send_default_pii
+
+# === TERMINAL & LOGGING ===
+rich>=13.0.0                         # Beautiful terminal logging
+
+# === DATA PROCESSING ===
+polars>=1.43.2                       # Fast DataFrame library (V2 Ingestion)
+xlsx2csv>=0.8.0                      # Excel to CSV converter (used by Polars internally)
+openpyxl>=3.1.0                      # Excel reading support (used by Pandas internally)
+pandas>=2.0.0,<3.0.0
+numpy>=1.24.0
+scikit-learn>=1.8.0,<2.0.0
+joblib>=1.3.0                        # Artifact serialization + parallel backends (transitive via scikit-learn, imported directly)
+xgboost>=2.1.4                       # XGBoost classifier/regressor models
+lightgbm>=4.0.0                      # LightGBM classifier/regressor models (leaf-wise boosting)
+shap>=0.46.0,<1.0.0                  # SHAP explainability for model interpretability
+matplotlib>=3.9.4                    # Required by SHAP for plot generation
+seaborn>=0.13.2                      # Statistical visualizations
+plotly>=6.3.0                        # Interactive charts
+# Dense sentence embeddings (pulls PyTorch) are optional: requirements-nlp.txt
+optuna>=4.0,<5                       # Bayesian/early-stopping hyperparameter search
+Mako>=1.4.2                          # Patched Windows template lookup via Alembic
+optuna-integration>=4.0,<5           # OptunaSearchCV for sklearn hyperparameter tuning
+cmaes>=0.10                          # Required by optuna's CmaEsSampler (not auto-installed)
+imbalanced-learn>=0.14.1,<1.0.0     # Sampling strategies for imbalanced datasets
+sklearn-compat==0.1.5               # 0.1.6 breaks imbalanced-learn's g_score target unpacking
+rapidfuzz>=3.6.1,<4.0.0             # String similarity metrics for feature engineering
+
+# === NLP ANALYTICS ===
+vaderSentiment>=3.3.2,<4.0.0        # Sentiment scoring utilities
+
+# === OPTIONAL EXTRAS (install separately if needed) ===
+# Geospatial:  pip install -r requirements-geo.txt
+# Dev tools:   pip install -r requirements-dev.txt
