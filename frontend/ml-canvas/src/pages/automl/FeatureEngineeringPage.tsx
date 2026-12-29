@@ -116,7 +116,7 @@ export const FeatureEngineeringPage: React.FC = () => {
               value={activeDatasetId ?? ''}
               onChange={(e) => setActiveDataset(e.target.value || null)}
               aria-label="Select dataset"
-              className="h-9 px-3 rounded-md border border-border bg-card text-sm max-w-[220px]"
+              className="h-9 pl-3 pr-9 rounded-md border border-border bg-card text-sm min-w-[180px] max-w-[260px]"
             >
               <option value="">Select dataset…</option>
               {datasets.map((d) => {

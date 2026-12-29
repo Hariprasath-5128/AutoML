@@ -188,7 +188,7 @@ export const DataCleaningPage: React.FC = () => {
               value={activeDatasetId ?? ''}
               onChange={(e) => setActiveDataset(e.target.value || null)}
               aria-label="Select dataset"
-              className="h-9 px-3 rounded-md border border-border bg-card text-sm max-w-[220px]"
+              className="h-9 pl-3 pr-9 rounded-md border border-border bg-card text-sm min-w-[180px] max-w-[260px]"
             >
               <option value="">Select dataset…</option>
               {datasets.map((d) => {
@@ -329,7 +329,7 @@ export const DataCleaningPage: React.FC = () => {
                   setSelectedColumn(e.target.value);
                   setPreviewCount(null);
                 }}
-                className="w-full h-9 px-2.5 rounded-md border border-border bg-background text-xs"
+                className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-xs"
               >
                 {columns.length === 0 && <option value="">No columns loaded</option>}
                 {columns.map((col) => (
@@ -351,7 +351,7 @@ export const DataCleaningPage: React.FC = () => {
                   setSelectedMethod(e.target.value);
                   setPreviewCount(null);
                 }}
-                className="w-full h-9 px-2.5 rounded-md border border-border bg-background text-xs"
+                className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-xs"
               >
                 {selectedOp.methods.map((m) => (
                   <option key={m} value={m}>
@@ -372,7 +372,7 @@ export const DataCleaningPage: React.FC = () => {
                   value={fillValue}
                   onChange={(e) => setFillValue(e.target.value)}
                   placeholder="0 or Unknown"
-                  className="w-full h-9 px-2.5 rounded-md border border-border bg-background text-xs"
+                  className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-xs"
                 />
               </div>
             )}

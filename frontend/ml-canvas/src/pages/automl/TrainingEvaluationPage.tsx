@@ -50,7 +50,7 @@ export const TrainingEvaluationPage: React.FC = () => {
               id="train-ds"
               value={activeDatasetId ?? ''}
               onChange={(e) => setActiveDataset(e.target.value || null)}
-              className="w-full h-9 px-3 rounded-md border border-border bg-background text-sm"
+              className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
             >
               <option value="">Select dataset…</option>
               {datasets.map((d) => {
@@ -65,7 +65,7 @@ export const TrainingEvaluationPage: React.FC = () => {
               id="train-task"
               value={task}
               onChange={(e) => setTask(e.target.value as 'classification' | 'regression')}
-              className="w-full h-9 px-3 rounded-md border border-border bg-background text-sm"
+              className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
             >
               <option value="classification">Classification</option>
               <option value="regression">Regression</option>
@@ -77,7 +77,7 @@ export const TrainingEvaluationPage: React.FC = () => {
               id="train-model"
               value={modelFamily}
               onChange={(e) => setModelFamily(e.target.value)}
-              className="w-full h-9 px-3 rounded-md border border-border bg-background text-sm"
+              className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
             >
               <option>Logistic / Linear Baseline</option>
               <option>Random Forest</option>
@@ -91,7 +91,7 @@ export const TrainingEvaluationPage: React.FC = () => {
               id="train-split"
               value={splitRatio}
               onChange={(e) => setSplitRatio(e.target.value)}
-              className="w-full h-9 px-3 rounded-md border border-border bg-background text-sm"
+              className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
             >
               <option>80 / 20</option>
               <option>70 / 30</option>
@@ -116,7 +116,7 @@ export const TrainingEvaluationPage: React.FC = () => {
               id="train-strategy"
               value={strategy}
               onChange={(e) => setStrategy(e.target.value)}
-              className="w-full h-9 px-3 rounded-md border border-border bg-background text-sm"
+              className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
             >
               <option value="none">Default parameters</option>
               <option value="random">Random search</option>

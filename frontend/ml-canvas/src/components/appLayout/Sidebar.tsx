@@ -23,6 +23,18 @@ interface SidebarProps {
   toggleTheme: () => void;
 }
 
+/** Routes kept visible as direct 1-click icons when the desktop rail is collapsed. */
+const COLLAPSED_PRIMARY_ROUTES = new Set([
+  '/dashboard',
+  '/datasets',
+  '/explore',
+  '/prepare/cleaning',
+  '/features',
+  '/pipeline',
+  '/models/recommendations',
+  '/jobs',
+]);
+
 /** Render the persistent white AutoML desktop rail or mobile navigation drawer. */
 export function Sidebar({
   pathname, isMobile, isCollapsed, onToggleCollapse, isDrawerOpen, asideRef, closeDrawer,
@@ -57,29 +69,71 @@ export function Sidebar({
         onToggleCollapse={onToggleCollapse}
       />
 
+      {isCollapsed && !isMobile && onToggleCollapse && (
+        <div className="px-2 pt-2.5 pb-1 flex justify-center">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="flex items-center justify-center w-9 h-9 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors focus-ring border border-border/70"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+          >
+            <PanelLeftOpen size={16} />
+          </button>
+        </div>
+      )}
+
       <nav
         className={`flex-1 overflow-y-auto overflow-x-hidden ${
           isCollapsed
-            ? 'px-1.5 py-2 space-y-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            ? 'px-2 py-3 space-y-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
             : 'px-2 py-3 space-y-1'
         }`}
         aria-label="Primary navigation"
       >
-        {NAV_GROUPS.map((group, groupIdx) => {
-          const isOpen = expandedGroups[group.id] ?? true;
-          const hasActiveChild = group.items.some((item) => isNavItemActive(item, pathname));
-          return (
-            <div
-              key={group.id}
-              className={
-                groupIdx > 0
-                  ? isCollapsed
-                    ? 'pt-1.5 mt-1.5 border-t border-border/80 dark:border-slate-800'
-                    : 'pt-3 mt-3 border-t border-border/80 dark:border-slate-800'
-                  : ''
-              }
-            >
-              {!isCollapsed && (
+        {isCollapsed ? (
+          NAV_GROUPS.map((group, groupIdx) => {
+            const visibleItems = group.items.filter(
+              (item) => COLLAPSED_PRIMARY_ROUTES.has(item.to) || isNavItemActive(item, pathname),
+            );
+            if (visibleItems.length === 0) return null;
+            return (
+              <div
+                key={group.id}
+                className={
+                  groupIdx > 0
+                    ? 'pt-2.5 mt-2.5 border-t border-border/80 dark:border-slate-800 space-y-1.5'
+                    : 'space-y-1.5'
+                }
+              >
+                {visibleItems.map((item) => (
+                  <SidebarLink
+                    key={item.to}
+                    item={item}
+                    active={isNavItemActive(item, pathname)}
+                    collapsed
+                    badge={
+                      (item.badgeKey === 'drift' && driftAlert) ||
+                      (item.badgeKey === 'error' && errorAlert)
+                    }
+                  />
+                ))}
+              </div>
+            );
+          })
+        ) : (
+          NAV_GROUPS.map((group, groupIdx) => {
+            const isOpen = expandedGroups[group.id] ?? true;
+            const hasActiveChild = group.items.some((item) => isNavItemActive(item, pathname));
+            return (
+              <div
+                key={group.id}
+                className={
+                  groupIdx > 0
+                    ? 'pt-3 mt-3 border-t border-border/80 dark:border-slate-800'
+                    : ''
+                }
+              >
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.id)}
@@ -95,46 +149,29 @@ export function Sidebar({
                     {isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                   </span>
                 </button>
-              )}
-              {(isCollapsed || isOpen) && (
-                <div
-                  className={
-                    isCollapsed
-                      ? 'space-y-0.5'
-                      : 'ml-2.5 pl-2.5 border-l-2 border-slate-200 dark:border-slate-700 space-y-0.5 py-0.5'
-                  }
-                >
-                  {group.items.map((item) => (
-                    <SidebarLink
-                      key={item.to}
-                      item={item}
-                      active={isNavItemActive(item, pathname)}
-                      collapsed={isCollapsed}
-                      badge={
-                        (item.badgeKey === 'drift' && driftAlert) ||
-                        (item.badgeKey === 'error' && errorAlert)
-                      }
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
+                {isOpen && (
+                  <div className="ml-2.5 pl-2.5 border-l-2 border-slate-200 dark:border-slate-700 space-y-0.5 py-0.5">
+                    {group.items.map((item) => (
+                      <SidebarLink
+                        key={item.to}
+                        item={item}
+                        active={isNavItemActive(item, pathname)}
+                        collapsed={false}
+                        badge={
+                          (item.badgeKey === 'drift' && driftAlert) ||
+                          (item.badgeKey === 'error' && errorAlert)
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
       </nav>
 
-      <div className={`${isCollapsed ? 'p-1.5' : 'p-2.5'} border-t border-border space-y-0.5`}>
-        {!isMobile && isCollapsed && onToggleCollapse && (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="flex items-center justify-center w-full py-1.5 px-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors focus-ring"
-            title="Expand sidebar"
-            aria-label="Expand sidebar"
-          >
-            <PanelLeftOpen size={16} />
-          </button>
-        )}
+      <div className={`${isCollapsed ? 'p-2 space-y-1.5' : 'p-2.5 space-y-0.5'} border-t border-border`}>
         {BOTTOM_NAV_ITEMS.map((item) => (
           <SidebarLink
             key={item.to}
@@ -146,7 +183,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={toggleTheme}
-          className={`flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5'} w-full py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors focus-ring`}
+          className={`flex items-center ${isCollapsed ? 'justify-center px-2 py-2' : 'gap-2.5 px-2.5 py-2'} w-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors focus-ring`}
           title={isDarkMode ? 'Light Mode' : 'Dark Mode'}
           aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
         >

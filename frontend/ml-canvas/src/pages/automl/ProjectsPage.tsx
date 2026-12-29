@@ -159,7 +159,7 @@ export const ProjectsPage: React.FC = () => {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as 'updated' | 'name')}
           aria-label="Sort projects"
-          className="h-9 px-3 rounded-md border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="h-9 pl-3 pr-9 rounded-md border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         >
           <option value="updated">Sort: Last modified</option>
           <option value="name">Sort: Name</option>

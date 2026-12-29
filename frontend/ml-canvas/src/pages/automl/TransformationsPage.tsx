@@ -93,7 +93,7 @@ export const TransformationsPage: React.FC = () => {
               value={activeDatasetId ?? ''}
               onChange={(e) => setActiveDataset(e.target.value || null)}
               aria-label="Select dataset"
-              className="h-9 px-3 rounded-md border border-border bg-card text-sm max-w-[220px]"
+              className="h-9 pl-3 pr-9 rounded-md border border-border bg-card text-sm min-w-[180px] max-w-[260px]"
             >
               <option value="">Select dataset…</option>
               {datasets.map((d) => {
@@ -149,7 +149,7 @@ export const TransformationsPage: React.FC = () => {
                   id="tf-col"
                   value={selectedColumn}
                   onChange={(e) => setSelectedColumn(e.target.value)}
-                  className="w-full h-9 px-2.5 rounded-md border border-border bg-background text-sm"
+                  className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
                 >
                   {columns.length === 0 && <option value="">Select a dataset with columns</option>}
                   {columns.map((c) => <option key={c} value={c}>{c}</option>)}

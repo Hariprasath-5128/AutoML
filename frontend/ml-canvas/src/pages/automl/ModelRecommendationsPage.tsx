@@ -166,7 +166,7 @@ export const ModelRecommendationsPage: React.FC = () => {
             id="rec-ds"
             value={activeDatasetId ?? ''}
             onChange={(e) => setActiveDataset(e.target.value || null)}
-            className="w-full h-9 px-2.5 rounded-md border border-border bg-background text-sm"
+            className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
           >
             <option value="">Select dataset…</option>
             {datasets.map((d) => {
@@ -181,7 +181,7 @@ export const ModelRecommendationsPage: React.FC = () => {
             id="rec-target"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            className="w-full h-9 px-2.5 rounded-md border border-border bg-background text-sm"
+            className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
           >
             <option value="">None</option>
             {columns.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -193,7 +193,7 @@ export const ModelRecommendationsPage: React.FC = () => {
             id="rec-task"
             value={taskOverride}
             onChange={(e) => setTaskOverride(e.target.value as 'auto' | 'classification' | 'regression')}
-            className="w-full h-9 px-2.5 rounded-md border border-border bg-background text-sm"
+            className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
           >
             <option value="auto">Auto-detect</option>
             <option value="classification">Classification</option>
