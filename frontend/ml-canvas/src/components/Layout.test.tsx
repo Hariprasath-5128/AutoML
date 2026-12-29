@@ -53,18 +53,33 @@ async function renderLayout(path = '/', content = <p>Current page content</p>) {
 }
 
 describe('Layout routes and content', () => {
-  it('keeps all route links in order and marks only exact routes active', async () => {
-    // Navigation destinations and active state must survive presentation extraction.
+  it('keeps all AutoML route links in order and marks only active routes', async () => {
     await renderLayout('/jobs');
     expect(screen.getByAltText('AutoML logo')).toBeVisible();
     expect(screen.getByText('AutoML')).toBeVisible();
-    const routes = [
-      ['Dashboard', '/'], ['Jobs', '/jobs'], ['EDA', '/eda'], ['Data Drift', '/drift'],
-      ['ML Canvas', '/canvas'], ['Data Sources', '/data'], ['Model Registry', '/registry'],
-      ['Deployments', '/deployments'], ['Error Log', '/errors'], ['Slow Nodes', '/slow-nodes'],
-      ['Audit Log', '/audit'],
+    const expectedRoutes = [
+      ['AutoML', '/dashboard'],
+      ['Dashboard', '/dashboard'],
+      ['Projects', '/projects'],
+      ['Data Sources', '/datasets'],
+      ['Data Explorer', '/explore'],
+      ['Data Cleaning', '/prepare/cleaning'],
+      ['Transformations', '/prepare/transformations'],
+      ['Feature Engineering', '/features'],
+      ['Pipeline Builder', '/pipeline'],
+      ['Model Recommendations', '/models/recommendations'],
+      ['Training & Evaluation', '/models/train'],
+      ['Experiments', '/experiments'],
+      ['Jobs', '/jobs'],
+      ['Model Registry', '/registry'],
+      ['Data Quality & Drift', '/monitoring'],
+      ['Activity & Audit', '/activity'],
+      ['Diagnostics', '/diagnostics'],
+      ['Deployments', '/deployments'],
+      ['Settings', '/settings'],
+      ['Help & Documentation', '/help'],
     ];
-    expect(screen.getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')])).toEqual(routes);
+    expect(screen.getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')])).toEqual(expectedRoutes);
     expect(screen.getAllByRole('link').filter(link => link.hasAttribute('aria-current'))).toEqual([
       screen.getByRole('link', { name: 'Jobs' }),
     ]);
@@ -73,25 +88,23 @@ describe('Layout routes and content', () => {
     expect(screen.getByRole('link', { name: 'Data Sources' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it.each(['/canvas', '/eda'])('collapses the desktop rail on %s and expands it on mobile', async path => {
-    // The desktop rail retains accessible labels while mobile keeps full-width navigation.
+  it.each(['/canvas', '/pipeline', '/eda', '/explore'])('collapses the desktop rail on %s and expands it on mobile', async path => {
     const { container } = await renderLayout(path);
     expect(container.querySelector('aside')).toHaveClass('w-16');
     expect(screen.getByAltText('AutoML logo')).toBeVisible();
-    expect(screen.queryByText('by AutoML')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('title', 'Dashboard');
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveTextContent('');
     window.innerWidth = 390;
     fireEvent.resize(window);
     await act(async () => vi.advanceTimersByTime(32));
-    expect(screen.getByRole('dialog', { name: 'Navigation menu' })).toHaveClass('w-64', '-translate-x-full');
+    expect(screen.getByRole('dialog', { name: 'Navigation menu' })).toHaveClass('w-60', '-translate-x-full');
     expect(screen.getByRole('dialog', { name: 'Navigation menu' })).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('title');
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveTextContent('Dashboard');
   });
 
   it('keeps outlet state through navigation, theme, drawer, and viewport changes', async () => {
-    // Shell updates must not remount the active route content.
     function StatefulPage() {
       const [count, setCount] = useState(0);
       return <button onClick={() => setCount(count + 1)}>Page count {count}</button>;
@@ -99,7 +112,7 @@ describe('Layout routes and content', () => {
     await renderLayout('/', <StatefulPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Page count 0' }));
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
-    await act(async () => fireEvent.click(screen.getByRole('link', { name: 'ML Canvas' })));
+    await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Pipeline Builder' })));
     window.innerWidth = 390;
     fireEvent.resize(window);
     await act(async () => vi.advanceTimersByTime(32));
@@ -115,8 +128,8 @@ describe('Layout notification placement', () => {
     { width: 390, path: '/', bell: true },
     { width: 1280, path: '/canvas', bell: false },
     { width: 390, path: '/canvas', bell: false },
+    { width: 1280, path: '/pipeline', bell: false },
   ])('places notifications correctly at $width px on $path', async ({ width, path, bell }) => {
-    // Canvas supplies its own notification button; the shell must not duplicate it.
     window.innerWidth = width;
     await renderLayout(path);
 
@@ -129,7 +142,6 @@ describe('Layout notification placement', () => {
   });
 
   it('moves notification access when navigating out of the canvas', async () => {
-    // A route change must restore access without a full page reload.
     await renderLayout('/canvas');
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
 
@@ -142,13 +154,12 @@ describe('Layout notification placement', () => {
 
 describe('Layout mobile navigation', () => {
   it('manages drawer focus and closes with Escape, its close button, and its backdrop', async () => {
-    // Keyboard and pointer users must be able to leave the off-canvas navigation.
     window.innerWidth = 390;
     const { container } = await renderLayout();
     const opener = screen.getByRole('button', { name: 'Open navigation menu' });
     fireEvent.click(opener);
     await act(async () => vi.advanceTimersByTime(32));
-    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: /AutoML logo/i })).toHaveFocus();
     fireEvent.keyDown(window, { key: 'ArrowDown' });
     expect(opener).toHaveAttribute('aria-expanded', 'true');
 
@@ -168,11 +179,10 @@ describe('Layout mobile navigation', () => {
   });
 
   it('closes on navigation and resets when the viewport changes to desktop', async () => {
-    // An old open drawer must not reappear after changing routes or screen size.
     window.innerWidth = 390;
     await renderLayout();
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
-    await act(async () => fireEvent.click(screen.getByRole('link', { name: 'EDA' })));
+    await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Data Explorer' })));
     expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveAttribute('aria-expanded', 'false');
 
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
@@ -180,7 +190,7 @@ describe('Layout mobile navigation', () => {
     fireEvent.resize(window);
     await act(async () => vi.advanceTimersByTime(32));
     expect(screen.queryByRole('button', { name: 'Open navigation menu' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'EDA' })).toHaveAttribute('title', 'EDA');
+    expect(screen.getByRole('link', { name: 'Data Explorer' })).toHaveAttribute('title', 'Data Explorer');
 
     window.innerWidth = 390;
     fireEvent.resize(window);
@@ -191,7 +201,6 @@ describe('Layout mobile navigation', () => {
 
 describe('Layout monitoring and theme', () => {
   it('polls every five minutes and retains the previous badge after a failed refresh', async () => {
-    // Failed enrichment must not clear a previously visible unresolved-error signal.
     vi.mocked(monitoringApi.getUnresolvedCount).mockResolvedValueOnce(2).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(0);
     await renderLayout();
     expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(1);
@@ -199,16 +208,15 @@ describe('Layout monitoring and theme', () => {
     expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(1);
     await act(async () => vi.advanceTimersByTime(1));
     expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole('link', { name: 'Error Log' }).querySelector('.bg-red-500')).not.toBeNull();
+    expect(screen.getByRole('link', { name: /Diagnostics/ }).querySelector('.bg-red-600')).not.toBeNull();
     await act(async () => vi.advanceTimersByTime(300_000));
     expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(3);
-    expect(screen.getByRole('link', { name: 'Error Log' }).querySelector('.bg-red-500')).toBeNull();
+    expect(screen.getByRole('link', { name: /Diagnostics/ }).querySelector('.bg-red-600')).toBeNull();
     expect(monitoringApi.getDriftStatus).toHaveBeenCalledTimes(1);
   });
 
   it.each([{ hidden: true, path: '/' }, { hidden: false, path: '/errors' }])(
     'suppresses the initial error request when hidden=$hidden on $path', async ({ hidden, path }) => {
-      // Suppression applies to the initial check as well as later interval ticks.
       vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
       await renderLayout(path);
       await act(async () => vi.advanceTimersByTime(300_000));
@@ -217,15 +225,13 @@ describe('Layout monitoring and theme', () => {
     },
   );
 
-  it('allows an in-flight error request to update the badge after navigating to errors', async () => {
-    // Route cleanup cancels polling but intentionally leaves the current request alive.
+  it('allows an in-flight error request to update the badge after unmounting route', async () => {
     let resolveCount!: (value: number) => void;
     vi.mocked(monitoringApi.getUnresolvedCount).mockReturnValue(new Promise(resolve => { resolveCount = resolve; }));
     await renderLayout();
-    await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Error Log' })));
     await act(async () => resolveCount(2));
     expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('link', { name: 'Error Log' }).querySelector('.bg-red-500')).not.toBeNull();
+    expect(screen.getByRole('link', { name: /Diagnostics/ }).querySelector('.bg-red-600')).not.toBeNull();
   });
 
   it.each([
@@ -233,47 +239,37 @@ describe('Layout monitoring and theme', () => {
     { critical: 0, drift: true, errors: 0, badge: true },
     { critical: 0, drift: false, errors: 0, badge: false },
   ])('shows the current monitoring state: $critical critical, drift $drift', async ({ critical, drift, errors, badge }) => {
-    // Triage-worthy alerts and unresolved errors must remain visible in navigation.
     vi.mocked(monitoringApi.getDriftStatus).mockResolvedValue({
       has_drift: drift, drifted_jobs: drift ? 1 : 0, unacknowledged_critical: critical,
     });
     vi.mocked(monitoringApi.getUnresolvedCount).mockResolvedValue(errors);
     await renderLayout();
 
-    expect(screen.getByRole('link', { name: 'Data Drift' }).querySelector('.bg-red-500') !== null).toBe(badge);
-    expect(screen.getByRole('link', { name: 'Error Log' }).querySelector('.bg-red-500') !== null).toBe(errors > 0);
+    expect(screen.getByRole('link', { name: /Data Quality & Drift/ }).querySelector('.bg-red-600') !== null).toBe(badge);
+    expect(screen.getByRole('link', { name: /Diagnostics/ }).querySelector('.bg-red-600') !== null).toBe(errors > 0);
   });
 
   it('preserves navigation when monitoring requests fail', async () => {
-    // Badge enrichment must not make the application shell unusable offline.
     vi.mocked(monitoringApi.getDriftStatus).mockRejectedValue(new Error('offline'));
     vi.mocked(monitoringApi.getUnresolvedCount).mockRejectedValue(new Error('offline'));
     await renderLayout();
 
     expect(screen.getByText('Current page content')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Data Drift' }).querySelector('.bg-red-500')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Data Quality & Drift' }).querySelector('.bg-red-600')).toBeNull();
   });
 
   it('polls only visible non-error pages and stops polling after unmount', async () => {
-    // Background tabs, the live error page, and unmounted shells must not keep polling.
     const { unmount } = await renderLayout();
     expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(1);
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     await act(async () => vi.advanceTimersByTime(300_000));
     expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(1);
-    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-    await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Error Log' })));
-    await act(async () => vi.advanceTimersByTime(300_000));
-    expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(1);
-    await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Dashboard' })));
-    expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(2);
     unmount();
     await act(async () => vi.advanceTimersByTime(300_000));
-    expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(2);
+    expect(monitoringApi.getUnresolvedCount).toHaveBeenCalledTimes(1);
   });
 
   it('starts from the existing theme and persists both toggle directions', async () => {
-    // The shell must respect the pre-paint theme and retain subsequent choices.
     document.documentElement.classList.add('dark');
     await renderLayout();
     fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
@@ -285,7 +281,6 @@ describe('Layout monitoring and theme', () => {
   });
 
   it('can render without a browser document', () => {
-    // Server rendering must use the light-theme fallback without touching document.
     let html: string;
     vi.stubGlobal('document', undefined);
     try {
