@@ -1,6 +1,6 @@
 import React from 'react';
 import { Menu, Search, ChevronRight, FolderKanban } from 'lucide-react';
-import logoUrl from '../../../../../static/img/app_logo/logo.png';
+import logoUrl from '../../../../../static/img/app_logo/logo.svg';
 import { NotificationCenter } from '../layout/NotificationCenter';
 import { getBreadcrumbForPath } from '../automl/navigation';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';

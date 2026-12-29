@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-react';
-import logoUrl from '../../../../../static/img/app_logo/logo.png';
+import logoUrl from '../../../../../static/img/app_logo/logo.svg';
 import {
   BOTTOM_NAV_ITEMS,
   NAV_GROUPS,
