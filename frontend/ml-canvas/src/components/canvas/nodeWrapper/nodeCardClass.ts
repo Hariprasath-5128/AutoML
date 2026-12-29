@@ -31,7 +31,7 @@ export function nodeCardClass(style: CardStyle): string {
   const { isPulsing } = validation;
   const { perfRingClass } = perf;
   return `
-      relative group min-w-[200px] bg-card border-2 rounded-lg shadow-sm transition-all duration-150
+      relative group min-w-[260px] bg-card border-2 rounded-lg shadow-sm transition-all duration-150
       ${borderClass(style)}
       ${leakageSeverity && selected ? 'shadow-lg shadow-primary/30 scale-[1.02]' : ''}
       ${isPulsing && !leakageSeverity ? 'animate-validation-pulse' : ''}

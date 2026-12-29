@@ -18,7 +18,7 @@ export function NodeOutputPorts({ id, definition, canConnect, definitionType, da
       canConnect={canConnect}
       disabled={definitionType === 'TrainTestSplitter' && output.id === 'validation' && !(Number(data.validation_size ?? 0) > 0)}
       compact={hasMultipleOutputs}
-      top={hasMultipleOutputs ? `calc(50% + ${(index - (definition.outputs.length - 1) / 2) * 16 - 12}px)` : '50%'}
+      top={hasMultipleOutputs ? `calc(62% + ${(index - (definition.outputs.length - 1) / 2) * 18}px)` : '74%'}
     />
   ));
 }
@@ -29,7 +29,7 @@ export function NodeInputPorts({ id, definition, canConnect }: PortProps) {
       key={`input-${input.id}`}
       nodeId={id} direction="target" port={input}
       canConnect={canConnect}
-      top={`${((index + 1) * 100) / (definition.inputs.length + 1)}%`}
+      top={definition.inputs.length === 1 ? '74%' : `${52 + ((index + 1) * 40) / (definition.inputs.length + 1)}%`}
     />
   ));
 }

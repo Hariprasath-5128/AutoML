@@ -32,7 +32,7 @@ export function NodeHeader({ definition, merge, schema }: Pick<NodePresentation,
   & { definition: NodeDefinition<unknown> }) {
   const { predictedSchema, schemaIsDataDependent } = schema;
   return (
-    <div className="flex items-center p-3 border-b bg-muted/30 rounded-t-lg">
+    <div className="flex items-center px-4 pt-3.5 pb-4 border-b bg-muted/30 rounded-t-lg">
       <div className="p-1.5 bg-primary/10 rounded mr-3 shrink-0">
         {definition.icon && <definition.icon className="w-4 h-4 text-primary" />}
       </div>
@@ -62,7 +62,7 @@ export function NodeHeader({ definition, merge, schema }: Pick<NodePresentation,
             </span>
           )}
         </div>
-        <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+        <div className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
           {definition.category}
         </div>
       </div>

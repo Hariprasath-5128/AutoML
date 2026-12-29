@@ -5,7 +5,7 @@ import type { NodePresentation } from './useNodePresentation';
 
 const splitBodyPadding = 'pl-3 pr-[var(--split-output-space,0px)]';
 function getBodyTextClass(hasMultipleOutputs: boolean): string {
-  return `${hasMultipleOutputs ? splitBodyPadding : 'px-10'} py-2 min-h-[2.75rem] flex items-center justify-center`;
+  return `${hasMultipleOutputs ? splitBodyPadding : 'px-12'} py-5 min-h-[3.75rem] flex items-center justify-center`;
 }
 
 interface BodyProps {
