@@ -30,7 +30,7 @@ export function LayoutHeader({
             <Menu size={20} />
           </button>
           <img src={logoUrl} alt="" width={28} height={28} className="ml-2 h-7 w-7 object-contain" />
-          <span className="ml-2 font-semibold text-foreground">Kayra</span>
+          <span className="ml-2 font-semibold text-foreground">AutoML</span>
           {pathname !== '/canvas' && <div className="ml-auto"><NotificationCenter /></div>}
         </div>
       )}

@@ -51,7 +51,7 @@ describe('ExportProjectButton', () => {
     expect(post).toHaveBeenCalledWith('/deployment/export/job-older', undefined, {
       params: { mode }, responseType: 'blob',
     });
-    expect(downloads).toEqual([{ filename: 'kayra_model_job-older.zip', href: 'blob:project-download' }]);
+    expect(downloads).toEqual([{ filename: 'automl_model_job-older.zip', href: 'blob:project-download' }]);
     expect(createObjectURL).toHaveBeenCalledWith(archive);
     await waitFor(() => { expect(revokeObjectURL).toHaveBeenCalledWith('blob:project-download'); });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -66,7 +66,7 @@ describe('ExportProjectButton', () => {
     expect(post).toHaveBeenCalledWith('/deployment/export/job%20%3F%237', undefined, {
       params: { mode: 'both' }, responseType: 'blob',
     });
-    expect(downloads[0]?.filename).toBe('kayra_model_job___7.zip');
+    expect(downloads[0]?.filename).toBe('automl_model_job___7.zip');
   });
 
   it('keeps busy state local to one version and prevents duplicate submissions', async () => {

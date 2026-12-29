@@ -154,7 +154,7 @@ def _raw_schema(artifact: dict) -> list[dict[str, str]]:
     schema = artifact.get("input_schema")
     if not isinstance(schema, list) or not schema:
         raise ValueError(
-            "This artifact has no saved raw input schema. Retrain it in this Kayra version "
+            "This artifact has no saved raw input schema. Retrain it in this AutoML version "
             "using a linear pipeline, or use notebook export."
         )
     result = [_schema_column(item) for item in schema]
@@ -238,7 +238,7 @@ def build_project(artifact: dict, job: Any, mode: str) -> tuple[bytes, str]:
     if mode not in {"api", "batch", "both"}:
         raise ValueError("Export mode must be api, batch or both.")
     if not isinstance(artifact, dict):
-        raise ValueError("Export requires a fitted Kayra model bundle.")
+        raise ValueError("Export requires a fitted AutoML model bundle.")
     schema = _raw_schema(artifact)
     state = _fitted_payload(artifact, job)
     stream = io.BytesIO()
@@ -287,7 +287,7 @@ def build_project(artifact: dict, job: Any, mode: str) -> tuple[bytes, str]:
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, content in files.items():
             archive.writestr(name, content)
-    filename = "kayra_model_" + re.sub(r"[^a-zA-Z0-9_-]", "_", job.id) + ".zip"
+    filename = "automl_model_" + re.sub(r"[^a-zA-Z0-9_-]", "_", job.id) + ".zip"
     return output.getvalue(), filename
 
 

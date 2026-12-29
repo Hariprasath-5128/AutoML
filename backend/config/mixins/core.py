@@ -34,12 +34,12 @@ _APP_VERSION = _application_version()
 class CoreMixin:
     """App identity and server configuration."""
 
-    APP_NAME: str = "Kayra"
+    APP_NAME: str = "AutoML"
     # Single source of truth: pyproject.toml [project] version
     APP_VERSION: str = _APP_VERSION
-    APP_SUMMARY: str = "Kayra MLOps service surface for data, experimentation, and automation."
+    APP_SUMMARY: str = "AutoML MLOps service surface for data, experimentation, and automation."
     APP_DESCRIPTION: str = (
-        "Programmatic interface for Kayra, the MLOps platform by Skyulf, covering data ingestion, "
+        "Programmatic interface for AutoML, covering data ingestion, "
         "model lifecycle, feature engineering, and analysis workflows."
     )
     DEBUG: bool = False

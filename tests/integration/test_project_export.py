@@ -1,4 +1,4 @@
-"""Standalone projects must replay the selected fitted model without the Kayra backend."""
+"""Standalone projects must replay the selected fitted model without the  backend."""
 
 import importlib.util
 import io
@@ -72,7 +72,7 @@ def unpack_project(tmp_path, bundle, job=None, mode="both"):
     from backend.ml_pipeline.project_export.service import build_project
 
     content, filename = build_project(bundle, job or export_job(), mode)
-    assert filename == "kayra_model_job-1.zip"
+    assert filename == "model_job-1.zip"
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         archive.extractall(tmp_path)
         members = set(archive.namelist())
@@ -159,7 +159,7 @@ async def test_download_does_not_deploy_or_retrain(export_client):
     response = await client.post("/deployment/export/job-1?mode=batch")
     assert response.status_code == 200, response.text
     assert response.headers["content-type"] == "application/zip"
-    assert "kayra_model_job-1.zip" in response.headers["content-disposition"]
+    assert "model_job-1.zip" in response.headers["content-disposition"]
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         assert "batch.py" in archive.namelist()
         assert "app.py" not in archive.namelist()

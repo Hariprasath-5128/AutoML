@@ -162,7 +162,7 @@ def test_canvas_pipeline_exports_saved_raw_input_prediction_parity(tmp_path, mon
     rows.loc[rows.index[-1], "city"] = "unseen"
     expected, _ = DeploymentService._predict_with_bundled_artifact(bundle, rows)
     actual = scoring.Predictor(project).predict(rows)["predictions"]
-    assert filename == "kayra_model_canvas-job.zip"
+    assert filename == "model_canvas-job.zip"
     assert len(actual) == len(rows)
     assert set(actual) == {"yes", "no"}
     assert actual == expected

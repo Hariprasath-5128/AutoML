@@ -20,11 +20,9 @@ setup(
     description="The core machine learning library for Skyulf.",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    author="Murat H. Unsal",
+    author="AutoML",
     project_urls={
-        "Documentation": "https://kayra.skyulf.com/manual",
-        "Source": "https://github.com/flyingriverhorse/Kayra",
-        "Changelog": "https://github.com/flyingriverhorse/Kayra/releases",
+        "Source": "https://github.com/Hariprasath-5128/AutoML",
     },
     include_package_data=True,
     packages=find_packages(),

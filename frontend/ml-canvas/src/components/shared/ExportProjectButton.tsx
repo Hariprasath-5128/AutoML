@@ -13,7 +13,7 @@ function downloadProject(archive: Blob, jobId: string): void {
   const url = URL.createObjectURL(archive);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `kayra_model_${jobId.replace(/[^a-zA-Z0-9_-]/g, '_')}.zip`;
+  link.download = `automl_model_${jobId.replace(/[^a-zA-Z0-9_-]/g, '_')}.zip`;
   document.body.appendChild(link);
   try {
     link.click();

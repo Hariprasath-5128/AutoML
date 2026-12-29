@@ -68,8 +68,8 @@ def _branch_sections_md(
         for i, t in enumerate(terminals)
     )
     return (
-        f"# Kayra pipeline — `{dataset_name or dataset_id}` (multi-branch)\n\n"
-        f"_Auto-exported from the Kayra canvas by Skyulf. "
+        f"# AutoML pipeline — `{dataset_name or dataset_id}` (multi-branch)\n\n"
+        f"_Auto-exported from the AutoML canvas. "
         f"Config fingerprint: `{config_fingerprint(cfg)}`._\n\n"
         f"This pipeline has **{len(terminals)} training branches**. "
         f"Each branch is trained, evaluated, and persisted independently.\n\n"
@@ -197,8 +197,8 @@ def _compact_branch_summary_md(
         for i, t in enumerate(terminals)
     )
     return (
-        f"# Kayra pipeline — `{dataset_name or dataset_id}` (compact, multi-branch)\n\n"
-        f"_Auto-exported from the Kayra canvas by Skyulf. "
+        f"# AutoML pipeline — `{dataset_name or dataset_id}` (compact, multi-branch)\n\n"
+        f"_Auto-exported from the AutoML canvas. "
         f"Config fingerprint: `{config_fingerprint(cfg)}`._\n\n"
         f"This pipeline has **{len(terminals)} training branches**. Each branch builds "
         f"its own `SkyulfPipeline`, fits on the same training frame, and saves "

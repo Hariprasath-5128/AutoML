@@ -65,7 +65,7 @@ for (const viewport of [
         const downloadPromise = page.waitForEvent('download');
         await page.keyboard.press('Enter');
         const download = await downloadPromise;
-        expect(download.suggestedFilename()).toBe('kayra_model_job-older.zip');
+        expect(download.suggestedFilename()).toBe('model_job-older.zip');
         const stream = await download.createReadStream();
         const chunks: Buffer[] = [];
         for await (const chunk of stream) chunks.push(Buffer.from(chunk));

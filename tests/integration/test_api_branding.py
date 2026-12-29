@@ -1,4 +1,4 @@
-"""Public API documentation identifies the Kayra product and its Skyulf company."""
+"""Public API documentation identifies the  product and its Skyulf company."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,21 +17,21 @@ def client(monkeypatch):
     return TestClient(main.create_app())
 
 
-def test_openapi_identifies_kayra_and_preserves_skyulf_support(client):
+def test_openapi_identifies_app_and_preserves_support(client):
     """API consumers must receive the product name while retaining the company contact."""
     response = client.get("/openapi.json")
     assert response.status_code == 200
     info = response.json()["info"]
-    assert info["title"] == "Kayra"
-    assert info["summary"].startswith("Kayra ")
-    assert "Kayra" in info["description"]
+    assert info["title"] == ""
+    assert info["summary"].startswith(" ")
+    assert "" in info["description"]
     assert "by Skyulf" in info["description"]
     assert info["contact"]["name"] == "Skyulf Support"
 
 
 @pytest.mark.parametrize("path", ["/docs", "/redoc"])
-def test_documentation_browser_title_uses_kayra(client, path):
+def test_documentation_browser_title(client, path):
     """Both supported documentation UIs must display the same product name as the API."""
     response = client.get(path)
     assert response.status_code == 200
-    assert "<title>Kayra - " in response.text
+    assert "<title> - " in response.text

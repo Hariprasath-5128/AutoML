@@ -1,1 +1,1 @@
-"""Export selected fitted Kayra models as independent prediction projects."""
+"""Export selected fitted AutoML models as independent prediction projects."""

@@ -71,7 +71,7 @@ async def test_download_is_a_compilable_notebook(export_app, mode):
         response = await client.post(f"/pipeline/probe/export-notebook?mode={mode}", json=config)
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/x-ipynb+json"
-    assert 'filename="kayra_pipeline_' in response.headers["content-disposition"]
+    assert 'filename="pipeline_' in response.headers["content-disposition"]
     assert response.headers["content-disposition"].endswith(f'_{mode}.ipynb"')
     notebook = response.json()
     assert all("id" in cell for cell in notebook["cells"])

@@ -17,7 +17,7 @@ for (const width of [1440, 390]) {
       await route.fulfill({ json: { sources: [] } });
     });
     await page.goto('/data');
-    await expect(page).toHaveTitle('Kayra');
+    await expect(page).toHaveTitle('');
     const status = page.getByRole('status').filter({ hasText: 'Loading datasets...' });
     const video = status.locator('video');
     await expect(video).toBeVisible();
@@ -35,10 +35,10 @@ for (const width of [1440, 390]) {
 
     if (width < 768) await page.getByRole('button', { name: 'Open navigation menu' }).click();
     const sidebar = page.locator('#app-sidebar');
-    const logo = sidebar.getByRole('img', { name: 'Kayra logo', exact: true });
+    const logo = sidebar.getByRole('img', { name: ' logo', exact: true });
     const byline = sidebar.getByText('by Skyulf', { exact: true });
     await expect(byline).toBeVisible();
-    await expect(byline.locator('..')).toHaveText('Kayra by Skyulf');
+    await expect(byline.locator('..')).toHaveText(' by Skyulf');
     await expect(logo).toBeVisible();
     await expect.poll(() => logo.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await sidebar.getByRole('button', { name: 'Switch to dark mode' }).click();

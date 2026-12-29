@@ -113,7 +113,7 @@ const baseOptions = {
 };
 
 export async function exportCanvasToPng(
-  filename = 'kayra-canvas.png',
+  filename = 'automl-canvas.png',
 ): Promise<string | null> {
   const pair = findCanvasAndViewport();
   if (!pair) return null;
@@ -136,7 +136,7 @@ export async function exportCanvasToPng(
 }
 
 export async function exportCanvasToSvg(
-  filename = 'kayra-canvas.svg',
+  filename = 'automl-canvas.svg',
 ): Promise<string | null> {
   const pair = findCanvasAndViewport();
   if (!pair) return null;
