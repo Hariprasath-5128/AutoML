@@ -9,17 +9,23 @@
   /* Gradient Utility */
   --main-gradient: linear-gradient(90deg, var(--color-gradient-start), var(--color-gradient-middle), var(--color-gradient-end));
 
-  /* Light Mode Palette */
-  --light-bg-page-start: #f5f6fc;
-  --light-bg-page-end: #eef0f8;
+  /* Light Mode Palette (AutoML) */
+  --light-bg-page-start: #f7f8fa;
+  --light-bg-page-end: #f7f8fa;
   --light-bg-card-start: #ffffff;
-  --light-bg-card-end: #f5f6fc;
-  --light-border: #dedce5;
-  --light-border-strong: #b9b3c8;
-  --light-text-primary: #17102b;
-  --light-text-secondary: #4c4560;
-  --light-navbar-bg: rgba(255, 255, 255, 0.8);
+  --light-bg-card-end: #ffffff;
+  --light-border: #e5e7eb;
+  --light-border-strong: #d1d5db;
+  --light-text-primary: #1f2937;
+  --light-text-secondary: #64748b;
+  --light-navbar-bg: #ffffff;
   --light-input-bg: #ffffff;
+  --brand-primary: #2563a6;
+  --brand-selected-bg: #eaf1f8;
+  --brand-teal: #0f766e;
+  --status-success: #15803d;
+  --status-warning: #b45309;
+  --status-error: #b91c1c;
 
   /* Dark Mode Palette */
   --dark-bg-page-start: #16181b;
