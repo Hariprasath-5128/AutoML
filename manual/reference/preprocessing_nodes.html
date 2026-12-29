@@ -1,0 +1,7923 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Skyulf documentation: Kayra, the self-hosted visual MLOps app, and skyulf-core, the Python ML library with Spark, MLflow and Databricks integrations.">
+      
+      
+      
+        <link rel="canonical" href="https://kayra.skyulf.com/manual/reference/preprocessing_nodes.html">
+      
+      
+      
+        <link rel="prev" href="../user_guide/configuration.html">
+      
+      
+        <link rel="next" href="./modeling_nodes.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.70">
+    
+    
+      
+        <title>Preprocessing Nodes - Skyulf</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e442bf79.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Skyulf" class="md-header__button md-logo" aria-label="Skyulf" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Skyulf
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Preprocessing Nodes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/flyingriverhorse/Kayra" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    flyingriverhorse/Kayra
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../index.html" class="md-tabs__link">
+          
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../guides/platform_setup.html" class="md-tabs__link">
+          
+  
+  Kayra App
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../guides/getting_started.html" class="md-tabs__link">
+          
+  
+  skyulf-core
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../user_guide/integrations.html" class="md-tabs__link">
+          
+  
+  Databricks, MLflow & Spark
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="./api/pipeline.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../contributing/writing_docs.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Skyulf" class="md-nav__button md-logo" aria-label="Skyulf" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Skyulf
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/flyingriverhorse/Kayra" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    flyingriverhorse/Kayra
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Home
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/faq.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ & Comparison
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kayra App
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Kayra App
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/platform_setup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Platform Setup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/platform_walkthrough.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Platform Walkthrough
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/multi_path_pipelines.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Multi-Path Pipelines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/backend_api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend API Reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/backend_configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/job_idempotency.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Job Idempotency
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/model_project_export_quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Project Export Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/model_project_export.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export a Model Project
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  skyulf-core
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  skyulf-core
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Start Here
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Start Here
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/getting_started.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/pipeline_quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipeline Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/step_by_step_no_config.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Step-by-Step (No Config)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1_6" id="__nav_3_1_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_1_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Examples
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/leakage_proof_pandas.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Leakage Proof (pandas)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/leakage_proof_polars.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Leakage Proof (polars)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/sklearn_migration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Migrating from scikit-learn
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelines & Nodes
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Pipelines & Nodes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  skyulf-core Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Preprocessing Nodes
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="preprocessing_nodes.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Preprocessing Nodes
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#step-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Step schema
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step schema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#decimal-numeric-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Decimal numeric columns
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#splitters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Splitters
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Splitters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#traintestsplitter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TrainTestSplitter
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#feature_target_split" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        feature_target_split
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cleaning
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cleaning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#textcleaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TextCleaning
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valuereplacement" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ValueReplacement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aliasreplacement" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        AliasReplacement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#invalidvaluereplacement" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        InvalidValueReplacement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#drop-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Drop &amp; Missing
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Drop &amp; Missing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deduplicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deduplicate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dropmissingcolumns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DropMissingColumns
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dropmissingrows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DropMissingRows
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missingindicator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MissingIndicator
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#imputation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Imputation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Imputation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#simpleimputer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SimpleImputer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#knnimputer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        KNNImputer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groupimputer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GroupImputer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#iterativeimputer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IterativeImputer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Encoding
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Encoding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#onehotencoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OneHotEncoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dummyencoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DummyEncoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ordinalencoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OrdinalEncoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#labelencoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        LabelEncoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#targetencoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TargetEncoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hashencoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HashEncoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frequencyencoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FrequencyEncoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rarecategorygrouping" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RareCategoryGrouping
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scaling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Scaling
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scaling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#standardscaler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        StandardScaler
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#minmaxscaler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MinMaxScaler
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#robustscaler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RobustScaler
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maxabsscaler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MaxAbsScaler
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quantiletransformer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QuantileTransformer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#normalizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Normalizer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outliers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Outliers
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Outliers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#iqr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IQR
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#zscore" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ZScore
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#isolationforest-and-localoutlierfactor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IsolationForest and LocalOutlierFactor
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#winsorize" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Winsorize
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#manualbounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ManualBounds
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clipvalues" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ClipValues
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ellipticenvelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EllipticEnvelope
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#transformations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Transformations
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Transformations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#powertransformer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PowerTransformer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simpletransformation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SimpleTransformation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generaltransformation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GeneralTransformation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bucketing-binning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bucketing (Binning)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bucketing (Binning)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#generalbinning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GeneralBinning
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custombinning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CustomBinning
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kbinsdiscretizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        KBinsDiscretizer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#casting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Casting
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Casting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#casting_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Casting
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feature-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Feature Generation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Feature Generation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#polynomialfeatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PolynomialFeatures
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#featureinteraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FeatureInteraction
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#featuregeneration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FeatureGeneration
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#geo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Geo
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Geo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#geodistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GeoDistance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#h3index" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        H3Index
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feature-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Feature Selection
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Feature Selection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#variancethreshold" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        VarianceThreshold
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#correlationthreshold" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CorrelationThreshold
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#univariateselection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        UnivariateSelection
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modelbasedselection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ModelBasedSelection
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#feature_selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        feature_selection
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#text-vocabularies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Text vocabularies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resampling
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Resampling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#oversampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Oversampling
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#undersampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Undersampling
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inspection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inspection
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inspection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#datasetprofile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DatasetProfile
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#datasnapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DataSnapshot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./modeling_nodes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modeling Nodes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./data_validation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Validation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_context.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Preprocessing Diagnostics and Context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/recipes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Recipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/extending_custom_nodes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extending Skyulf-Core
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Exploration
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data Exploration
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/eda_profiling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Automated EDA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/profiling_comparison.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skyulf vs. YData vs. Sweetviz
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/pii_detection.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PII Detection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/text_nlp.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Text & NLP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training & Tuning
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Training & Tuning
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/weighted_training.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Weighted Training & Support
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/sampling_weight_acceptance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verify Sampling and Weights
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/hyperparameter_tuning.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hyperparameter Tuning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/cross_validation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cross-Validation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/threshold_tuning.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Threshold Tuning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/segmentation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Segmentation (Clustering)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/shap_explainability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SHAP Explainability
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Leakage Safety
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Leakage Safety
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/splitdataset_and_leakage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SplitDataset & Leakage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/leakage_core_backend.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Leakage Safety - Core & Backend
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_leakage_audit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Preprocessing Leakage Audit
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_placement.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Preprocessing Placement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/validation_vs_sklearn.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validation vs scikit-learn
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Save & Monitor
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Save & Monitor
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/drift_monitoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Drift Monitoring
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/serialization.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Serialization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Databricks, MLflow & Spark
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Databricks, MLflow & Spark
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/integrations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Databricks
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Databricks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_1" id="__nav_4_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get Started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Get Started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_bundle_walkthrough.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  End-to-End Project Guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Topic Index
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_choose.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Choose a Project Shape
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_project_setup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Project Setup and Preview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_workspace_tables.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tables in Your Workspace
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_source_tables.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Check or Create Source Tables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deployment and Access
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_project_upgrade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Project Upgrades
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_teardown.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Remove a Project
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_2" id="__nav_4_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Train
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Train
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_training_data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training Data and Holdout
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_training_config.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_model_catalog.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Model and Search-Space Catalog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_tuning.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Search Strategies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_ensembles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Voting and Stacking Ensembles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_2_6" id="__nav_4_2_2_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Preprocessing YAML Catalog
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_4_2_2_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2_2_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Preprocessing YAML Catalog
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_yaml_walkthrough.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build Preprocessing with YAML
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_cleaning.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Missing Values, Cleaning and Types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_scaling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scaling and Numeric Transforms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_outliers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bounds and Outliers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_encoding.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Categorical Encoding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_binning.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Binning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_features.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Feature Generation and Selection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_time_geo.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Time and Geography
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_text.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Text and Embeddings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_sampling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Split, Sampling and Diagnostics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/preprocessing_recipes_custom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom Factory Contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_custom_steps.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom Preprocessing Steps
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_custom_pre_split.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom Pre-Split Filters
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_features.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Feature Tables and Merges
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_decision_thresholds.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decision Thresholds
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_model_sets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Model Sets (Multi-Target)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_3" id="__nav_4_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Decide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_training_reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training Reports and Charts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_artifacts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Experiment Artifacts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_explanations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SHAP Explanations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_lifecycle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Approve, Reject and Roll Back
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_lifecycle_recovery.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interrupted Alias Recovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_4" id="__nav_4_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Score
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Score
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scoring and Publication
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_spark_scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Score on Spark Workers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_sdk.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python SDK
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_batch.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monthly Batch
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_5" id="__nav_4_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitor
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Monitor
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_monitoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_monitoring_setup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Store Setup and Upgrades
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_monitoring_enrollment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Enrollment and References
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_monitoring_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Delayed Labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_drift.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Drift and Data Quality
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_performance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Performance Loss
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_retraining.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Automatic Retraining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_monitoring_dashboard.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dashboard
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_6" id="__nav_4_2_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Serve
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Serve
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_serving.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Endpoint Setup and Queries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_online_features.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Online Feature Lookup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_serving_rollout.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gradual Serving Rollout
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_serving_monitoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Serving Observations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_7" id="__nav_4_2_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/databricks_glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MLflow
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  MLflow
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/mlflow_tracking.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tracking
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/mlflow_models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Model Packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/mlflow_registry.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registry and Lifecycle
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Spark
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Spark
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/inference_flow.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How Inference Works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/spark.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Execution and Inference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/spark_benchmark.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Measure Inference Capacity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guide/inference_bundles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Portable Inference Bundles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/pipeline.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipeline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/data/dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SplitDataset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Preprocessing
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Preprocessing
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/base.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  base
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/pipeline.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pipeline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/split.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  split
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/cleaning.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  cleaning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/drop_and_missing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  drop_and_missing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/imputation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  imputation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/encoding.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  encoding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/scaling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  scaling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/outliers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  outliers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/transformations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  transformations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/bucketing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  bucketing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/casting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  casting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/feature_generation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  feature_generation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/feature_selection.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  feature_selection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/resampling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  resampling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/preprocessing/inspection.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  inspection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modeling
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Modeling
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/modeling/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/modeling/base.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  base
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/modeling/sklearn_wrapper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  sklearn_wrapper
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/modeling/classification.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  classification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/modeling/regression.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  regression
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/modeling/cross_validation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  cross_validation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/modeling/tuning_engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  tuning/engine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/writing_docs.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing Docs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/core-release.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Core Release Process
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./deprecation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecation Policy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Performance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/adding_new_engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adding New Engine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/engine_mechanics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Engine Mechanics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/engine_data_paths.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Engine Data Paths
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/data_drift_roadmap.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Drift Roadmap
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="preprocessing-nodes">Preprocessing Nodes</h1>
+<p>This page documents all preprocessing node types supported by Skyulf's <code>NodeRegistry</code> (resolved by <code>FeatureEngineer</code> at runtime).</p>
+<h2 id="step-schema">Step schema</h2>
+<p>Every preprocessing step in the pipeline config uses:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+  <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"..."</span><span class="p">,</span>
+  <span class="s2">"transformer"</span><span class="p">:</span> <span class="s2">"TransformerType"</span><span class="p">,</span>
+  <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span> <span class="o">...</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Where <code>params</code> is passed into the node's Calculator <code>fit()</code>.</p>
+<h3 id="decimal-numeric-columns">Decimal numeric columns</h3>
+<p>Numeric auto-selection includes Polars <code>Decimal(precision, scale)</code> columns and
+pandas object columns whose non-missing values are all <code>decimal.Decimal</code>.
+Numeric strings and mixed Decimal/string columns remain outside automatic
+numeric selection. Existing exclusions for booleans, binary values, constants
+and all-missing columns still apply according to the node's selection rules.</p>
+<p>Selected Decimal values use float64 for numerical transformations such as
+scaling, power transforms and mean/median imputation. This has ordinary floating
+point precision, rather than exact decimal arithmetic. Source frames and
+unselected columns retain their original values; outlier filtering retains the
+original values of kept rows and their matching targets.</p>
+<p>For example, <code>MinMaxScaler</code> with <code>params={}</code> now scales Decimal prices
+<code>[100.00, 200.00, 300.00, 400.00]</code> to <code>[0.0, 0.3333, 0.6667, 1.0]</code> on both
+engines. An explicit <code>columns=[]</code> still makes the scaler a no-op.</p>
+<p>Refit pipelines whose previous automatic selection skipped Decimal columns.
+Existing fitted artifacts keep their original selection when replayed.</p>
+<h2 id="splitters">Splitters</h2>
+<p>Example step:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"split"</span><span class="p">,</span> <span class="s2">"transformer"</span><span class="p">:</span> <span class="s2">"TrainTestSplitter"</span><span class="p">,</span> <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"test_size"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span> <span class="s2">"random_state"</span><span class="p">:</span> <span class="mi">42</span><span class="p">,</span> <span class="s2">"target_column"</span><span class="p">:</span> <span class="s2">"target"</span><span class="p">}}</span>
+</code></pre></div>
+<h3 id="traintestsplitter">TrainTestSplitter</h3>
+<p>Splits a DataFrame (or <code>(X, y)</code> tuple) into <code>SplitDataset(train, test, validation)</code>.</p>
+<p>Config (<code>params</code>):</p>
+<ul>
+<li><code>test_size</code>: float (default 0.2)</li>
+<li><code>validation_size</code>: float (default 0.0)</li>
+<li><code>random_state</code>: int (default 42)</li>
+<li><code>shuffle</code>: bool (default True)</li>
+<li><code>stratify</code>: bool (default False)</li>
+<li><code>target_column</code>: str (required only when splitting a DataFrame and using stratify)</li>
+</ul>
+<p>The node copies only these six settings into its fitted artifact. Unknown
+public keys produce a warning and are ignored; they do not change the split.
+For example, <code>stratify_col="target"</code> is a <code>DataSplitter</code> constructor argument,
+not a node setting. Use <code>stratify=True</code> and <code>target_column="target"</code> here.
+The artifact's <code>type</code> field and private underscore-prefixed routing metadata
+are ignored without warnings. Canvas sends the supported settings separately
+from its editor labels and identifiers.</p>
+<p>Learned params: none (records the recognized config settings).</p>
+<h3 id="feature_target_split">feature_target_split</h3>
+<p>Splits a DataFrame into <code>(X, y)</code> (or applies the split to each <code>SplitDataset</code> split).</p>
+<p>Config:</p>
+<ul>
+<li><code>target_column</code>: str (required)</li>
+</ul>
+<p>Learned params: none.</p>
+<h2 id="cleaning">Cleaning</h2>
+<p>When <code>columns</code> is omitted, <code>TextCleaning</code> and <code>AliasReplacement</code> select text-like
+columns, including pandas categorical strings and Polars <code>Enum</code> columns. An
+explicit <code>columns=[]</code> keeps both nodes as no-ops. Enum categories do not restrict
+the cleaned output: for example, trim plus lowercase changes <code>" YES "</code> to
+<code>"yes"</code>, while boolean alias replacement produces <code>"Yes"</code>. Missing values stay
+missing and source frames are unchanged. Refit saved artifacts to include Enum
+columns that older automatic selections skipped.</p>
+<p>Automatic text selection excludes pandas object columns containing Decimal
+numbers, matching native Polars Decimal behavior. Amounts such as
+<code>Decimal("12.34")</code> retain their values and dtype while nearby text is cleaned.
+Refit saved text-cleaning steps that selected Decimal columns and rerun from
+the original data; old artifacts keep their stored column selections.</p>
+<p>Example step:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+  <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"clean_text"</span><span class="p">,</span>
+  <span class="s2">"transformer"</span><span class="p">:</span> <span class="s2">"TextCleaning"</span><span class="p">,</span>
+  <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"free_text"</span><span class="p">],</span>
+    <span class="s2">"operations"</span><span class="p">:</span> <span class="p">[</span>
+      <span class="p">{</span><span class="s2">"op"</span><span class="p">:</span> <span class="s2">"trim"</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"both"</span><span class="p">},</span>
+      <span class="p">{</span><span class="s2">"op"</span><span class="p">:</span> <span class="s2">"case"</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"lower"</span><span class="p">},</span>
+      <span class="p">{</span><span class="s2">"op"</span><span class="p">:</span> <span class="s2">"regex"</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"collapse_whitespace"</span><span class="p">}</span>
+    <span class="p">]</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="textcleaning">TextCleaning</h3>
+<p>Applies a list of string operations.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str] (optional; auto-detects text-like columns)</li>
+<li><code>operations</code>: list[dict]</li>
+<li><code>{ "op": "trim", "mode": "both"|"leading"|"trailing" }</code></li>
+<li><code>{ "op": "case", "mode": "lower"|"upper"|"title"|"sentence" }</code></li>
+<li><code>{ "op": "remove_special", "mode": "keep_alphanumeric"|"keep_alphanumeric_space"|"letters_only"|"digits_only", "replacement": "" }</code></li>
+<li><code>{ "op": "regex", "mode": "collapse_whitespace"|"extract_digits"|"custom", "pattern": "...", "repl": "..." }</code></li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code></li>
+<li><code>operations</code></li>
+</ul>
+<h3 id="valuereplacement">ValueReplacement</h3>
+<p>Replaces values in selected columns.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li>Either:</li>
+<li><code>mapping</code>: dict (global mapping) <strong>or</strong> dict[col -&gt; mapping]</li>
+<li><code>to_replace</code> + <code>value</code></li>
+<li><code>replacements</code>: list of <code>{old, new}</code> (converted into a mapping)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>mapping</code>, <code>to_replace</code>, <code>value</code></li>
+</ul>
+<h3 id="aliasreplacement">AliasReplacement</h3>
+<p>Normalizes common textual aliases (boolean/country/custom).</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str] (optional; auto-detects text-like columns)</li>
+<li><code>alias_type</code>: <code>boolean</code> | <code>country</code> | <code>custom</code> (also supports legacy <code>mode</code>)</li>
+<li><code>custom_map</code>: dict[str, str] (also supports legacy <code>custom_pairs</code>)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>alias_type</code>, <code>custom_map</code></li>
+</ul>
+<h3 id="invalidvaluereplacement">InvalidValueReplacement</h3>
+<p>Replaces invalid numeric values.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>rule</code>: <code>negative</code> | <code>zero</code> | <code>negative_to_nan</code> | <code>custom_range</code> (also supports legacy <code>mode</code>)</li>
+<li><code>replacement</code>: any (default NaN)</li>
+<li><code>min_value</code> / <code>max_value</code>: used by <code>custom_range</code></li>
+</ul>
+<p>Active numeric rules and infinity replacement require numeric selected columns
+on both engines. Text, categorical, Boolean and temporal selections raise a
+<code>ValueError</code> naming the columns; convert numeric text explicitly before this
+node. The same check runs when applying a fitted artifact, so inference data
+that changes a selected column to text fails clearly without coercing values.
+Automatic selection excludes temporal columns. An empty selection or a
+configuration with no active rule or infinity replacement leaves data untouched.</p>
+<p>Enabling <code>replace_inf</code> or <code>replace_neg_inf</code> alone leaves integer columns
+unchanged, including nullable signed/unsigned types and values larger than
+Float64 can represent exactly. Floating-point infinities still use the configured
+replacement, and an additional numeric rule still applies to integer columns.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>rule</code>, <code>replacement</code>, <code>min_value</code>, <code>max_value</code></li>
+</ul>
+<h2 id="drop-missing">Drop &amp; Missing</h2>
+<h3 id="deduplicate">Deduplicate</h3>
+<p>Config:</p>
+<ul>
+<li><code>subset</code>: list[str] | None</li>
+<li><code>keep</code>: <code>first</code> | <code>last</code> | <code>none</code> (mapped to <code>False</code>)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>subset</code>, <code>keep</code></li>
+</ul>
+<h3 id="dropmissingcolumns">DropMissingColumns</h3>
+<p>Config:</p>
+<ul>
+<li><code>missing_threshold</code>: float (percentage; if &gt; 0, drops columns with missing% &gt;= threshold)</li>
+<li><code>columns</code>: list[str] (explicit columns to drop)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns_to_drop</code>, <code>threshold</code></li>
+</ul>
+<h3 id="dropmissingrows">DropMissingRows</h3>
+<p>Config:</p>
+<ul>
+<li><code>subset</code>: list[str] | None</li>
+<li><code>how</code>: <code>any</code> | <code>all</code> (default <code>any</code>; filtering uses <code>threshold</code> when provided)</li>
+<li><code>threshold</code>: int | None (min non-null values)</li>
+</ul>
+<p>Explicit null or unsupported <code>how</code> values raise <code>ValueError</code> during fitting
+and saved-artifact replay, even when a threshold currently takes precedence.
+Omit <code>how</code> to use the default; use only <code>any</code> or <code>all</code> when setting it explicitly.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>subset</code>, <code>how</code>, <code>threshold</code></li>
+</ul>
+<h3 id="missingindicator">MissingIndicator</h3>
+<p>Adds <code>{col}_missing</code> indicator columns by default.</p>
+<p>An explicit <code>columns</code> list selects only names present in the input. Missing
+names produce no flag in either execution or the predicted output schema.
+For example, selecting <code>ghost</code> when the input only contains <code>x</code> does not create
+<code>ghost_missing</code>; downstream references to that flag remain invalid. Automatic
+selection depends on the actual missing values and has no static output schema.</p>
+<p>Generated names must be unique and must not collide with existing columns.
+Fitting and applying raise <code>ValueError</code> on a collision, including one introduced by new inference
+data. Rename the conflicting input column or change the selected columns.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str] (optional; defaults to all columns with any missing values)</li>
+<li><code>flag_suffix</code>: str (default <code>_missing</code>)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>flag_suffix</code></li>
+</ul>
+<h2 id="imputation">Imputation</h2>
+<p>Example step:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"impute"</span><span class="p">,</span> <span class="s2">"transformer"</span><span class="p">:</span> <span class="s2">"SimpleImputer"</span><span class="p">,</span> <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"strategy"</span><span class="p">:</span> <span class="s2">"median"</span><span class="p">,</span> <span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"age"</span><span class="p">]}}</span>
+</code></pre></div>
+<h3 id="simpleimputer">SimpleImputer</h3>
+<p>Mean and median require numeric columns. An explicit selection containing text,
+including numeric-looking strings, raises a <code>ValueError</code> naming the incompatible
+columns on both engines. Select numeric columns, cast numeric strings first,
+or choose <code>most_frequent</code>/<code>constant</code> for text. Explicit binary, constant and
+Decimal numeric selections remain supported; automatic selection is unchanged.</p>
+<p>Config:</p>
+<ul>
+<li><code>strategy</code>: <code>mean</code> | <code>median</code> | <code>most_frequent</code> | <code>constant</code> (also accepts <code>mode</code>)</li>
+<li><code>columns</code>: list[str] (optional; numeric auto-detection for mean/median)</li>
+<li><code>fill_value</code>: any (used for <code>constant</code>)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code></li>
+<li><code>strategy</code></li>
+<li><code>fill_values</code>: dict[col -&gt; value]</li>
+<li><code>missing_counts</code>: dict[col -&gt; count]</li>
+<li><code>total_missing</code>: int</li>
+</ul>
+<h3 id="knnimputer">KNNImputer</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str] (numeric)</li>
+<li><code>n_neighbors</code>: int (default 5)</li>
+<li><code>weights</code>: <code>uniform</code> | <code>distance</code></li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code></li>
+<li><code>imputer_object</code> (sklearn object; pickled in pipeline)</li>
+<li><code>n_neighbors</code>, <code>weights</code></li>
+</ul>
+<h3 id="groupimputer">GroupImputer</h3>
+<p>Fills missing values from the statistic of the row's own group, for example the
+median employee count of the same industry. Statistics are learned on training
+rows only; a group that was not seen in training (or had no observed value) uses
+the overall training value. The grouping columns themselves are never filled.</p>
+<p>Config:</p>
+<ul>
+<li><code>group_by</code>: str or ordered list[str] (required; one or more group columns)</li>
+<li><code>fallback</code>: <code>global</code> (default) or <code>hierarchical</code>; the latter requires a list and tries successively shorter leading key prefixes before the global statistic.</li>
+<li><code>strategy</code>: <code>mean</code> | <code>median</code> | <code>most_frequent</code> (also accepts <code>mode</code>; <code>constant</code> is rejected — use <code>SimpleImputer</code>)</li>
+<li><code>columns</code>: list[str] (optional; numeric auto-detection for mean/median, all other columns for most_frequent)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>group_by</code>, <code>strategy</code>, <code>columns</code></li>
+<li><code>group_values</code>: dict[col -&gt; list of [group, value]]</li>
+<li><code>fill_values</code>: dict[col -&gt; overall value]</li>
+<li>Explicit list-based grouping additionally saves versioned canonical composite keys, prefix statistics and fallback order; missing key components skip inapplicable prefix levels.</li>
+</ul>
+<p>Example step:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"fill_employees"</span><span class="p">,</span> <span class="s2">"transformer"</span><span class="p">:</span> <span class="s2">"GroupImputer"</span><span class="p">,</span>
+ <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"employees"</span><span class="p">],</span> <span class="s2">"group_by"</span><span class="p">:</span> <span class="s2">"industry"</span><span class="p">,</span> <span class="s2">"strategy"</span><span class="p">:</span> <span class="s2">"median"</span><span class="p">}}</span>
+</code></pre></div>
+<h3 id="iterativeimputer">IterativeImputer</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str] (numeric)</li>
+<li><code>max_iter</code>: int (default 10)</li>
+<li><code>estimator</code>: <code>BayesianRidge</code> | <code>DecisionTree</code> | <code>ExtraTrees</code> | <code>KNeighbors</code> (matched case-insensitively; the canvas aliases <code>bayesian_ridge</code>, <code>decision_tree</code>, <code>extra_trees</code>, <code>knn</code> are accepted too)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code></li>
+<li><code>imputer_object</code> (sklearn object; pickled in pipeline)</li>
+<li><code>estimator</code></li>
+</ul>
+<h2 id="encoding">Encoding</h2>
+<p>When <code>columns</code> is omitted, the shared categorical selector includes native
+Polars <code>Enum</code> columns as well as strings and categorical columns. Refit a
+pipeline that previously skipped Enum inputs to learn their encoding.</p>
+<p>Example step:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"encode"</span><span class="p">,</span> <span class="s2">"transformer"</span><span class="p">:</span> <span class="s2">"OneHotEncoder"</span><span class="p">,</span> <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"city"</span><span class="p">],</span> <span class="s2">"drop_original"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"handle_unknown"</span><span class="p">:</span> <span class="s2">"ignore"</span><span class="p">}}</span>
+</code></pre></div>
+<h3 id="onehotencoder">OneHotEncoder</h3>
+<p>Generated names must be unique and must not collide with retained input
+columns. Fitting and applying raise <code>ValueError</code> before returning ambiguous
+columns or replacing existing data. This also checks new inference columns
+and older fitted artifacts. Rename conflicting inputs or categories before
+encoding. A selected source that is removed by <code>drop_original=True</code> does not
+reserve its name; other retained columns do.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str] (optional; auto-detects categorical columns)</li>
+<li><code>drop_first</code>: bool (default False)</li>
+<li><code>max_categories</code>: int (default 20)</li>
+<li><code>handle_unknown</code>: <code>ignore</code> | <code>error</code> (default ignore)</li>
+<li><code>drop_original</code>: bool (default True)</li>
+<li><code>include_missing</code>: bool (default False)</li>
+<li><code>categories</code>: dict[str, list[str]] or None (default None); ordered unique
+  string levels for every explicit column. Requires <code>max_categories=None</code>
+  and <code>include_missing=False</code>; numeric inputs are rejected.</li>
+<li><code>column_names</code>: <code>sklearn</code> | <code>slug</code> (default sklearn). Slug folds Danish/German
+  letters and accents to lowercase ASCII; empty names and collisions raise.</li>
+</ul>
+<p>Fixed vocabularies retain categories absent from training. Unknown and null
+values encode as zeros with <code>handle_unknown=ignore</code>, or raise with <code>error</code>.
+<code>drop_first=True</code> drops the first configured level. Automatic vocabularies
+remain available with either naming mode.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code></li>
+<li><code>encoder_object</code> (sklearn OneHotEncoder)</li>
+<li><code>feature_names</code>: list[str]</li>
+<li><code>drop_original</code>, <code>include_missing</code></li>
+<li><code>fixed_categories</code>, <code>column_names</code> (optional in saved artifacts; absent means
+  automatic categories and sklearn names). State inspection binds fixed levels,
+  their order and naming mode to the recipe before worker admission.</li>
+</ul>
+<h3 id="dummyencoder">DummyEncoder</h3>
+<p>Uses the same collision checks as <code>OneHotEncoder</code>. Generated columns are
+computed from the original source values before selected sources are dropped.</p>
+<p>Newly fitted artifacts use stable Boolean and date/datetime category names on
+both engines, including nanosecond timestamps and timezone-aware instants.
+Naive midnight timestamps match equivalent dates; aware timestamps are
+normalized to UTC. Literal string categories keep their exact text.
+Older artifacts retain their original names and rendering. Refit the encoder
+and downstream model together before switching engines if a saved pipeline
+depends on the earlier Boolean or datetime names.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>drop_first</code>: bool</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code></li>
+<li><code>categories</code>: dict[col -&gt; list[str]]</li>
+<li><code>drop_first</code></li>
+<li><code>category_key_version</code>: identifies the rendering contract in new artifacts</li>
+</ul>
+<h3 id="ordinalencoder">OrdinalEncoder</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>handle_unknown</code>: str (default <code>use_encoded_value</code>)</li>
+<li><code>unknown_value</code>: int/float (default -1)</li>
+<li><code>categories_order</code>: multiline string or list of comma-separated strings,
+  one line per selected column; empty input uses automatic ordering.</li>
+</ul>
+<p>Malformed explicit orders and unsupported <code>handle_unknown</code> policies raise a
+descriptive error at fit instead of choosing a different order or policy.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code></li>
+<li><code>encoder_object</code> (sklearn OrdinalEncoder)</li>
+<li><code>categories_count</code></li>
+</ul>
+<h3 id="labelencoder">LabelEncoder</h3>
+<p>Encodes either target or selected feature columns.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: optional list[str]</li>
+<li>if omitted, encodes the provided target <code>y</code></li>
+<li>if provided, encodes those feature columns (and also target if included)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>encoders</code>: dict[col or "<strong>target</strong>" -&gt; sklearn LabelEncoder]</li>
+<li><code>classes_count</code></li>
+</ul>
+<p>Targets may be lists, NumPy arrays or a Series from the feature dataframe's
+engine. Encoded targets become native integer Series; existing Series names
+and pandas indexes are preserved. For example, fitting on
+<code>["yes", "no", "yes"]</code> produces <code>[1, 0, 1]</code>. Feature-only encoding leaves
+the target container and values unchanged. Unknown target labels still use
+the configured <code>missing_code</code>.</p>
+<h3 id="targetencoder">TargetEncoder</h3>
+<p>Requires a target series (<code>y</code>).</p>
+<p>In a <code>FeatureEngineer</code> or <code>SkyulfPipeline</code>, training rows are encoded with
+sklearn's cross-fitted <code>TargetEncoder.fit_transform</code> behavior. Test,
+validation, and inference rows use the fitted encoder's <code>transform</code>
+behavior. Skyulf defaults to five-fold cross-fitting with shuffling and seed 42
+whenever the training split supports it; smaller leakage-safe splits
+deterministically shrink to the largest supported fold count (for
+classification, capped by the smallest class size; for regression, capped by
+the training-row count). A one-row split, or a classification split where any
+target class appears only once, raises a clear error instead of leaking the
+row's target into its encoded value. Direct Calculator/Applier use remains an
+advanced API and uses the explicit fit/apply calls supplied by the caller.</p>
+<p>Multiclass output names must be unique and must not collide with retained
+input columns. A collision raises <code>ValueError</code> during fitting, cross-fitted
+training, or later application, including with older artifacts. Rename the
+conflicting input column before encoding. Binary and regression encodings
+continue to replace their selected source columns.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>smooth</code>: <code>auto</code> or numeric</li>
+<li><code>target_type</code>: <code>auto</code> or explicit type</li>
+<li><code>cv</code>: integer at least 2 (default 5); an upper bound, reduced for small splits.</li>
+<li><code>shuffle</code>: bool (default True); False keeps the existing row order for folds.</li>
+<li><code>random_state</code>: integer or null (default 42); ignored when shuffle is False.</li>
+</ul>
+<p>These options do not implement grouped or chronological cross-validation.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code></li>
+<li><code>encoder_object</code> (sklearn TargetEncoder)</li>
+<li><code>category_key_version</code> (new artifacts only)</li>
+</ul>
+<p>New fits normalize <code>None</code>, <code>NaN</code>, pandas <code>NA</code> and Polars null to one category,
+keeping literal missing-value spellings distinct. Both cross-fitted training and
+saved inference use these keys. Artifacts without the version retain their
+original sklearn category behavior.</p>
+<h3 id="hashencoder">HashEncoder</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>n_features</code>: positive int (default 8); floats and booleans are rejected at fit.</li>
+</ul>
+<p>Each selected column becomes one bucket index. Saved artifacts retain their
+original bucket count, including the earlier default of 10.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>n_features</code></li>
+</ul>
+<h3 id="frequencyencoder">FrequencyEncoder</h3>
+<p>Configure <code>columns</code> and <code>mode</code>: <code>frequency</code> (default) returns training count
+divided by the full training row count; <code>count</code> returns the integer count.
+Missing values have their own learned category and count in the denominator.
+Unseen categories produce zero. The saved counts are reused independently of
+request size. Frequency output is float64; count output is int64.</p>
+<h3 id="rarecategorygrouping">RareCategoryGrouping</h3>
+<p>Configure textual <code>columns</code>, <code>min_count</code> (positive integer, default 2),
+<code>min_share</code> (number in [0, 1], default 0), and <code>replacement</code> (nonempty string,
+default <code>Other</code>). A category remains only if both inclusive thresholds pass
+during training. Rare and unseen values become the replacement; frequent nulls
+remain null. Output columns are nullable strings. Numeric categories require
+explicit Casting first. An existing category equal to the replacement shares
+that label with grouped values.</p>
+<p>See the <a href="../user_guide/preprocessing_recipes_encoding.html">encoding recipes</a> for
+YAML and a complete rare-grouping, imputation, and OneHot sequence.</p>
+<h2 id="scaling">Scaling</h2>
+<p>Scaling nodes accept <code>columns</code> (optional; numeric auto-detect). Simple scalers
+store learned arrays; QuantileTransformer and Normalizer retain a fitted sklearn
+object. Their saved application does not fit on prediction rows.</p>
+<h3 id="standardscaler">StandardScaler</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>with_mean</code>: bool (default True)</li>
+<li><code>with_std</code>: bool (default True)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>mean</code>, <code>scale</code>, <code>var</code>, <code>with_mean</code>, <code>with_std</code></li>
+</ul>
+<h3 id="minmaxscaler">MinMaxScaler</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>feature_range</code>: tuple (default (0, 1))</li>
+<li><code>clip</code>: bool (default False); bounds predictions to the fitted output range.</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>min</code>, <code>scale</code>, <code>data_min</code>, <code>data_max</code>, <code>feature_range</code></li>
+</ul>
+<h3 id="robustscaler">RobustScaler</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>quantile_range</code>: tuple (default (25.0, 75.0))</li>
+<li><code>with_centering</code>: bool (default True)</li>
+<li><code>with_scaling</code>: bool (default True)</li>
+<li><code>unit_variance</code>: bool (default False); adjusts the quantile scale for a normal distribution.</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>center</code>, <code>scale</code>, <code>quantile_range</code>, <code>with_centering</code>, <code>with_scaling</code></li>
+</ul>
+<h3 id="maxabsscaler">MaxAbsScaler</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>scale</code>, <code>max_abs</code></li>
+</ul>
+<h3 id="quantiletransformer">QuantileTransformer</h3>
+<p>Maps each selected feature using its training quantiles. Configure <code>columns</code>,
+<code>n_quantiles</code> (positive integer, default 1000), <code>output_distribution</code> (<code>uniform</code>
+or <code>normal</code>, default <code>uniform</code>), <code>subsample</code> (positive integer, default 10000),
+and <code>random_state</code> (integer or null, default 42). sklearn caps the effective
+quantile count to the training sample count. The fitted object and column order
+are saved; selected output columns are float64.</p>
+<h3 id="normalizer">Normalizer</h3>
+<p>Normalizes each row across its selected columns. Configure <code>columns</code> and <code>norm</code>
+(<code>l1</code>, <code>l2</code>, or <code>max</code>; default <code>l2</code>). Zero rows remain zero. Selected columns
+become float64; missing or infinite inputs are rejected. Unlike StandardScaler,
+this controls each row's magnitude rather than each column's distribution.</p>
+<p>For runnable YAML and persistence details, see the
+<a href="../user_guide/preprocessing_recipes_scaling.html">scaling recipes</a>.</p>
+<h2 id="outliers">Outliers</h2>
+<h3 id="iqr">IQR</h3>
+<p>Filters rows outside per-column IQR bounds.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>multiplier</code>: float (default 1.5)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>bounds</code>: dict[col -&gt; {lower, upper}]</li>
+<li><code>warnings</code></li>
+</ul>
+<h3 id="zscore">ZScore</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>threshold</code>: float (default 3.0)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>stats</code>: dict[col -&gt; {mean, std}]</li>
+<li><code>threshold</code>, <code>warnings</code></li>
+</ul>
+<h3 id="isolationforest-and-localoutlierfactor">IsolationForest and LocalOutlierFactor</h3>
+<p>Learn one joint numeric detector across <code>columns</code>. Both accept <code>contamination</code>
+(default 0.01; <code>auto</code> or a number in (0, 0.5]). IsolationForest additionally
+accepts <code>n_estimators</code> (100), <code>max_samples</code> (<code>auto</code>) and <code>random_state</code> (42).
+LocalOutlierFactor accepts <code>n_neighbors</code> (20) and uses Euclidean distance with
+novelty scoring enabled. Training LOF uses its fitted training scores; new rows
+use its saved neighbor population.</p>
+<p>Training requires at least two complete finite rows. Nonfinite rows remain for
+explicit downstream imputation or validation. Persisted state stores selected
+columns, the fitted detector and warnings. Prediction publishes exclusions with
+original row positions and reasons; it never relearns from request batches.
+Spark and serving require the fitted recipe's sealed admission checks. See
+<a href="../user_guide/preprocessing_recipes_outliers.html">outlier recipes</a> for complete
+YAML, saved-state checks and the distinction from per-column EllipticEnvelope.</p>
+<h3 id="winsorize">Winsorize</h3>
+<p>Clips values into per-column percentile bounds.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>lower_percentile</code>: float (default 5.0)</li>
+<li><code>upper_percentile</code>: float (default 95.0)</li>
+<li><code>percentiles_by_column</code>: optional mapping such as <code>{revenue: {lower: 1, upper: 99}}</code>; other selected columns use the global defaults. Both tails are required and ordered within 0..100.</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>bounds</code>: dict[col -&gt; {lower, upper}]</li>
+</ul>
+<h3 id="manualbounds">ManualBounds</h3>
+<p>Filters rows outside user-provided bounds.</p>
+<p>Config:</p>
+<ul>
+<li><code>bounds</code>: dict[col -&gt; {lower, upper}]</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>bounds</code></li>
+</ul>
+<h3 id="clipvalues">ClipValues</h3>
+<p>Caps values at fixed, user-provided bounds and keeps every row. Unlike
+<code>Winsorize</code>, the limits are not learned from data; unlike <code>ManualBounds</code>, rows
+are not dropped, so the step also runs at prediction time.</p>
+<p>Config:</p>
+<ul>
+<li><code>bounds</code>: dict[col -&gt; {lower?, upper?}] (at least one side per column; finite numbers; numeric columns only)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>bounds</code></li>
+</ul>
+<p>Example step:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"cap_revenue"</span><span class="p">,</span> <span class="s2">"transformer"</span><span class="p">:</span> <span class="s2">"ClipValues"</span><span class="p">,</span>
+ <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"bounds"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"revenue"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"lower"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"upper"</span><span class="p">:</span> <span class="mi">1_000_000</span><span class="p">}}}}</span>
+</code></pre></div>
+<h3 id="ellipticenvelope">EllipticEnvelope</h3>
+<p>Learns a per-column EllipticEnvelope model and filters outliers.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>contamination</code>: float (default 0.01)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>models</code>: dict[col -&gt; sklearn model]</li>
+<li><code>contamination</code>, <code>warnings</code></li>
+</ul>
+<h2 id="transformations">Transformations</h2>
+<h3 id="powertransformer">PowerTransformer</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>method</code>: <code>yeo-johnson</code> | <code>box-cox</code></li>
+<li><code>standardize</code>: bool</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>lambdas</code>, <code>method</code>, <code>standardize</code>, <code>scaler_params</code></li>
+</ul>
+<h3 id="simpletransformation">SimpleTransformation</h3>
+<p>Config:</p>
+<ul>
+<li><code>transformations</code>: list of <code>{column, method, clip_threshold?}</code></li>
+<li>methods include <code>log</code>, <code>square_root</code>, <code>cube_root</code>, <code>reciprocal</code>, <code>square</code>, <code>exponential</code></li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>transformations</code> (passes through)</li>
+</ul>
+<h3 id="generaltransformation">GeneralTransformation</h3>
+<p>Rules execute in list order, including when several rules target one column.
+A power rule learns from the result of the preceding rules on that column.
+For example, <code>log</code> followed by standardized <code>yeo-johnson</code> learns from the logged
+training values and produces a training mean near zero and standard deviation
+one. Later data reuses those fitted parameters. Existing artifacts keep their
+saved parameters; refit affected transformation steps and downstream models
+to correct previously learned statistics.</p>
+<p>Config:</p>
+<ul>
+<li><code>transformations</code>: list of <code>{column, method, standardize?, clip_threshold?}</code></li>
+<li>methods include power transforms (<code>box-cox</code>, <code>yeo-johnson</code>) and the simple methods</li>
+<li><code>standardize</code> defaults to <code>true</code> for each power rule. Set it to <code>false</code>
+    (clear <strong>Standardize result</strong> in the Canvas) to apply the power transform
+    without centering and scaling its output.</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>transformations</code> with fitted <code>lambdas</code>, the <code>standardize</code> choice and
+  <code>scaler_params</code> when standardization is enabled. Later transforms reuse these
+  training parameters; older artifacts without <code>standardize</code> default to <code>true</code>.</li>
+</ul>
+<h2 id="bucketing-binning">Bucketing (Binning)</h2>
+<h3 id="generalbinning">GeneralBinning</h3>
+<p>Creates binned features with configurable strategies.</p>
+<p>Generated output names must be unique and must not overwrite retained input
+columns. This is checked during fitting and later application. An empty suffix
+can replace the selected source only with <code>drop_original=True</code>; the binned
+output is retained. When duplicate edges collapse into fewer intervals, custom
+labels must describe those distinct intervals, not the discarded zero-width
+ones; otherwise fitting or applying raises <code>ValueError</code>.</p>
+<p>Newly fitted range-label artifacts save their category text so pandas and
+Polars replay identical names. If the requested rounding would give different
+bins the same name, the stored labels use exact edge text to distinguish them.
+Older artifacts keep their original formatting. Refit binning and downstream
+encoders/models together before moving an affected legacy pipeline between
+engines.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str] (numeric)</li>
+<li><code>strategy</code>: <code>equal_width</code> | <code>equal_frequency</code> | <code>kmeans</code> | <code>custom</code> | <code>kbins</code></li>
+<li><code>n_bins</code> and strategy-specific keys:</li>
+<li><code>equal_width_bins</code>, <code>equal_frequency_bins</code>, <code>duplicates</code></li>
+<li><code>kbins_n_bins</code>, <code>kbins_strategy</code></li>
+<li><code>custom_bins</code>: dict[col -&gt; edges]</li>
+<li><code>custom_labels</code>: dict[col -&gt; labels]</li>
+<li>output formatting:</li>
+<li><code>output_suffix</code>, <code>drop_original</code>, <code>label_format</code>, <code>missing_strategy</code>, <code>missing_label</code>, <code>include_lowest</code>, <code>precision</code></li>
+</ul>
+<p><code>missing_strategy="label"</code> replaces missing and out-of-range bins with
+<code>missing_label</code> (default <code>"Missing"</code>). This includes nulls, NaN and values outside
+the fitted edges during later transformations. With this strategy Polars always
+returns strings, including in batches with no missing values: ordinal/bin-index
+codes become <code>"0"</code>, <code>"1"</code>, etc. Pandas keeps numeric codes alongside the text
+label in an object column. Range and custom labels retain their text. The default
+<code>missing_strategy="keep"</code> leaves missing bins as missing values.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>bin_edges</code> (dict[col -&gt; edges])</li>
+<li><code>range_labels</code> (stored range text in newly fitted range-label artifacts)</li>
+<li>output formatting settings</li>
+</ul>
+<h3 id="custombinning">CustomBinning</h3>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>bins</code>: list[float] (shared edges)</li>
+<li>plus output formatting keys (same as GeneralBinning)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>bin_edges</code></li>
+</ul>
+<h3 id="kbinsdiscretizer">KBinsDiscretizer</h3>
+<p>Wrapper around <code>GeneralBinning</code> with a KBins-style interface.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>n_bins</code>: int</li>
+<li><code>strategy</code>: <code>uniform</code> | <code>quantile</code> | <code>kmeans</code></li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>bin_edges</code></li>
+</ul>
+<h2 id="casting">Casting</h2>
+<h3 id="casting_1">Casting</h3>
+<p>Config:</p>
+<ul>
+<li>Either:</li>
+<li><code>column_types</code>: dict[col -&gt; dtype]</li>
+<li>or <code>columns</code> + <code>target_type</code></li>
+<li><code>coerce_on_error</code>: bool (default True)</li>
+</ul>
+<p>Text-to-datetime casts preserve valid date-only and timestamp strings on both
+engines. Invalid dates become missing by default; <code>coerce_on_error=False</code>
+raises. Boolean conversion recognizes the existing text aliases in Polars
+Categorical and Enum columns too, preserving nulls and invalid-token handling.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>type_map</code>, <code>coerce_on_error</code></li>
+</ul>
+<h2 id="feature-generation">Feature Generation</h2>
+<h3 id="polynomialfeatures">PolynomialFeatures</h3>
+<p>(Alias: <code>PolynomialFeaturesNode</code>)</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>auto_detect</code>: bool</li>
+<li><code>degree</code>: int</li>
+<li><code>interaction_only</code>: bool</li>
+<li><code>include_bias</code>: bool</li>
+<li><code>include_input_features</code>: bool</li>
+<li><code>output_prefix</code>: str</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>degree</code>, <code>interaction_only</code>, <code>include_bias</code>, <code>include_input_features</code>, <code>output_prefix</code>, <code>feature_names</code></li>
+</ul>
+<h3 id="featureinteraction">FeatureInteraction</h3>
+<p>(Alias: <code>FeatureInteractionNode</code>)</p>
+<p>Generates 2-way/3-way/4-way multiplicative interaction columns between numeric
+columns. Interaction column names are deterministic and regularization-friendly:
+sorted column names joined with <code>_x_</code> (e.g. <code>x1_x_x2</code>, <code>x1_x_x2_x_x3</code>, <code>x1_x_x2_x_x3_x_x4</code>), so the
+same combination of inputs always produces the same output name regardless of
+input column order.</p>
+<p>Config:</p>
+<ul>
+<li><code>columns</code>: list[str]</li>
+<li><code>degree</code>: int (2, 3, or 4, default 2)</li>
+<li><code>interaction_only</code>: bool (default True; skips self-products like <code>x1 * x1</code>)</li>
+<li><code>include_bias</code>: bool (default False; adds a constant <code>interaction_bias</code> column of 1.0)</li>
+</ul>
+<p>With <code>interaction_only=False</code> (clear <strong>Interaction Only</strong> in the Canvas), one
+column can generate its square, cube or fourth power. Two columns at degree 3
+generate <code>a*a*a</code>, <code>a*a*b</code>, <code>a*b*b</code> and <code>b*b*b</code>. With <code>interaction_only=True</code>,
+at least <code>degree</code> distinct columns are needed to generate products.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>columns</code>, <code>degree</code>, <code>interaction_only</code>, <code>include_bias</code>, <code>combinations</code>, <code>feature_names</code></li>
+</ul>
+<h3 id="featuregeneration">FeatureGeneration</h3>
+<p>(Aliases: <code>FeatureMath</code>, <code>FeatureGenerationNode</code>)</p>
+<p>Config:</p>
+<ul>
+<li><code>operations</code>: list[dict]</li>
+<li><code>epsilon</code>: float (default 1e-9)</li>
+<li><code>allow_overwrite</code>: bool</li>
+</ul>
+<p>Supported <code>operation_type</code> values are <code>arithmetic</code> (the default), <code>ratio</code>,
+<code>similarity</code>, <code>datetime_extract</code>, and <code>group_agg</code>. Unsupported types raise
+<code>ValueError</code> during fitting and when replaying saved artifacts. In particular,
+<code>polynomial</code> is not a Feature Generation operation: use the separate
+<a href="#polynomialfeatures"><code>PolynomialFeatures</code></a> node for powers and interactions.</p>
+<p>Arithmetic operations (<code>add</code>, <code>subtract</code>, <code>multiply</code>, <code>divide</code>) replace null
+and <code>NaN</code> operands with the operation's <code>fillna</code> value on both engines. Omitted
+or null <code>fillna</code> defaults to zero. For example, adding <code>2</code> to <code>[1, NaN, 3]</code>
+with <code>fillna=10</code> produces <code>[3, 12, 5]</code>. Source columns retain their values.
+Rerun affected transformations and refit downstream models if they previously
+used arithmetic features containing unfilled Polars NaNs.</p>
+<p>For <code>ratio</code>, the denominator is the sum of the selected denominator columns.
+If its absolute value is below <code>epsilon</code>, it is replaced by <code>-epsilon</code> when
+negative and <code>+epsilon</code> otherwise (including zero). This preserves the ratio's
+sign on both engines; for example, <code>1 / -1e-12</code> with the default epsilon
+produces <code>-1e9</code>. The saved epsilon is reused when applying a fitted node.</p>
+<p>Missing operands (<code>NaN</code> or null) contribute zero to each ratio sum on both
+engines. Other selected operands still contribute normally: <code>(NaN + 2) / 4</code>
+produces <code>0.5</code>. An entirely missing denominator uses positive epsilon, and an
+entirely missing numerator sums to zero. Source columns retain their values;
+this rule applies to the generated ratio.</p>
+<p>For <code>datetime_extract</code>, <code>output_column</code> names a single source/feature result
+exactly. With one source and multiple features, it becomes a prefix:
+<code>output_column="calendar"</code> with <code>["year", "month"]</code> produces <code>calendar_year</code>
+and <code>calendar_month</code>. With multiple sources, names also include the source,
+such as <code>calendar_start_year</code>. Without <code>output_column</code>, the default is
+<code>source_feature</code>; an optional <code>output_prefix</code> is prepended to that default.</p>
+<p>Datetime outputs now follow <code>allow_overwrite</code> (default <code>False</code>): a collision
+adds <code>_1</code>, <code>_2</code>, and so on until the name is available. Setting it to <code>True</code>
+permits replacement. For example, an existing <code>dt_year</code> is retained and a new
+year feature becomes <code>dt_year_1</code>. Names are resolved against the frame being
+transformed, as for other Feature Generation operations. Refit affected saved
+pipelines and downstream models if they depended on previously ignored names
+or overwritten columns.</p>
+<p>For <code>group_agg</code>, null and NaN keys share a single training group on both engines.
+Later transformations reuse that fitted aggregate, including for missing keys;
+they never calculate it from the new batch's values. Keys not seen during
+training, including missing keys when training had none, produce missing output.
+The operation groups by one column. Legacy artifacts without fitted group
+statistics must be refitted before applying them.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>operations</code>, <code>epsilon</code>, <code>allow_overwrite</code></li>
+</ul>
+<h2 id="geo">Geo</h2>
+<h3 id="geodistance">GeoDistance</h3>
+<p>Computes the great-circle (<code>haversine</code>) or flat-plane (<code>euclidean</code>) distance
+between two lat/lon coordinate pairs and appends it as a new numeric column.
+Pure math — no optional geospatial dependency required, and runs natively on
+both the pandas and polars engines.</p>
+<p>Haversine calculations remain finite for valid antipodal points: opposite
+points on Earth yield approximately <code>20015.114442 km</code>. Missing coordinates
+remain missing rather than becoming a valid distance.</p>
+<p>Config:</p>
+<ul>
+<li><code>lat1_col</code>: str</li>
+<li><code>lon1_col</code>: str</li>
+<li><code>lat2_col</code>: str</li>
+<li><code>lon2_col</code>: str</li>
+<li><code>method</code>: str (<code>"haversine"</code> default, or <code>"euclidean"</code> for a cheap flat-plane approximation)</li>
+<li><code>unit</code>: str (<code>"km"</code> default, or <code>"mi"</code>)</li>
+<li><code>output_column</code>: str (default <code>""</code>, meaning automatic). Omit it or leave it
+  empty to use <code>"geo_distance_km"</code> for kilometers or <code>"geo_distance_mi"</code> for miles.</li>
+</ul>
+<p>The resolved name is stored during fitting and reused during inference.
+An explicit name always takes precedence, including names in existing saved
+artifacts. To retain an old miles pipeline that refers to <code>"geo_distance_km"</code>,
+set that name explicitly before refitting; otherwise update downstream column
+references to <code>"geo_distance_mi"</code>.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>lat1_col</code>, <code>lon1_col</code>, <code>lat2_col</code>, <code>lon2_col</code>, <code>method</code>, <code>unit</code>, <code>output_column</code></li>
+</ul>
+<h3 id="h3index">H3Index</h3>
+<p>Computes the Uber H3 hierarchical hexagonal grid cell index for each lat/lon
+pair and appends it as a new string column, using <code>h3.latlng_to_cell</code>.
+Requires the optional <code>h3</code> package (<code>pip install skyulf-core[geo]</code> or
+<code>pip install h3</code>); <code>Calculator.fit()</code> raises a clear <code>ImportError</code> if it isn't
+installed. The pandas engine computes row-wise (h3 has no vectorized API);
+the polars engine converts to pandas internally and back.</p>
+<p>Config:</p>
+<ul>
+<li><code>lat_col</code>: str</li>
+<li><code>lon_col</code>: str</li>
+<li><code>resolution</code>: int (0-15, H3 grid resolution, default 9)</li>
+<li><code>output_column</code>: str (default <code>"h3_index"</code>)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>lat_col</code>, <code>lon_col</code>, <code>resolution</code>, <code>output_column</code></li>
+</ul>
+<h2 id="feature-selection">Feature Selection</h2>
+<h3 id="variancethreshold">VarianceThreshold</h3>
+<p>Config:</p>
+<ul>
+<li><code>threshold</code>: float (default 0.0)</li>
+<li><code>columns</code>: list[str] (optional; numeric)</li>
+<li><code>drop_columns</code>: bool (default True)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>candidate_columns</code>, <code>selected_columns</code>, <code>variances</code>, <code>threshold</code>, <code>drop_columns</code></li>
+</ul>
+<p>If every candidate is constant, all-null or at/below the threshold, the fitted
+selection is empty. Applying it removes all candidate columns while preserving
+unselected columns and the target; <code>drop_columns=False</code> preserves the input.
+Prediction reuses this fitted selection even if incoming values now vary. If
+no model features remain, adjust the selection before a downstream training step.</p>
+<h3 id="correlationthreshold">CorrelationThreshold</h3>
+<p>In the Canvas, choose <strong>Feature Selection &gt; Correlation Threshold</strong> to remove
+highly correlated input features without selecting a target column. This method
+compares features with each other; supervised selection methods still require a
+target.</p>
+<p>Config:</p>
+<ul>
+<li><code>threshold</code>: float (default 0.95)</li>
+<li><code>correlation_method</code>: <code>pearson</code> | <code>spearman</code> | <code>kendall</code> (default pearson)</li>
+<li><code>columns</code>: list[str] (numeric)</li>
+<li><code>drop_columns</code>: bool</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>columns_to_drop</code>, <code>threshold</code>, <code>method</code>, <code>drop_columns</code></li>
+</ul>
+<h3 id="univariateselection">UnivariateSelection</h3>
+<p>With <code>problem_type="auto"</code>, string targets use classification whether stored
+as pandas object, StringDtype or string Categorical columns. Numeric targets
+retain the cardinality heuristic: up to ten distinct values means
+classification. Set <code>problem_type</code> explicitly to override inference. The same
+rules apply to ModelBasedSelection and the feature-selection facade.</p>
+<p>Config:</p>
+<ul>
+<li><code>target_column</code>: str (if <code>y</code> not passed as tuple)</li>
+<li><code>problem_type</code>: <code>auto</code> | <code>classification</code> | <code>regression</code></li>
+<li><code>method</code>: <code>select_k_best</code> | <code>select_percentile</code> | <code>select_fpr</code> | <code>select_fdr</code> | <code>select_fwe</code> | <code>generic_univariate_select</code></li>
+<li>selector parameters (depending on method): <code>k</code>, <code>percentile</code>, <code>alpha</code>, <code>mode</code>, <code>param</code></li>
+<li>scoring: <code>score_func</code> (e.g., <code>f_classif</code>, <code>mutual_info_classif</code>, …)</li>
+<li><code>drop_columns</code>: bool</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>selected_columns</code>, <code>candidate_columns</code>, <code>scores</code>, <code>pvalues</code> (when available), plus selector config</li>
+</ul>
+<h3 id="modelbasedselection">ModelBasedSelection</h3>
+<p>Config:</p>
+<ul>
+<li><code>target_column</code>: str</li>
+<li><code>problem_type</code>: <code>auto</code> | <code>classification</code> | <code>regression</code></li>
+<li><code>method</code>: <code>select_from_model</code> | <code>rfe</code></li>
+<li><code>estimator</code>: <code>auto</code> | <code>logistic_regression</code> | <code>random_forest</code> | <code>linear_regression</code></li>
+<li>For select_from_model: <code>threshold</code>, <code>max_features</code></li>
+<li>For RFE: <code>n_features_to_select</code>, <code>step</code></li>
+<li><code>drop_columns</code>: bool</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>selected_columns</code>, <code>candidate_columns</code>, and method-specific metadata</li>
+</ul>
+<p>RFECV and sequential selection are also available through <code>method: rfecv</code> or
+<code>sequential_feature_selection</code>. Configure integer <code>cv</code> (default 5, at least 2)
+and an optional sklearn <code>scoring</code> name. RFECV uses <code>step</code> and
+<code>min_features_to_select</code>; sequential selection uses <code>direction</code> and
+<code>n_features_to_select</code>. Selection is learned during fit; inference reuses the
+saved names and does not run CV. See the
+<a href="../user_guide/preprocessing_recipes_features.html">feature selection recipes</a>.</p>
+<h3 id="feature_selection">feature_selection</h3>
+<p>A higher-level facade node that dispatches to the selection implementations.</p>
+<h2 id="text-vocabularies">Text vocabularies</h2>
+<p><code>count_vectorizer</code> and <code>tfidf_vectorizer</code> accept <code>column_mode: joined</code> (default)
+or <code>per_column</code>. Joined mode learns one vocabulary from concatenated text.
+Per-column mode saves independent vocabularies, and TF-IDF statistics, for each
+selected source. <code>max_features</code> applies separately to each vocabulary; output
+names include the source prefix. An empty per-column vocabulary or a missing
+fitted input column fails clearly. Legacy joined artifacts replay unchanged.
+<code>hashing_vectorizer</code> has no learned vocabulary and remains joined. See
+<a href="../user_guide/preprocessing_recipes_text.html">text recipes</a> for examples.</p>
+<h2 id="resampling">Resampling</h2>
+<h3 id="oversampling">Oversampling</h3>
+<p>Config:</p>
+<ul>
+<li><code>method</code>: <code>smote</code> | <code>adasyn</code> | <code>borderline_smote</code> | <code>svm_smote</code> | <code>kmeans_smote</code> | <code>smote_tomek</code></li>
+<li><code>target_column</code>: required if <code>y</code> is not provided as tuple</li>
+<li><code>sampling_strategy</code>: <code>auto</code> or dict</li>
+<li><code>random_state</code>: int</li>
+<li>method-specific keys: <code>k_neighbors</code>, <code>m_neighbors</code>, <code>kind</code>, <code>out_step</code>, <code>cluster_balance_threshold</code>, <code>density_exponent</code>, <code>n_jobs</code></li>
+</ul>
+<p>For <code>smote_tomek</code>, <code>k_neighbors</code> configures the inner SMOTE step together with
+the chosen sampling strategy and random state. Tomek cleanup still runs after
+oversampling, so final class sizes can be smaller than the requested synthetic
+sample counts. Canvas exposes this setting as <strong>k Neighbors</strong> for
+<strong>SMOTE + Tomek</strong> and requires at least one neighbor. A class must contain more
+observations than its configured neighbor count.</p>
+<p>Learned params: none (passes through config).</p>
+<h3 id="undersampling">Undersampling</h3>
+<p>Config:</p>
+<ul>
+<li><code>method</code>: <code>random_under_sampling</code> | <code>nearmiss</code> | <code>tomek_links</code> | <code>edited_nearest_neighbours</code></li>
+<li><code>target_column</code>: required if <code>y</code> not provided as tuple</li>
+<li><code>sampling_strategy</code>, <code>random_state</code>, <code>replacement</code>, <code>version</code>, <code>n_neighbors</code>, <code>kind_sel</code>, <code>n_jobs</code></li>
+</ul>
+<p>Learned params: none.</p>
+<h2 id="inspection">Inspection</h2>
+<h3 id="datasetprofile">DatasetProfile</h3>
+<p>Captures basic dataset stats without modifying data.</p>
+<p>Numeric statistics cover supported signed/unsigned integer, float and Decimal
+columns on both engines. Binary, constant and entirely missing numeric columns
+remain visible, as do typed numeric columns in an empty frame. Boolean,
+categorical and temporal columns retain their metadata but have no numeric
+statistics. Statistics still use each engine's native <code>describe()</code> metrics and
+quantile conventions. Rerun the node to refresh older profile artifacts.</p>
+<p>Config: none.</p>
+<p>Learned params:</p>
+<ul>
+<li><code>profile</code>: rows/columns/dtypes/missing/numeric_stats</li>
+</ul>
+<h3 id="datasnapshot">DataSnapshot</h3>
+<p>Captures the first N rows without modifying data.</p>
+<p>Config:</p>
+<ul>
+<li><code>n_rows</code>: int (default 5)</li>
+</ul>
+<p>Learned params:</p>
+<ul>
+<li><code>snapshot</code>: list[dict]</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.sections","toc.integrate","content.code.copy","content.tabs.link"],"redirect":null,"search":"../assets/javascripts/workers/search.c47bb847.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
+      
+    
+  </body>
+</html>

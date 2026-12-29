@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kayra</title>
+    <script>
+      // Apply dark class BEFORE React mounts to avoid white-flash on hard refresh.
+      (function () {
+        try {
+          var stored = localStorage.getItem('skyulf-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark = stored ? stored === 'dark' : prefersDark;
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) { /* ignore */ }
+      })();
+    </script>
+    <style>
+      /* Background applied immediately so the page is never white before React mounts. */
+      html { background: #f5f6fc; color-scheme: light; }
+      html.dark { background: #16181b; color-scheme: dark; }
+      html, body { margin: 0; }
+    </style>
+    <script type="module" crossorigin src="/assets/index-BbJQ9yEO.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-utils-DkDd4zUi.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-charts-DKM1Y8FH.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-flow-maVbDOfU.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DrTlBp7z.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

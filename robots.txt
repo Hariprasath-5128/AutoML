@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Sitemap: https://kayra.skyulf.com/sitemap.xml
+Sitemap: https://kayra.skyulf.com/manual/sitemap.xml
