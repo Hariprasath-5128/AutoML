@@ -1,22 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   AlertCircle,
   AlertTriangle,
   ArrowDown,
   ArrowRight,
+  ArrowUp,
   Bot,
   CheckCircle2,
   Database,
-  Send,
+  MessageCircleDashed,
+  Plus,
+  RefreshCw,
   Sparkles,
   Target,
-  Trash2,
   X,
   XCircle,
 } from 'lucide-react';
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@/components/ui/bubble';
 import { RunCard, RunCardStatus, RunCardStep } from '@/components/ui/run-card';
+import { useTypewriter } from '@/components/ui/ai-chat-card-utils/use-typewriter';
 import { MarkdownMessage } from './MarkdownMessage';
 import { buildCanvasPlan } from './workflowToCanvas';
 import { DatasetService } from '../../core/api/datasets';
@@ -55,6 +59,13 @@ const QUICK_PROMPTS = [
   'Check data quality',
   'Recommend top workflows',
   'Best model & validation',
+];
+
+const COMPOSER_PROMPTS = [
+  'Check data quality, missing values, and outliers…',
+  'Recommend top leakage-safe preprocessing workflows',
+  'Which models fit this dataset best?',
+  'Spot correlated or constant columns to drop',
 ];
 
 const STEP_ADVANCE_MS = 450;
@@ -98,6 +109,10 @@ export const AIAssistantWidget: React.FC = () => {
     },
   ]);
   const [draft, setDraft] = useState('');
+  const [userActive, setUserActive] = useState(false);
+  const [spins, setSpins] = useState(0);
+  const [showContext, setShowContext] = useState(true);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -520,108 +535,100 @@ export const AIAssistantWidget: React.FC = () => {
       };
 
   const currentStepId = ANALYSIS_STEPS[activeStepIdx]?.id;
+  const hasConversation = messages.some((m) => m.id !== 'welcome') || runStatus !== 'idle';
+  const isBusy = loading || streamingMsgId !== null;
+  const { text: typedPrompt, phase: typePhase } = useTypewriter(COMPOSER_PROMPTS, {
+    typeMs: 42,
+    deleteMs: 14,
+    holdMs: 3000,
+    gapMs: 700,
+    enabled: open && !userActive && !draft && !hasConversation && !isBusy,
+  });
+  const activeDraft = userActive || draft || hasConversation ? draft : typedPrompt;
+
+  const takeOverComposer = () => {
+    if (userActive || isBusy) return;
+    setDraft(typedPrompt);
+    setUserActive(true);
+    requestAnimationFrame(() => textareaRef.current?.focus());
+  };
 
   return (
     <>
-      <button
+      <motion.button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        style={{
-          background: palette.accent,
-          color: palette.accentText,
-          boxShadow: palette.shadow,
-          fontFamily: RUN_FONT,
-        }}
-        className="fixed bottom-5 right-5 z-40 h-12 w-12 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus-ring"
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.94 }}
+        className="fixed bottom-5 right-5 z-40 h-12 w-12 rounded-full bg-black text-white shadow-[0_0_16.4px_1px_rgba(10,10,10,0.08),0_4px_12px_rgba(0,0,0,0.18)] flex items-center justify-center dark:bg-white dark:text-neutral-950 focus-ring"
         aria-label={open ? 'Close AI assistant' : 'Open AI assistant'}
         title="AI Assistant"
       >
         {open ? <X size={19} /> : <Bot size={20} />}
-      </button>
+      </motion.button>
 
       {open && (
-        <aside
+        <motion.aside
+          initial={{ opacity: 0, y: 12, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
           role="dialog"
           aria-label="AI Assistant"
-          style={{
-            background: palette.background,
-            color: palette.color,
-            boxShadow: palette.shadow,
-            fontFamily: RUN_FONT,
-          }}
-          className="fixed bottom-20 right-5 z-40 w-[min(430px,calc(100vw-2rem))] h-[min(650px,calc(100vh-7rem))] rounded-[20px] flex flex-col overflow-hidden antialiased"
+          className="fixed bottom-20 right-5 z-40 w-[min(430px,calc(100vw-2rem))] h-[min(660px,calc(100vh-7rem))] rounded-[24px] bg-white shadow-[0_0_16.4px_1px_rgba(10,10,10,0.05),0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_1px_3px_0_rgba(0,0,0,0.5)] flex flex-col overflow-hidden antialiased text-foreground"
         >
-          {/* Minimal Clean Header Bar */}
-          <div
-            style={{ borderColor: palette.border }}
-            className="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                style={{ background: palette.accent, color: palette.accentText }}
-                className="h-8 w-8 rounded-[10px] flex items-center justify-center shrink-0"
-              >
-                <Sparkles size={15} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[13.5px] font-semibold tracking-[-0.01em] truncate leading-tight">
-                  AutoML Assistant
-                </div>
-                <div
-                  style={{ color: palette.muted }}
-                  className="flex items-center gap-1.5 text-[10.5px] truncate mt-0.5"
-                >
-                  <span
-                    style={{
-                      background: status?.groq_configured ? palette.success : palette.askColor,
-                    }}
-                    className="h-1.5 w-1.5 rounded-full shrink-0"
-                  />
-                  <span className="truncate font-mono">
-                    {status?.groq_configured
-                      ? status.groq_model ?? status.reasoning_engine ?? 'qwen/qwen3.8-27b'
-                      : 'Metadata fallback'}
-                  </span>
-                </div>
-              </div>
+          {/* Header matching AIChatCard */}
+          <div className="flex items-start justify-between gap-3 border-b border-border px-5 pb-3.5 pt-4 shrink-0">
+            <div className="min-w-0">
+              <h3 className="text-[16px] font-medium leading-6 text-foreground truncate">
+                AutoML Chat
+              </h3>
+              <p className="mt-0.5 text-[12.5px] leading-5 text-muted-foreground truncate">
+                {status?.groq_configured
+                  ? `${status.groq_model ?? status.reasoning_engine ?? 'qwen/qwen3.8-27b'} · ${status.knowledge_base_size} KB`
+                  : 'Metadata fallback ready'}
+              </p>
             </div>
-            <div className="flex items-center gap-0.5 shrink-0">
-              <button
+            <div className="flex items-center gap-1.5 shrink-0">
+              <motion.button
                 type="button"
-                onClick={handleClear}
-                style={{ color: palette.muted }}
-                className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                onClick={() => {
+                  setSpins((count) => count + 1);
+                  setUserActive(false);
+                  handleClear();
+                }}
+                whileTap={{ scale: 0.9 }}
                 aria-label="Clear chat"
-                title="Clear chat"
+                title="Reset conversation"
+                className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[18px] border border-border bg-white text-muted-foreground transition-colors hover:text-foreground dark:bg-neutral-950"
               >
-                <Trash2 size={14} />
-              </button>
-              <button
+                <motion.span
+                  animate={{ rotate: spins * 360 }}
+                  transition={{ type: 'spring', bounce: 0.2, duration: 0.7 }}
+                  className="flex"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                </motion.span>
+              </motion.button>
+              <motion.button
                 type="button"
                 onClick={() => setOpen(false)}
-                style={{ color: palette.muted }}
-                className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                whileTap={{ scale: 0.9 }}
                 aria-label="Close panel"
+                className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[18px] border border-border bg-white text-muted-foreground transition-colors hover:text-foreground dark:bg-neutral-950"
               >
-                <X size={15} />
-              </button>
+                <X className="h-3.5 w-3.5" />
+              </motion.button>
             </div>
           </div>
 
-          {/* Crisp Segmented Context Bar */}
-          <div
-            style={{
-              background: isDark ? '#1d1c19' : '#f7f6f3',
-              borderColor: palette.border,
-            }}
-            className="px-4 py-2.5 border-b shrink-0 space-y-2"
-          >
+          {/* Minimal Dataset & Target Bar */}
+          {showContext && (
+          <div className="px-5 py-2.5 border-b border-border/70 shrink-0">
             <div className="grid grid-cols-2 gap-2">
               <div className="min-w-0">
                 <label
                   htmlFor="ai-ds"
-                  style={{ color: palette.muted }}
-                  className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider mb-1"
+                  className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-1"
                 >
                   <Database size={10} /> Dataset
                 </label>
@@ -630,12 +637,7 @@ export const AIAssistantWidget: React.FC = () => {
                   aria-label="Dataset"
                   value={activeDatasetId ?? ''}
                   onChange={(e) => setActiveDataset(e.target.value || null)}
-                  style={{
-                    backgroundColor: palette.background,
-                    color: palette.color,
-                    borderColor: palette.border,
-                  }}
-                  className="w-full h-8 pl-2.5 pr-8 rounded-lg border text-[11.5px] font-medium cursor-pointer focus:outline-none"
+                  className="w-full h-8 pl-2.5 pr-8 rounded-[12px] border border-border bg-neutral-50 dark:bg-neutral-900 text-foreground text-[11.5px] font-medium cursor-pointer focus:outline-none"
                 >
                   <option value="">Select dataset…</option>
                   {datasets.map((d) => {
@@ -651,8 +653,7 @@ export const AIAssistantWidget: React.FC = () => {
               <div className="min-w-0">
                 <label
                   htmlFor="ai-target"
-                  style={{ color: palette.muted }}
-                  className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider mb-1"
+                  className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-1"
                 >
                   <Target size={10} /> Target
                 </label>
@@ -661,12 +662,7 @@ export const AIAssistantWidget: React.FC = () => {
                   aria-label="Target Column"
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
-                  style={{
-                    backgroundColor: palette.background,
-                    color: palette.color,
-                    borderColor: palette.border,
-                  }}
-                  className="w-full h-8 pl-2.5 pr-8 rounded-lg border text-[11.5px] font-medium cursor-pointer focus:outline-none"
+                  className="w-full h-8 pl-2.5 pr-8 rounded-[12px] border border-border bg-neutral-50 dark:bg-neutral-900 text-foreground text-[11.5px] font-medium cursor-pointer focus:outline-none"
                 >
                   <option value="">Auto-detect</option>
                   {columns.map((c) => (
@@ -677,14 +673,8 @@ export const AIAssistantWidget: React.FC = () => {
                 </select>
               </div>
             </div>
-            <div
-              style={{ color: palette.muted }}
-              className="flex items-center justify-between text-[10.5px]"
-            >
-              <span>{status ? `${status.knowledge_base_size} KB datasets indexed` : 'Ready'}</span>
-              <span>Full metadata context enabled</span>
-            </div>
           </div>
+          )}
 
           {/* Scrollable Message Stream */}
           <div className="relative flex-1 min-h-0">
@@ -694,10 +684,37 @@ export const AIAssistantWidget: React.FC = () => {
             onWheel={handleWheelScroll}
             onTouchMove={handleTouchMove}
             data-testid="ai-chat-scroll"
-            className="h-full overflow-y-auto px-4 py-3 space-y-3"
+            className="h-full overflow-y-auto px-5 py-4 space-y-3"
           >
+            {!hasConversation ? (
+              <div className="flex h-full flex-col items-center justify-center px-4 py-8 text-center">
+                <motion.div
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                  className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-neutral-100 dark:bg-neutral-900"
+                >
+                  <MessageCircleDashed className="h-5 w-5 text-foreground" />
+                </motion.div>
+                <motion.p
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.1, ease: 'easeOut' }}
+                  className="mt-4 text-[18px] font-medium leading-7 tracking-[-0.45px] text-foreground"
+                >
+                  Ready to analyze
+                </motion.p>
+                <motion.p
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.18, ease: 'easeOut' }}
+                  className="mt-1.5 max-w-[230px] text-[13.5px] leading-[21px] text-muted-foreground"
+                >
+                  What are we working on today? Pick a dataset or press send to start a new conversation.
+                </motion.p>
+              </div>
+            ) : (
             <BubbleGroup speed="fast" className="gap-2.5">
-              {messages.map((m) => {
+              {messages.filter((m) => m.id !== 'welcome').map((m) => {
                 const isMsgStreaming = streamingMsgId === m.id;
                 const isHighlighted = highlightedMsgId === m.id;
                 return (
@@ -878,6 +895,7 @@ export const AIAssistantWidget: React.FC = () => {
                 );
               })}
             </BubbleGroup>
+            )}
 
             {runStatus !== 'idle' && (
               <div ref={cardWrapRef} className="w-full pt-0.5 flex justify-start">
@@ -962,27 +980,16 @@ export const AIAssistantWidget: React.FC = () => {
           )}
           </div>
 
-          {/* Quick Prompt Pills & Composer */}
-          <div
-            style={{
-              background: isDark ? '#1d1c19' : '#f7f6f3',
-              borderColor: palette.border,
-            }}
-            className="px-4 py-3 border-t space-y-2.5 shrink-0"
-          >
+          {/* Quick Prompts & AIChatCard Composer Tray */}
+          <div className="px-5 pb-4 pt-2 space-y-2.5 shrink-0">
             <div className="flex flex-wrap gap-1.5">
               {QUICK_PROMPTS.map((q) => (
                 <button
                   key={q}
                   type="button"
-                  disabled={loading || streamingMsgId !== null}
+                  disabled={isBusy}
                   onClick={() => void sendPrompt(q)}
-                  style={{
-                    background: palette.background,
-                    color: palette.color,
-                    borderColor: palette.border,
-                  }}
-                  className="h-7 px-2.5 rounded-lg border text-[11px] font-medium hover:opacity-80 active:scale-95 transition-all disabled:opacity-45"
+                  className="h-7 px-2.5 rounded-full border border-border bg-white dark:bg-neutral-950 text-foreground text-[11px] font-medium hover:bg-neutral-50 dark:hover:bg-neutral-900 active:scale-95 transition-all disabled:opacity-45"
                 >
                   {q}
                 </button>
@@ -992,39 +999,100 @@ export const AIAssistantWidget: React.FC = () => {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                void sendPrompt(draft);
+                void sendPrompt(activeDraft);
               }}
-              style={{
-                background: palette.background,
-                borderColor: palette.border,
-              }}
-              className="flex items-center gap-1.5 rounded-xl border p-1 pl-3"
+              className="rounded-[18px] bg-neutral-200/50 p-3 transition-colors focus-within:bg-neutral-200/70 dark:bg-neutral-800/50 dark:focus-within:bg-neutral-800/70"
             >
-              <input
-                type="text"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Ask about this dataset…"
-                aria-label="Ask AI Assistant"
-                disabled={loading || streamingMsgId !== null}
-                style={{ color: palette.color }}
-                className="flex-1 bg-transparent border-0 p-0 text-[12.5px] font-medium placeholder:opacity-55 focus:outline-none focus:ring-0 focus:shadow-none"
-              />
-              <button
-                type="submit"
-                disabled={!draft.trim() || loading || streamingMsgId !== null}
-                aria-label="Send message"
-                style={{
-                  background: palette.accent,
-                  color: palette.accentText,
-                }}
-                className="h-8 w-8 shrink-0 rounded-lg flex items-center justify-center active:scale-95 transition-transform disabled:opacity-35"
-              >
-                <Send size={13} />
-              </button>
+              {userActive || hasConversation || isBusy || draft ? (
+                <textarea
+                  ref={textareaRef}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      void sendPrompt(draft);
+                    }
+                  }}
+                  placeholder="Ask anything about this dataset…"
+                  aria-label="Ask AI Assistant"
+                  disabled={isBusy}
+                  rows={2}
+                  className="w-full resize-none bg-transparent border-0 p-0 text-[13.5px] leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus:shadow-none"
+                />
+              ) : (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={takeOverComposer}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      takeOverComposer();
+                    }
+                  }}
+                  aria-label="Ask AI Assistant"
+                  className="min-h-10 w-full cursor-text text-left text-[13.5px] leading-5 text-foreground"
+                >
+                  {typedPrompt}
+                  <motion.span
+                    aria-hidden
+                    className="ml-px inline-block h-3.5 w-px bg-foreground align-middle"
+                    animate={{ opacity: [1, 1, 0, 0] }}
+                    transition={{
+                      duration: 1,
+                      repeat: Infinity,
+                      times: [0, 0.5, 0.5, 1],
+                    }}
+                  />
+                  {!typedPrompt ? (
+                    <span className="text-muted-foreground">Ask anything about this dataset…</span>
+                  ) : null}
+                </div>
+              )}
+              <div className="mt-2 flex items-center justify-between">
+                <motion.button
+                  type="button"
+                  onClick={() => setShowContext((prev) => !prev)}
+                  whileHover={{ rotate: 90 }}
+                  whileTap={{ scale: 0.88 }}
+                  transition={{ type: 'spring', bounce: 0.4, duration: 0.4 }}
+                  aria-label="Toggle dataset options"
+                  title="Dataset & target options"
+                  className="flex h-[30px] w-[30px] items-center justify-center rounded-[18px] border border-border bg-white text-foreground dark:bg-neutral-950"
+                >
+                  <Plus className="h-4 w-4" />
+                </motion.button>
+                <motion.button
+                  type="submit"
+                  disabled={!activeDraft.trim() || isBusy}
+                  whileHover={{
+                    scale: 1.08,
+                    transition: { type: 'spring', bounce: 0.5, duration: 0.4 },
+                  }}
+                  whileTap={{
+                    scale: 0.88,
+                    transition: { type: 'spring', bounce: 0.5, duration: 0.4 },
+                  }}
+                  animate={
+                    typePhase === 'holding' && !userActive && !hasConversation
+                      ? { scale: [1, 1.14, 1] }
+                      : { scale: 1 }
+                  }
+                  transition={{
+                    duration: 0.5,
+                    ease: 'easeInOut',
+                    times: [0, 0.35, 1],
+                  }}
+                  aria-label="Send message"
+                  className="group flex h-[30px] w-[30px] items-center justify-center rounded-[18px] bg-black text-white disabled:opacity-35 dark:bg-white dark:text-neutral-950"
+                >
+                  <ArrowUp className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-px" />
+                </motion.button>
+              </div>
             </form>
           </div>
-        </aside>
+        </motion.aside>
       )}
     </>
   );

@@ -1,11 +1,15 @@
-import { Check, Loader2, ShieldAlert, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { Check, Loader2, ShieldCheck, X } from 'lucide-react';
 import { useCanvasAssistStore } from '../../../../core/store/useCanvasAssistStore';
 
 /**
- * Inline permission-gated AI Assist runner inside Preview Results → Issues.
- * Asks explicit Allow / Not now permission before executing each canvas action.
+ * Inline permission-gated AI Assist approval card styled in the exact same
+ * crisp AIChatCard language (rounded-[24px] surface, soft multi-layer shadow,
+ * bordered header, rounded-[18px] inner action tray, solid dark primary pill).
  */
 export function CanvasAssistCard() {
+  const cardRef = useRef<HTMLElement | null>(null);
   const status = useCanvasAssistStore((s) => s.status);
   const summary = useCanvasAssistStore((s) => s.summary);
   const provider = useCanvasAssistStore((s) => s.provider);
@@ -18,147 +22,157 @@ export function CanvasAssistCard() {
   const skipCurrent = useCanvasAssistStore((s) => s.skipCurrent);
   const reset = useCanvasAssistStore((s) => s.reset);
 
+  useEffect(() => {
+    if (status !== 'idle') {
+      cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [status, currentIndex]);
+
   if (status === 'idle') return null;
 
   const currentAction = status === 'asking' ? actions[currentIndex] : undefined;
   const appliedCount = log.filter((e) => e.decision === 'applied').length;
   const skippedCount = log.filter((e) => e.decision === 'skipped').length;
 
+  const heading =
+    status === 'analyzing'
+      ? `Analyzing ${activeIssueLabel}`
+      : status === 'asking'
+        ? `Approval needed · ${currentIndex + 1} of ${actions.length}`
+        : status === 'done'
+          ? `Done · ${appliedCount} applied${skippedCount ? `, ${skippedCount} skipped` : ''}`
+          : 'Could not prepare fix';
+
+  const subtitle =
+    status === 'error'
+      ? error || 'Something went wrong while preparing canvas actions.'
+      : summary || 'Review each action before applying it to your canvas.';
+
   return (
-    <section
+    <motion.section
+      ref={cardRef}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
       aria-label="AI Assist"
-      className={`m-3 rounded-xl border p-3 text-sm shadow-sm transition-colors ${
-        status === 'asking'
-          ? 'border-amber-200 bg-amber-50/70 dark:border-amber-800/70 dark:bg-amber-950/25'
-          : status === 'done'
-            ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-800/70 dark:bg-emerald-950/25'
-            : status === 'error'
-              ? 'border-red-200 bg-red-50/70 dark:border-red-800/70 dark:bg-red-950/25'
-              : 'border-border bg-card'
-      }`}
+      className="m-3 rounded-[24px] bg-white shadow-[0_0_16.4px_1px_rgba(10,10,10,0.05),0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_1px_3px_0_rgba(0,0,0,0.5)] overflow-hidden"
     >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          {status === 'analyzing' ? (
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden="true" />
-          ) : status === 'asking' ? (
-            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-          ) : status === 'done' ? (
-            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
-              <Check className="h-2.5 w-2.5" aria-hidden="true" />
-            </span>
-          ) : (
-            <Sparkles className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
-          )}
+      {/* Header matching AIChatCard */}
+      <div className="flex items-start justify-between gap-4 border-b border-border px-5 pb-3.5 pt-4">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-neutral-100 text-foreground dark:bg-neutral-900">
+            {status === 'analyzing' ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : status === 'done' ? (
+              <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            ) : (
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            )}
+          </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[12.5px] font-semibold text-foreground">
-                {status === 'analyzing'
-                  ? `AI Assist · Analyzing ${activeIssueLabel}`
-                  : status === 'asking'
-                    ? `Permission required · ${currentIndex + 1} of ${actions.length}`
-                    : status === 'done'
-                      ? `Finished · ${appliedCount} applied${skippedCount ? `, ${skippedCount} skipped` : ''}`
-                      : 'AI Assist failed'}
-              </span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-[15px] font-medium leading-6 text-foreground tracking-[-0.01em]">
+                {heading}
+              </h3>
               {provider && (
-                <span className="rounded-full border border-border bg-background/80 px-1.5 py-0.5 text-[9.5px] font-medium text-muted-foreground">
-                  {provider === 'groq' ? 'Groq' : 'Fallback'}
+                <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground dark:bg-neutral-900">
+                  {provider === 'groq' ? 'Groq' : 'Rules'}
                 </span>
               )}
             </div>
-            {summary && status !== 'error' && (
-              <p className="mt-0.5 text-[11.5px] text-muted-foreground">{summary}</p>
-            )}
+            <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{subtitle}</p>
           </div>
         </div>
-        <button
+        <motion.button
           type="button"
           onClick={reset}
+          whileTap={{ scale: 0.9 }}
           aria-label="Close AI Assist"
-          className="h-6 w-6 rounded-md flex items-center justify-center text-muted-foreground hover:bg-black/5 dark:hover:bg-white/10 shrink-0"
+          className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[18px] border border-border bg-white text-muted-foreground transition-colors hover:text-foreground dark:bg-neutral-950"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        </motion.button>
       </div>
 
-      {/* Completed action log */}
-      {log.length > 0 && (
-        <ul className="mt-2.5 space-y-1 border-t border-border/60 pt-2">
-          {log.map((entry) => (
-            <li
-              key={entry.action.action_id}
-              className="flex items-center justify-between gap-2 text-[11.5px]"
-            >
-              <span className="flex items-center gap-1.5 min-w-0 text-foreground/90">
-                {entry.decision === 'applied' ? (
-                  <Check className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                ) : (
-                  <X className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                )}
-                <span className="truncate">{entry.action.title}</span>
-              </span>
-              <span className="shrink-0 text-[10.5px] text-muted-foreground capitalize">
-                {entry.decision}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Body */}
+      <div className="px-5 py-4 space-y-3">
+        {/* Completed action log */}
+        {log.length > 0 && (
+          <ul className="space-y-1.5">
+            {log.map((entry) => (
+              <li
+                key={entry.action.action_id}
+                className="flex items-center justify-between gap-2 rounded-[12px] bg-neutral-100/70 px-3 py-2 text-[12.5px] dark:bg-neutral-900/70"
+              >
+                <span className="flex items-center gap-2 min-w-0 text-foreground">
+                  {entry.decision === 'applied' ? (
+                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  ) : (
+                    <X className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  )}
+                  <span className="truncate font-medium">{entry.action.title}</span>
+                </span>
+                <span className="shrink-0 text-[11px] font-medium text-muted-foreground capitalize">
+                  {entry.decision}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {/* Current action asking permission */}
-      {currentAction && (
-        <div className="mt-2.5 rounded-lg border border-amber-200/80 bg-white/90 p-2.5 dark:border-amber-800/60 dark:bg-slate-900/80">
-          <p className="text-[12.5px] font-semibold text-foreground">{currentAction.question}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted-foreground leading-snug">
-            {currentAction.reason}
-          </p>
-          {currentAction.preview_lines.length > 0 && (
-            <div className="mt-2 rounded-md border border-border/80 bg-muted/40 px-2.5 py-1.5 font-mono text-[10.5px] text-foreground/90 space-y-0.5 break-words">
-              {currentAction.preview_lines.map((line) => (
-                <div key={line}>{line}</div>
-              ))}
+        {/* Active approval tray matching AIChatCard composer tray */}
+        {currentAction && (
+          <div className="rounded-[18px] bg-neutral-200/50 p-4 dark:bg-neutral-800/50">
+            <p className="text-[14px] font-medium leading-5 tracking-[-0.01em] text-foreground">
+              {currentAction.question}
+            </p>
+            <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
+              {currentAction.reason}
+            </p>
+            {currentAction.preview_lines.length > 0 && (
+              <div className="mt-3 rounded-[12px] bg-white px-3 py-2 font-mono text-[11.5px] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:bg-neutral-950 space-y-0.5 break-words">
+                {currentAction.preview_lines.map((line) => (
+                  <div key={line}>{line}</div>
+                ))}
+              </div>
+            )}
+            <div className="mt-3.5 flex items-center justify-end gap-2">
+              <motion.button
+                type="button"
+                onClick={skipCurrent}
+                whileTap={{ scale: 0.94 }}
+                className="inline-flex h-[32px] items-center justify-center rounded-[18px] border border-border bg-white px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-neutral-50 dark:bg-neutral-950 dark:hover:bg-neutral-900"
+              >
+                Not now
+              </motion.button>
+              <motion.button
+                type="button"
+                onClick={allowCurrent}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.94 }}
+                className="inline-flex h-[32px] items-center justify-center gap-1.5 rounded-[18px] bg-black px-4 text-[12.5px] font-medium text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-neutral-950"
+              >
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                Allow
+              </motion.button>
             </div>
-          )}
-          <div className="mt-2.5 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={allowCurrent}
-              className="inline-flex items-center gap-1 h-7 px-3 rounded-lg bg-foreground text-background text-[11.5px] font-semibold hover:opacity-90 transition-opacity"
-            >
-              <Check className="h-3 w-3" aria-hidden="true" />
-              Allow
-            </button>
-            <button
-              type="button"
-              onClick={skipCurrent}
-              className="inline-flex items-center gap-1 h-7 px-3 rounded-lg border border-border bg-background text-foreground text-[11.5px] font-medium hover:bg-muted transition-colors"
-            >
-              <X className="h-3 w-3" aria-hidden="true" />
-              Not now
-            </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Error */}
-      {status === 'error' && error && (
-        <p className="mt-2 text-[12px] text-red-700 dark:text-red-300">{error}</p>
-      )}
-
-      {/* Done footer */}
-      {status === 'done' && (
-        <div className="mt-2.5 flex justify-end">
-          <button
-            type="button"
-            onClick={reset}
-            className="h-7 px-3 rounded-lg bg-foreground text-background text-[11.5px] font-semibold hover:opacity-90 transition-opacity"
-          >
-            Done
-          </button>
-        </div>
-      )}
-    </section>
+        {/* Done footer */}
+        {status === 'done' && (
+          <div className="flex justify-end">
+            <motion.button
+              type="button"
+              onClick={reset}
+              whileTap={{ scale: 0.94 }}
+              className="inline-flex h-[32px] items-center justify-center rounded-[18px] bg-black px-4 text-[12.5px] font-medium text-white hover:opacity-90 dark:bg-white dark:text-neutral-950"
+            >
+              Done
+            </motion.button>
+          </div>
+        )}
+      </div>
+    </motion.section>
   );
 }
