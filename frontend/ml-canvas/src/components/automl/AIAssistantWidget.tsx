@@ -538,8 +538,10 @@ export const AIAssistantWidget: React.FC = () => {
   const hasConversation = messages.some((m) => m.id !== 'welcome') || runStatus !== 'idle';
   const isBusy = loading || streamingMsgId !== null;
   const { text: typedPrompt, phase: typePhase } = useTypewriter(COMPOSER_PROMPTS, {
-    typeMs: 42,
-    deleteMs: 14,
+    charsPerTick: 3,
+    deleteCharsPerTick: 4,
+    typeMs: 18,
+    deleteMs: 12,
     holdMs: 3000,
     gapMs: 700,
     enabled: open && !userActive && !draft && !hasConversation && !isBusy,
@@ -1035,15 +1037,9 @@ export const AIAssistantWidget: React.FC = () => {
                   className="min-h-10 w-full cursor-text text-left text-[13.5px] leading-5 text-foreground"
                 >
                   {typedPrompt}
-                  <motion.span
-                    aria-hidden
-                    className="ml-px inline-block h-3.5 w-px bg-foreground align-middle"
-                    animate={{ opacity: [1, 1, 0, 0] }}
-                    transition={{
-                      duration: 1,
-                      repeat: Infinity,
-                      times: [0, 0.5, 0.5, 1],
-                    }}
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-3.5 w-1.5 ml-0.5 align-middle rounded-[1px] bg-current opacity-60 animate-pulse"
                   />
                   {!typedPrompt ? (
                     <span className="text-muted-foreground">Ask anything about this dataset…</span>

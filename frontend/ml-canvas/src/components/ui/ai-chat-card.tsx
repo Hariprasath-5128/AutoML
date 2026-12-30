@@ -51,10 +51,12 @@ export function AIChatCard({
   const [spins, setSpins] = React.useState(0);
 
   const { text: typedMessage, phase } = useTypewriter(prompts, {
-    typeMs: 48,
-    deleteMs: 14,
-    holdMs: 3400,
-    gapMs: 900,
+    charsPerTick: 3,
+    deleteCharsPerTick: 4,
+    typeMs: 18,
+    deleteMs: 12,
+    holdMs: 3000,
+    gapMs: 700,
     enabled: autoType && inView && !userActive,
   });
 
@@ -152,15 +154,9 @@ export function AIChatCard({
               className="min-h-10 w-full cursor-text text-left text-sm leading-5 text-foreground"
             >
               {message}
-              <motion.span
-                aria-hidden
-                className="ml-px inline-block h-3.5 w-px bg-foreground align-middle"
-                animate={{ opacity: [1, 1, 0, 0] }}
-                transition={{
-                  duration: 1,
-                  repeat: Infinity,
-                  times: [0, 0.5, 0.5, 1],
-                }}
+              <span
+                aria-hidden="true"
+                className="inline-block h-3.5 w-1.5 ml-0.5 align-middle rounded-[1px] bg-current opacity-60 animate-pulse"
               />
               {!message ? <span className="text-muted-foreground">{placeholder}</span> : null}
             </div>

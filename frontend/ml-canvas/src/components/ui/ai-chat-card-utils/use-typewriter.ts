@@ -3,6 +3,10 @@ import * as React from 'react';
 export type TypewriterPhase = 'typing' | 'holding' | 'deleting' | 'gap';
 
 export interface UseTypewriterOptions {
+  /** Characters revealed per tick while typing (matches MarkdownMessage generation flow). */
+  charsPerTick?: number;
+  /** Characters erased per tick while deleting. */
+  deleteCharsPerTick?: number;
   typeMs?: number;
   deleteMs?: number;
   holdMs?: number;
@@ -10,14 +14,16 @@ export interface UseTypewriterOptions {
   enabled?: boolean;
 }
 
-/** Loops smoothly through example prompts with typing, holding, deleting, and gap phases. */
+/** Loops smoothly through example prompts using the same chunked flow as AI text generation. */
 export function useTypewriter(
   prompts: string[],
   {
-    typeMs = 48,
-    deleteMs = 14,
-    holdMs = 3400,
-    gapMs = 900,
+    charsPerTick = 3,
+    deleteCharsPerTick = 4,
+    typeMs = 18,
+    deleteMs = 12,
+    holdMs = 3000,
+    gapMs = 700,
     enabled = true,
   }: UseTypewriterOptions = {},
 ): { text: string; phase: TypewriterPhase } {
@@ -44,7 +50,7 @@ export function useTypewriter(
     if (phase === 'typing') {
       if (text.length < current.length) {
         timeout = window.setTimeout(() => {
-          setText(current.slice(0, text.length + 1));
+          setText(current.slice(0, Math.min(current.length, text.length + charsPerTick)));
         }, typeMs);
       } else {
         timeout = window.setTimeout(() => setPhase('holding'), 0);
@@ -54,7 +60,7 @@ export function useTypewriter(
     } else if (phase === 'deleting') {
       if (text.length > 0) {
         timeout = window.setTimeout(() => {
-          setText(current.slice(0, text.length - 1));
+          setText(current.slice(0, Math.max(0, text.length - deleteCharsPerTick)));
         }, deleteMs);
       } else {
         timeout = window.setTimeout(() => setPhase('gap'), 0);
@@ -67,7 +73,7 @@ export function useTypewriter(
     }
 
     return () => window.clearTimeout(timeout);
-  }, [enabled, prompts, promptIndex, text, phase, typeMs, deleteMs, holdMs, gapMs]);
+  }, [enabled, prompts, promptIndex, text, phase, charsPerTick, deleteCharsPerTick, typeMs, deleteMs, holdMs, gapMs]);
 
   return { text, phase };
 }
