@@ -4,8 +4,10 @@ import {
   AlertTriangle,
   Bot,
   CheckCircle2,
+  Database,
   Send,
   Sparkles,
+  Target,
   Trash2,
   X,
   XCircle,
@@ -359,113 +361,145 @@ export const AIAssistantWidget: React.FC = () => {
             boxShadow: palette.shadow,
             fontFamily: RUN_FONT,
           }}
-          className="fixed bottom-20 right-5 z-40 w-[min(430px,calc(100vw-2rem))] h-[min(650px,calc(100vh-7rem))] rounded-[22px] p-2.5 flex flex-col gap-2.5 overflow-hidden antialiased"
+          className="fixed bottom-20 right-5 z-40 w-[min(430px,calc(100vw-2rem))] h-[min(650px,calc(100vh-7rem))] rounded-[20px] flex flex-col overflow-hidden antialiased"
         >
-          {/* Inset Header Capsule — exact match to RunCard header pill */}
+          {/* Minimal Clean Header Bar */}
           <div
-            style={{ background: palette.idleSurface }}
-            className="rounded-full h-10 px-3 flex items-center justify-between gap-2 shrink-0"
+            style={{ borderColor: palette.border }}
+            className="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0"
           >
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <span
-                style={{ color: palette.iconColor }}
-                className="flex items-center justify-center shrink-0"
+                style={{ background: palette.accent, color: palette.accentText }}
+                className="h-8 w-8 rounded-[10px] flex items-center justify-center shrink-0"
               >
-                <Sparkles size={14} />
+                <Sparkles size={15} />
               </span>
-              <span className="text-[13px] font-semibold tracking-[-0.01em] truncate">
-                AutoML AI Chat
-              </span>
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-semibold tracking-[-0.01em] truncate leading-tight">
+                  AutoML Assistant
+                </div>
+                <div
+                  style={{ color: palette.muted }}
+                  className="flex items-center gap-1.5 text-[10.5px] truncate mt-0.5"
+                >
+                  <span
+                    style={{
+                      background: status?.groq_configured ? palette.success : palette.askColor,
+                    }}
+                    className="h-1.5 w-1.5 rounded-full shrink-0"
+                  />
+                  <span className="truncate font-mono">
+                    {status?.groq_configured
+                      ? status.groq_model ?? status.reasoning_engine ?? 'qwen/qwen3.8-27b'
+                      : 'Metadata fallback'}
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <span
-                style={{ color: palette.muted }}
-                className="text-[11px] font-medium tabular-nums mr-1"
-              >
-                {status?.groq_configured ? 'Groq' : 'Fallback'}
-              </span>
+            <div className="flex items-center gap-0.5 shrink-0">
               <button
                 type="button"
                 onClick={handleClear}
                 style={{ color: palette.muted }}
-                className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                 aria-label="Clear chat"
                 title="Clear chat"
               >
-                <Trash2 size={13} />
+                <Trash2 size={14} />
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 style={{ color: palette.muted }}
-                className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                 aria-label="Close panel"
               >
-                <X size={14} />
+                <X size={15} />
               </button>
             </div>
           </div>
 
-          {/* Pill Context Selectors */}
-          <div className="px-1 space-y-1.5 shrink-0">
-            <div className="grid grid-cols-2 gap-1.5">
-              <select
-                id="ai-ds"
-                aria-label="Dataset"
-                value={activeDatasetId ?? ''}
-                onChange={(e) => setActiveDataset(e.target.value || null)}
-                style={{
-                  background: palette.idleSurface,
-                  color: palette.color,
-                  borderColor: palette.border,
-                }}
-                className="w-full h-8 pl-3 pr-7 rounded-full border text-[11.5px] font-medium cursor-pointer focus:outline-none"
-              >
-                <option value="">Select dataset…</option>
-                {datasets.map((d) => {
-                  const id = d.source_id || d.id;
-                  return (
-                    <option key={id} value={id}>
-                      {d.name}
+          {/* Crisp Segmented Context Bar */}
+          <div
+            style={{
+              background: isDark ? '#1d1c19' : '#f7f6f3',
+              borderColor: palette.border,
+            }}
+            className="px-4 py-2.5 border-b shrink-0 space-y-2"
+          >
+            <div className="grid grid-cols-2 gap-2">
+              <div className="min-w-0">
+                <label
+                  htmlFor="ai-ds"
+                  style={{ color: palette.muted }}
+                  className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider mb-1"
+                >
+                  <Database size={10} /> Dataset
+                </label>
+                <select
+                  id="ai-ds"
+                  aria-label="Dataset"
+                  value={activeDatasetId ?? ''}
+                  onChange={(e) => setActiveDataset(e.target.value || null)}
+                  style={{
+                    backgroundColor: palette.background,
+                    color: palette.color,
+                    borderColor: palette.border,
+                  }}
+                  className="w-full h-8 pl-2.5 pr-8 rounded-lg border text-[11.5px] font-medium cursor-pointer focus:outline-none"
+                >
+                  <option value="">Select dataset…</option>
+                  {datasets.map((d) => {
+                    const id = d.source_id || d.id;
+                    return (
+                      <option key={id} value={id}>
+                        {d.name}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div className="min-w-0">
+                <label
+                  htmlFor="ai-target"
+                  style={{ color: palette.muted }}
+                  className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider mb-1"
+                >
+                  <Target size={10} /> Target
+                </label>
+                <select
+                  id="ai-target"
+                  aria-label="Target Column"
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                  style={{
+                    backgroundColor: palette.background,
+                    color: palette.color,
+                    borderColor: palette.border,
+                  }}
+                  className="w-full h-8 pl-2.5 pr-8 rounded-lg border text-[11.5px] font-medium cursor-pointer focus:outline-none"
+                >
+                  <option value="">Auto-detect</option>
+                  {columns.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
                     </option>
-                  );
-                })}
-              </select>
-              <select
-                id="ai-target"
-                aria-label="Target Column"
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
-                style={{
-                  background: palette.idleSurface,
-                  color: palette.color,
-                  borderColor: palette.border,
-                }}
-                className="w-full h-8 pl-3 pr-7 rounded-full border text-[11.5px] font-medium cursor-pointer focus:outline-none"
-              >
-                <option value="">Target: auto</option>
-                {columns.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                  ))}
+                </select>
+              </div>
             </div>
             <div
               style={{ color: palette.muted }}
-              className="flex items-center justify-between px-2 text-[10.5px] tabular-nums"
+              className="flex items-center justify-between text-[10.5px]"
             >
-              <span>
-                {status ? `${status.knowledge_base_size} KB datasets · Full metadata` : 'Ready'}
-              </span>
-              <span className="truncate max-w-[160px]">
-                {status?.groq_model ?? status?.reasoning_engine ?? 'qwen/qwen3.8-27b'}
-              </span>
+              <span>{status ? `${status.knowledge_base_size} KB datasets indexed` : 'Ready'}</span>
+              <span>Full metadata context enabled</span>
             </div>
           </div>
 
           {/* Scrollable Message Stream */}
-          <div className="flex-1 overflow-y-auto px-1 py-1 space-y-3 min-h-0">
+          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0">
             <BubbleGroup speed="fast" className="gap-2.5">
               {messages.map((m) => (
                 <Bubble
@@ -636,8 +670,14 @@ export const AIAssistantWidget: React.FC = () => {
             <div ref={chatEndRef} />
           </div>
 
-          {/* Quick Prompt Pills & Inset Composer Capsule */}
-          <div className="px-1 pt-1 space-y-2 shrink-0">
+          {/* Quick Prompt Pills & Composer */}
+          <div
+            style={{
+              background: isDark ? '#1d1c19' : '#f7f6f3',
+              borderColor: palette.border,
+            }}
+            className="px-4 py-3 border-t space-y-2.5 shrink-0"
+          >
             <div className="flex flex-wrap gap-1.5">
               {QUICK_PROMPTS.map((q) => (
                 <button
@@ -646,10 +686,11 @@ export const AIAssistantWidget: React.FC = () => {
                   disabled={loading}
                   onClick={() => void sendPrompt(q)}
                   style={{
-                    background: palette.idleSurface,
+                    background: palette.background,
                     color: palette.color,
+                    borderColor: palette.border,
                   }}
-                  className="h-7 px-3 rounded-full text-[11px] font-medium hover:opacity-80 active:scale-95 transition-all disabled:opacity-45"
+                  className="h-7 px-2.5 rounded-lg border text-[11px] font-medium hover:opacity-80 active:scale-95 transition-all disabled:opacity-45"
                 >
                   {q}
                 </button>
@@ -662,10 +703,10 @@ export const AIAssistantWidget: React.FC = () => {
                 void sendPrompt(draft);
               }}
               style={{
-                background: palette.idleSurface,
+                background: palette.background,
                 borderColor: palette.border,
               }}
-              className="flex items-center gap-1.5 rounded-full border p-1 pl-3.5"
+              className="flex items-center gap-1.5 rounded-xl border p-1 pl-3"
             >
               <input
                 type="text"
@@ -685,7 +726,7 @@ export const AIAssistantWidget: React.FC = () => {
                   background: palette.accent,
                   color: palette.accentText,
                 }}
-                className="h-8 w-8 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition-transform disabled:opacity-35"
+                className="h-8 w-8 shrink-0 rounded-lg flex items-center justify-center active:scale-95 transition-transform disabled:opacity-35"
               >
                 <Send size={13} />
               </button>
