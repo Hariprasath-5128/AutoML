@@ -19,6 +19,7 @@ import {
 import { Dataset } from '../../core/types/api';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
 import { PageHeader } from '../../components/automl/PageHeader';
+import { DatasetSummaryVisuals } from '../../components/automl/DatasetSummaryVisuals';
 import { PythonCodeBlock } from '../../components/automl/PythonCodeBlock';
 import { generateTrainingCode } from '../../components/automl/trainingCode';
 import { TypewriterText } from '@/components/ui/typewriter-text';
@@ -208,43 +209,13 @@ export const ModelRecommendationsPage: React.FC = () => {
       </div>
 
       {(summary || profile) && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
-          {[
-            {
-              label: 'Rows',
-              value: (summary?.rows ?? profile?.metrics.row_count ?? 0).toLocaleString(),
-            },
-            {
-              label: 'Features',
-              value: String(summary?.columns ?? profile?.metrics.column_count ?? 0),
-            },
-            {
-              label: 'Missing',
-              value: `${summary?.missing_pct ?? profile?.metrics.missing_percentage ?? 0}%`,
-            },
-            {
-              label: 'Duplicates',
-              value: String(summary?.duplicate_rows ?? '—'),
-            },
-            {
-              label: 'Outlier Cols',
-              value: String(summary?.outlier_cols ?? '—'),
-            },
-            {
-              label: 'Task',
-              value: detectedTask.charAt(0).toUpperCase() + detectedTask.slice(1),
-            },
-          ].map((stat) => (
-            <div key={stat.label} className="rounded-lg border border-border bg-card px-4 py-3">
-              <div className="text-[11px] text-muted-foreground uppercase tracking-wide">
-                {stat.label}
-              </div>
-              <div className="text-lg font-semibold font-mono text-foreground mt-0.5">
-                {stat.value}
-              </div>
-            </div>
-          ))}
-        </div>
+        <DatasetSummaryVisuals
+          summary={summary}
+          meta={recData?.meta_features}
+          profile={profile}
+          candidates={recData?.candidates}
+          taskType={detectedTask}
+        />
       )}
 
       {recData && (
