@@ -2,7 +2,7 @@
 # Does not imply that AutoML nodes already support Spark execution.
 # Kept separate from base/backend dependencies and Databricks Runtime.
 -e ./automl-core[spark]
-pyspark==4.0.3
+pyspark==4.3.0
 pytest>=9.0.0,<10.0.0
 pytest-cov>=4.1.0,<8.0.0
 # Root pytest configuration declares asyncio_mode.
