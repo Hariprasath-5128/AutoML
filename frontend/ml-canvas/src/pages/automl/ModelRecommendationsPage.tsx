@@ -25,8 +25,9 @@ import { generateTrainingCode } from '../../components/automl/trainingCode';
 /** Dynamic, dataset-driven model recommendations powered by real metadata + Gower KNN + Groq AI. */
 export const ModelRecommendationsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { activeDatasetId, setActiveDataset } = useWorkspaceStore();
+  const { setActiveDataset } = useWorkspaceStore();
 
+  const [selectedDatasetId, setSelectedDatasetId] = useState<string>('');
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [profile, setProfile] = useState<DatasetProfile | null>(null);
   const [target, setTarget] = useState('');
@@ -38,24 +39,21 @@ export const ModelRecommendationsPage: React.FC = () => {
 
   useEffect(() => {
     DatasetService.getUsable()
-      .then((list) => {
-        setDatasets(list);
-        if (!activeDatasetId && list[0]) {
-          setActiveDataset(list[0].source_id || list[0].id);
-        }
-      })
+      .then((list) => setDatasets(list))
       .catch(() => undefined);
-  }, [activeDatasetId, setActiveDataset]);
+  }, []);
 
   useEffect(() => {
-    if (!activeDatasetId) {
+    if (!selectedDatasetId) {
       setProfile(null);
       setTarget('');
       setRecData(null);
       setExpandedModel(null);
       return;
     }
-    DatasetService.getProfile(activeDatasetId)
+    const matched = datasets.find((d) => (d.source_id || d.id) === selectedDatasetId);
+    const profileKey = matched?.id || selectedDatasetId;
+    DatasetService.getProfile(profileKey)
       .then((p) => {
         setProfile(p);
         const lastCol = p.columns[p.columns.length - 1]?.name ?? '';
@@ -65,16 +63,16 @@ export const ModelRecommendationsPage: React.FC = () => {
         setProfile(null);
         setTarget('');
       });
-  }, [activeDatasetId]);
+  }, [selectedDatasetId, datasets]);
 
   const fetchRecommendations = useCallback(async () => {
-    if (!activeDatasetId) return;
+    if (!selectedDatasetId) return;
     setLoading(true);
     setError(null);
     setExpandedModel(null);
     try {
       const resp = await RecommendationService.recommendModels({
-        dataset_id: activeDatasetId,
+        dataset_id: selectedDatasetId,
         target_column: target || undefined,
         task_type: taskOverride === 'auto' ? undefined : taskOverride,
       });
@@ -85,28 +83,29 @@ export const ModelRecommendationsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeDatasetId, target, taskOverride]);
+  }, [selectedDatasetId, target, taskOverride]);
 
   useEffect(() => {
-    if (!activeDatasetId) return;
+    if (!selectedDatasetId) return;
     void fetchRecommendations();
-  }, [activeDatasetId, target, taskOverride, fetchRecommendations]);
+  }, [selectedDatasetId, target, taskOverride, fetchRecommendations]);
 
   const summary = recData?.dataset_summary;
   const detectedTask: 'classification' | 'regression' =
     summary?.task_type === 'regression' || taskOverride === 'regression'
       ? 'regression'
       : 'classification';
-  const activeDataset = datasets.find((d) => (d.source_id || d.id) === activeDatasetId);
+  const activeDataset = datasets.find((d) => (d.source_id || d.id) === selectedDatasetId);
   const imbalanced = Boolean(
     summary?.class_imbalance_ratio && summary.class_imbalance_ratio >= 2.0,
   );
 
   const handleTrainWithModel = (candidate: ModelCandidate) => {
+    setActiveDataset(selectedDatasetId || null);
     navigate('/models/train', {
       state: {
-        datasetId: activeDatasetId,
-        datasetName: summary?.name ?? activeDataset?.name ?? activeDatasetId,
+        datasetId: selectedDatasetId,
+        datasetName: summary?.name ?? activeDataset?.name ?? selectedDatasetId,
         targetColumn: target || summary?.target_column || '',
         taskType: detectedTask,
         modelName: candidate.name,
@@ -126,7 +125,7 @@ export const ModelRecommendationsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => void fetchRecommendations()}
-              disabled={!activeDatasetId || loading}
+              disabled={!selectedDatasetId || loading}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-border bg-card text-foreground text-sm font-medium hover:bg-muted disabled:opacity-50"
             >
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -150,8 +149,13 @@ export const ModelRecommendationsPage: React.FC = () => {
           </label>
           <select
             id="rec-ds"
-            value={activeDatasetId ?? ''}
-            onChange={(e) => setActiveDataset(e.target.value || null)}
+            value={selectedDatasetId}
+            onChange={(e) => {
+              const id = e.target.value;
+              setSelectedDatasetId(id);
+              setError(null);
+              if (id) setActiveDataset(id);
+            }}
             className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
           >
             <option value="">Select dataset…</option>
@@ -259,7 +263,7 @@ export const ModelRecommendationsPage: React.FC = () => {
       )}
 
       <div className="rounded-lg border border-border bg-card overflow-x-auto">
-        {!activeDatasetId ? (
+        {!selectedDatasetId ? (
           <div className="p-12 text-center space-y-2">
             <Database size={26} className="mx-auto text-muted-foreground/60" />
             <p className="text-sm font-medium text-foreground">
@@ -294,7 +298,7 @@ export const ModelRecommendationsPage: React.FC = () => {
                 const isExpanded = expandedModel === c.name;
                 const code = generateTrainingCode({
                   datasetName: summary?.name ?? activeDataset?.name,
-                  datasetId: activeDatasetId,
+                  datasetId: selectedDatasetId,
                   targetColumn: target || summary?.target_column,
                   taskType: detectedTask,
                   modelName: c.name,
