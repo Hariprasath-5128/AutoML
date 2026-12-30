@@ -135,6 +135,7 @@ export const AIAssistantWidget: React.FC = () => {
   const [runSteps, setRunSteps] = useState<RunCardStep[]>(ANALYSIS_STEPS);
   const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [runResult, setRunResult] = useState('');
+  const [runKey, setRunKey] = useState(0);
   const runIdRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
   const runStatusRef = useRef<RunCardStatus>('idle');
@@ -147,6 +148,9 @@ export const AIAssistantWidget: React.FC = () => {
   const highlightTimerRef = useRef<number | null>(null);
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
   const autoScrollRef = useRef(true);
+  const programmaticScrollRef = useRef(false);
+  const programmaticTimerRef = useRef<number | null>(null);
+  const lastScrollTopRef = useRef(0);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
   const cardWrapRef = useRef<HTMLDivElement | null>(null);
@@ -158,8 +162,30 @@ export const AIAssistantWidget: React.FC = () => {
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
       }
+      if (programmaticTimerRef.current !== null) {
+        window.clearTimeout(programmaticTimerRef.current);
+      }
     };
   }, []);
+
+  const clearProgrammaticScroll = () => {
+    programmaticScrollRef.current = false;
+    if (programmaticTimerRef.current !== null) {
+      window.clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = null;
+    }
+  };
+
+  const markProgrammaticScroll = (durationMs: number) => {
+    programmaticScrollRef.current = true;
+    if (programmaticTimerRef.current !== null) {
+      window.clearTimeout(programmaticTimerRef.current);
+    }
+    programmaticTimerRef.current = window.setTimeout(() => {
+      programmaticScrollRef.current = false;
+      programmaticTimerRef.current = null;
+    }, durationMs);
+  };
 
   const isNearBottom = (el: HTMLElement, threshold = 56) =>
     el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
@@ -167,24 +193,43 @@ export const AIAssistantWidget: React.FC = () => {
   const scrollToBottom = (behavior: ScrollBehavior = 'auto') => {
     const el = scrollContainerRef.current;
     if (!el) return;
+    markProgrammaticScroll(behavior === 'smooth' ? 550 : 80);
     if (behavior === 'smooth' && typeof el.scrollTo === 'function') {
       el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     } else {
       el.scrollTop = el.scrollHeight;
+      lastScrollTopRef.current = el.scrollTop;
     }
   };
 
   const handleChatScroll = () => {
     const el = scrollContainerRef.current;
     if (!el) return;
+    const currentTop = el.scrollTop;
+    const prevTop = lastScrollTopRef.current;
+    lastScrollTopRef.current = currentTop;
+
     const atBottom = isNearBottom(el);
-    autoScrollRef.current = atBottom;
-    setShowScrollBottom((prev) => (prev === !atBottom ? prev : !atBottom));
+    if (atBottom) {
+      clearProgrammaticScroll();
+      autoScrollRef.current = true;
+      setShowScrollBottom((prev) => (prev ? false : prev));
+      return;
+    }
+
+    // Ignore intermediate scroll events fired by an active Follow stream / auto-scroll animation.
+    if (programmaticScrollRef.current) return;
+
+    if (currentTop < prevTop - 1 || !atBottom) {
+      autoScrollRef.current = false;
+      setShowScrollBottom((prev) => (prev ? prev : true));
+    }
   };
 
   const handleWheelScroll = (e: React.WheelEvent<HTMLDivElement>) => {
     // Immediately release auto-scroll on upward wheel intent so streaming never fights the user.
     if (e.deltaY < 0) {
+      clearProgrammaticScroll();
       autoScrollRef.current = false;
       setShowScrollBottom(true);
     }
@@ -193,6 +238,7 @@ export const AIAssistantWidget: React.FC = () => {
   const handleTouchMove = () => {
     const el = scrollContainerRef.current;
     if (el && !isNearBottom(el)) {
+      clearProgrammaticScroll();
       autoScrollRef.current = false;
       setShowScrollBottom(true);
     }
@@ -291,6 +337,7 @@ export const AIAssistantWidget: React.FC = () => {
       .map((m) => ({ role: m.role, content: m.content }));
 
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', content: text }]);
+    clearProgrammaticScroll();
     autoScrollRef.current = true;
     setShowScrollBottom(false);
     setStreamingMsgId(null);
@@ -299,6 +346,7 @@ export const AIAssistantWidget: React.FC = () => {
     setLoading(true);
     setError(null);
     setRunResult('');
+    setRunKey((prev) => prev + 1);
     stepStartRef.current = performance.now();
     setActiveStepIdx(0);
     setRunSteps(
@@ -445,6 +493,7 @@ export const AIAssistantWidget: React.FC = () => {
     const targetEl = latestReply ? messageRefs.current[latestReply.id] : errorRef.current;
     if (!targetEl) return;
 
+    clearProgrammaticScroll();
     autoScrollRef.current = false;
     const containerRect = container.getBoundingClientRect();
     const targetRect = targetEl.getBoundingClientRect();
@@ -453,10 +502,12 @@ export const AIAssistantWidget: React.FC = () => {
       container.scrollTop + (targetRect.top - containerRect.top) - 12,
     );
 
+    markProgrammaticScroll(500);
     if (typeof container.scrollTo === 'function') {
       container.scrollTo({ top: targetTop, behavior: 'smooth' });
     } else {
       container.scrollTop = targetTop;
+      lastScrollTopRef.current = container.scrollTop;
     }
 
     if (latestReply) {
@@ -478,9 +529,11 @@ export const AIAssistantWidget: React.FC = () => {
     abortControllerRef.current = null;
     setLoading(false);
     setRunStatus('idle');
+    setRunKey((prev) => prev + 1);
     setStreamingMsgId(null);
     setHighlightedMsgId(null);
     messageRefs.current = {};
+    clearProgrammaticScroll();
     autoScrollRef.current = true;
     setShowScrollBottom(false);
     setError(null);
@@ -509,7 +562,9 @@ export const AIAssistantWidget: React.FC = () => {
     navigate('/canvas?view=canvas');
   };
 
-  const lastUserPrompt = [...messages].reverse().find((m) => m.role === 'user')?.content;
+  const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user');
+  const lastUserPrompt = lastUserMessage?.content;
+  const lastUserMessageId = lastUserMessage?.id;
 
   // Exact RunCard palette tokens (light & warm dark)
   const palette = isDark
@@ -573,6 +628,59 @@ export const AIAssistantWidget: React.FC = () => {
     setUserActive(true);
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
+
+  const runCardNode =
+    runStatus !== 'idle' ? (
+      <div
+        ref={cardWrapRef}
+        data-testid="ai-run-card-slot"
+        className="w-full pt-0.5 flex justify-start"
+      >
+        <div style={{ width: Math.ceil(260 * cardScale), maxWidth: '100%' }}>
+          <RunCard
+            key={runKey}
+            steps={runSteps}
+            status={runStatus}
+            current={currentStepId}
+            result={runResult}
+            size={cardScale}
+            maxRows={4}
+            title="Groq analysis run"
+            labels={{
+              idle: 'Ready to analyze',
+              finished: 'Finished',
+              stopped: 'Stopped',
+              review: 'View reply',
+              rerun: 'Run again',
+            }}
+            onPause={handlePause}
+            onResume={handleResume}
+            onStop={handleStop}
+            onReview={handleReview}
+            onRerun={() => {
+              if (lastUserPrompt) void sendPrompt(lastUserPrompt);
+            }}
+            background={palette.background}
+            border={palette.border}
+            surface={palette.surface}
+            idleSurface={palette.idleSurface}
+            color={palette.color}
+            muted={palette.muted}
+            iconColor={palette.iconColor}
+            accent={palette.accent}
+            accentText={palette.accentText}
+            secondary={palette.secondary}
+            danger={palette.danger}
+            dangerSurface={palette.dangerSurface}
+            askSurface={palette.askSurface}
+            askColor={palette.askColor}
+            success={palette.success}
+            successText={palette.successText}
+            font={RUN_FONT}
+          />
+        </div>
+      </div>
+    ) : null;
 
   return (
     <>
@@ -739,8 +847,8 @@ export const AIAssistantWidget: React.FC = () => {
                 const isMsgStreaming = streamingMsgId === m.id;
                 const isHighlighted = highlightedMsgId === m.id;
                 return (
+                <React.Fragment key={m.id}>
                 <div
-                  key={m.id}
                   data-message-id={m.id}
                   ref={(el) => {
                     messageRefs.current[m.id] = el;
@@ -938,57 +1046,14 @@ export const AIAssistantWidget: React.FC = () => {
                   )}
                 </Bubble>
                 </div>
+                {m.id === lastUserMessageId && runCardNode}
+                </React.Fragment>
                 );
               })}
             </BubbleGroup>
             )}
 
-            {runStatus !== 'idle' && (
-              <div ref={cardWrapRef} className="w-full pt-0.5 flex justify-start">
-                <div style={{ width: Math.ceil(260 * cardScale), maxWidth: '100%' }}>
-                  <RunCard
-                    steps={runSteps}
-                    status={runStatus}
-                    current={currentStepId}
-                    result={runResult}
-                    size={cardScale}
-                    maxRows={4}
-                    title="Groq analysis run"
-                    labels={{
-                      idle: 'Ready to analyze',
-                      finished: 'Finished',
-                      stopped: 'Stopped',
-                      review: 'View reply',
-                      rerun: 'Run again',
-                    }}
-                    onPause={handlePause}
-                    onResume={handleResume}
-                    onStop={handleStop}
-                    onReview={handleReview}
-                    onRerun={() => {
-                      if (lastUserPrompt) void sendPrompt(lastUserPrompt);
-                    }}
-                    background={palette.background}
-                    border={palette.border}
-                    surface={palette.surface}
-                    idleSurface={palette.idleSurface}
-                    color={palette.color}
-                    muted={palette.muted}
-                    iconColor={palette.iconColor}
-                    accent={palette.accent}
-                    accentText={palette.accentText}
-                    secondary={palette.secondary}
-                    danger={palette.danger}
-                    dangerSurface={palette.dangerSurface}
-                    askSurface={palette.askSurface}
-                    askColor={palette.askColor}
-                    success={palette.success}
-                    successText={palette.successText}
-                    font={RUN_FONT}
-                  />
-                </div>
-              </div>
-            )}
+            {!lastUserMessageId && runCardNode}
 
             {error && (
               <div
@@ -1021,7 +1086,7 @@ export const AIAssistantWidget: React.FC = () => {
               className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 h-7 px-3 rounded-full border text-[11px] font-semibold hover:opacity-90 active:scale-95 transition-all"
             >
               <ArrowDown size={12} />
-              <span>{streamingMsgId ? 'Follow stream' : 'Latest'}</span>
+              <span>{streamingMsgId || loading ? 'Follow stream' : 'Latest'}</span>
             </button>
           )}
           </div>

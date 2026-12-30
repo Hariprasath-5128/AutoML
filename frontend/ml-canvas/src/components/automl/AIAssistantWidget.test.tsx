@@ -460,4 +460,83 @@ describe('AIAssistantWidget streaming & scroll lock', () => {
     expect(screen.getByText('Model Fit & Validation Map')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open Model Recommendations' })).toBeInTheDocument();
   });
+
+  it('places RunCard directly below the latest prompt and keeps Follow stream active across smooth scroll events', async () => {
+    const longReply = 'Detailed streaming line. '.repeat(25);
+    vi.mocked(RecommendationService.chat).mockResolvedValue({
+      reply: longReply,
+      model_id: 'qwen/qwen3.8-27b',
+      llm_used: true,
+      provider: 'groq',
+      fallback_reason: null,
+      dataset_summary: {},
+      meta_features: null,
+      workflows: [],
+      metadata_fields_sent: ['dataset_info'],
+    });
+
+    render(
+      <MemoryRouter>
+        <AIAssistantWidget />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open AI assistant' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const scroller = screen.getByTestId('ai-chat-scroll');
+    let scrollTopValue = 600;
+    Object.defineProperty(scroller, 'scrollHeight', { value: 1200, configurable: true });
+    Object.defineProperty(scroller, 'clientHeight', { value: 400, configurable: true });
+    Object.defineProperty(scroller, 'scrollTop', {
+      get: () => scrollTopValue,
+      set: (v: number) => {
+        scrollTopValue = v;
+      },
+      configurable: true,
+    });
+    // Simulate smooth scroll starting asynchronously (scrollTop doesn't reach 1200 instantly)
+    scroller.scrollTo = vi.fn(({ top }: ScrollToOptions) => {
+      if (typeof top === 'number') scrollTopValue = Math.min(top, 350);
+    }) as never;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check data quality' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+
+    // Verify DOM order: user prompt -> RunCard -> assistant reply
+    const userMsg = scroller.querySelector<HTMLElement>('[data-message-id^="u-"]');
+    const runSlot = screen.getByTestId('ai-run-card-slot');
+    const assistantMsg = scroller.querySelector<HTMLElement>('[data-message-id^="a-"]');
+    expect(userMsg).not.toBeNull();
+    expect(assistantMsg).not.toBeNull();
+    expect(Boolean(userMsg!.compareDocumentPosition(runSlot) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(runSlot.compareDocumentPosition(assistantMsg!) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+
+    // User scrolls up during streaming -> Follow stream appears
+    scrollTopValue = 100;
+    fireEvent.wheel(scroller, { deltaY: -100 });
+    fireEvent.scroll(scroller);
+    const followBtn = screen.getByRole('button', { name: 'Scroll to latest message' });
+    expect(followBtn).toHaveTextContent('Follow stream');
+
+    // Click Follow stream -> intermediate smooth scroll event MUST NOT cancel auto-scroll
+    fireEvent.click(followBtn);
+    scrollTopValue = 350;
+    fireEvent.scroll(scroller);
+    expect(screen.queryByRole('button', { name: 'Scroll to latest message' })).not.toBeInTheDocument();
+
+    // Next streaming tick continues auto-scrolling down to bottom (1200)
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(scrollTopValue).toBe(1200);
+  });
 });
