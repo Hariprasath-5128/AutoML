@@ -142,7 +142,7 @@ const RIGHT_X = 21;
 const BTN_ICON_L = 11;
 const BTN_TEXT_L = 28.7;
 const BTN_PAD_R = 15;
-const CONTROLS_DELAY = 0.88;
+const CONTROLS_DELAY = 0.15;
 const SPIN = 20 / 19;
 const TXT = '0.865em';
 

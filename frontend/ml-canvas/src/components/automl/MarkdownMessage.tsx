@@ -3,6 +3,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 interface MarkdownMessageProps {
   content: string;
   animate?: boolean | undefined;
+  paused?: boolean | undefined;
+  stopped?: boolean | undefined;
   /** Characters revealed per tick when streaming (default: 3 chars every 18ms ≈ smooth readable stream). */
   charsPerTick?: number | undefined;
   tickMs?: number | undefined;
@@ -127,6 +129,8 @@ function parseBlocks(markdown: string): ParsedBlock[] {
 export const MarkdownMessage: React.FC<MarkdownMessageProps> = ({
   content,
   animate = false,
+  paused = false,
+  stopped = false,
   charsPerTick = 3,
   tickMs = 18,
   onProgress,
@@ -135,37 +139,64 @@ export const MarkdownMessage: React.FC<MarkdownMessageProps> = ({
   const reduced = useReducedMotion();
   const shouldAnimate = animate && !reduced;
   const [visibleLen, setVisibleLen] = useState<number>(() => (shouldAnimate ? 0 : content.length));
+  const progressPosRef = useRef<number>(shouldAnimate ? 0 : content.length);
+  const completedRef = useRef(false);
   const onProgressRef = useRef(onProgress);
   onProgressRef.current = onProgress;
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
+  // Reset only when content or animation eligibility changes (never on pause/resume).
   useEffect(() => {
+    completedRef.current = false;
     if (!shouldAnimate) {
+      progressPosRef.current = content.length;
       setVisibleLen(content.length);
-      if (animate) onCompleteRef.current?.();
+      if (animate && !stopped) {
+        completedRef.current = true;
+        onCompleteRef.current?.();
+      }
       return;
     }
-    setVisibleLen(0);
-    let current = 0;
+    if (!stopped) {
+      progressPosRef.current = 0;
+      setVisibleLen(0);
+    }
+  }, [content, animate, shouldAnimate, stopped]);
+
+  // Drive ticking interval independently so pause/resume continues from the exact character.
+  useEffect(() => {
+    if (!shouldAnimate || paused || stopped) return;
+    if (progressPosRef.current >= content.length) {
+      if (!completedRef.current) {
+        completedRef.current = true;
+        onCompleteRef.current?.();
+      }
+      return;
+    }
+
     let tickCount = 0;
     const id = window.setInterval(() => {
-      current = Math.min(content.length, current + charsPerTick);
-      setVisibleLen(current);
+      const next = Math.min(content.length, progressPosRef.current + charsPerTick);
+      progressPosRef.current = next;
+      setVisibleLen(next);
       tickCount += 1;
-      if (tickCount % 4 === 0 || current >= content.length) {
+      if (tickCount % 4 === 0 || next >= content.length) {
         onProgressRef.current?.();
       }
-      if (current >= content.length) {
+      if (next >= content.length) {
         window.clearInterval(id);
-        onCompleteRef.current?.();
+        if (!completedRef.current) {
+          completedRef.current = true;
+          onCompleteRef.current?.();
+        }
       }
     }, tickMs);
     return () => window.clearInterval(id);
-  }, [content, animate, shouldAnimate, charsPerTick, tickMs]);
+  }, [content, shouldAnimate, paused, stopped, charsPerTick, tickMs]);
 
-  const shown = shouldAnimate ? content.slice(0, visibleLen) : content;
-  const isStreaming = shouldAnimate && visibleLen < content.length;
+  const shown = shouldAnimate ? content.slice(0, visibleLen) : stopped ? content.slice(0, visibleLen) : content;
+  const isStreaming = shouldAnimate && !stopped && visibleLen < content.length;
   const blocks = useMemo(() => parseBlocks(shown), [shown]);
 
   return (

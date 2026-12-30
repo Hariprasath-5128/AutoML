@@ -41,6 +41,7 @@ interface ChatEntry {
   metadataCount?: number;
   datasetId?: string | null;
   targetColumn?: string | null;
+  stopped?: boolean;
 }
 
 const ANALYSIS_STEPS: RunCardStep[] = [
@@ -106,6 +107,9 @@ export const AIAssistantWidget: React.FC = () => {
   const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [runResult, setRunResult] = useState('');
   const runIdRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const runStatusRef = useRef<RunCardStatus>('idle');
+  runStatusRef.current = runStatus;
   const stepStartRef = useRef<number>(0);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -121,6 +125,7 @@ export const AIAssistantWidget: React.FC = () => {
 
   useEffect(() => {
     return () => {
+      abortControllerRef.current?.abort();
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
       }
@@ -221,7 +226,8 @@ export const AIAssistantWidget: React.FC = () => {
 
   useEffect(() => {
     if (runStatus !== 'running' || !loading) return;
-    if (activeStepIdx >= ANALYSIS_STEPS.length - 1) return;
+    // Step 3 ("Generating response") completes only when streaming finishes.
+    if (activeStepIdx >= ANALYSIS_STEPS.length - 2) return;
 
     const timer = window.setTimeout(() => {
       const now = performance.now();
@@ -243,7 +249,11 @@ export const AIAssistantWidget: React.FC = () => {
 
   const sendPrompt = async (promptText: string) => {
     const text = promptText.trim();
-    if (!text || loading) return;
+    if (!text || loading || streamingMsgId !== null) return;
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     const runId = ++runIdRef.current;
     const historyPayload = messages
@@ -255,6 +265,7 @@ export const AIAssistantWidget: React.FC = () => {
     autoScrollRef.current = true;
     setShowScrollBottom(false);
     setStreamingMsgId(null);
+    setHighlightedMsgId(null);
     setDraft('');
     setLoading(true);
     setError(null);
@@ -277,26 +288,37 @@ export const AIAssistantWidget: React.FC = () => {
         target_column: target || undefined,
         history: historyPayload,
         include_recommendations: Boolean(activeDatasetId),
+        signal: controller.signal,
       });
       if (runIdRef.current !== runId) return;
 
-      const finalElapsed = Math.max(
+      const fetchElapsed = Math.max(
         0.1,
         Math.round(((performance.now() - stepStartRef.current) / 1000) * 10) / 10,
       );
+      stepStartRef.current = performance.now();
+
+      // Mark prep steps (0..2) done and hand step 3 ("Generating response") to live streaming.
       setRunSteps((prev) =>
-        prev.map((s) =>
-          s.state === 'done'
-            ? s
-            : { ...s, state: 'done', duration: s.state === 'running' ? finalElapsed : 0.1 },
-        ),
+        prev.map((s, i) => {
+          if (i < ANALYSIS_STEPS.length - 1) {
+            return s.state === 'done'
+              ? s
+              : { ...s, state: 'done', duration: s.state === 'running' ? fetchElapsed : 0.1 };
+          }
+          return { ...s, state: 'running', duration: undefined };
+        }),
       );
+      setActiveStepIdx(ANALYSIS_STEPS.length - 1);
       setRunResult(
         resp.provider === 'groq'
           ? `${resp.workflows.length ? `${resp.workflows.length} workflows` : 'ready'}`
           : 'fallback',
       );
-      setRunStatus('finished');
+      // Stay 'paused' if user clicked Pause while awaiting HTTP; otherwise stay 'running' during stream!
+      if (runStatusRef.current !== 'paused') {
+        setRunStatus('running');
+      }
 
       const assistantId = `a-${Date.now()}`;
       setStreamingMsgId(assistantId);
@@ -316,6 +338,7 @@ export const AIAssistantWidget: React.FC = () => {
       ]);
     } catch (err) {
       if (runIdRef.current !== runId) return;
+      if (err instanceof DOMException && err.name === 'AbortError') return;
       const finalElapsed = Math.max(
         0.1,
         Math.round(((performance.now() - stepStartRef.current) / 1000) * 10) / 10,
@@ -329,21 +352,53 @@ export const AIAssistantWidget: React.FC = () => {
       setError(err instanceof Error ? err.message : 'Failed to run AI assistant.');
     } finally {
       if (runIdRef.current === runId) {
+        abortControllerRef.current = null;
         setLoading(false);
       }
     }
   };
 
-  const handlePause = () => setRunStatus('paused');
+  const handleStreamComplete = (msgId: string) => {
+    setStreamingMsgId((curr) => (curr === msgId ? null : curr));
+    if (runStatusRef.current === 'stopped') return;
+    const streamElapsed = Math.max(
+      0.1,
+      Math.round(((performance.now() - stepStartRef.current) / 1000) * 10) / 10,
+    );
+    setRunSteps((prev) =>
+      prev.map((s, i) =>
+        i === ANALYSIS_STEPS.length - 1 || s.state === 'running'
+          ? { ...s, state: 'done', duration: streamElapsed }
+          : s,
+      ),
+    );
+    setRunStatus('finished');
+  };
+
+  const handlePause = () => {
+    if (runStatusRef.current !== 'running') return;
+    setRunStatus('paused');
+  };
   const handleResume = () => {
-    if (!loading) return;
+    if (!loading && streamingMsgId === null) return;
     stepStartRef.current = performance.now();
     setRunStatus('running');
   };
   const handleStop = () => {
     runIdRef.current += 1;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setLoading(false);
-    setRunSteps((prev) => prev.map((s) => (s.state === 'running' ? { ...s, state: 'pending' } : s)));
+    if (streamingMsgId !== null) {
+      const stoppedId = streamingMsgId;
+      setMessages((prev) =>
+        prev.map((m) => (m.id === stoppedId ? { ...m, stopped: true } : m)),
+      );
+      setStreamingMsgId(null);
+    }
+    setRunSteps((prev) =>
+      prev.map((s) => (s.state === 'running' ? { ...s, state: 'pending' } : s)),
+    );
     setRunStatus('stopped');
   };
   const handleReview = () => {
@@ -385,6 +440,8 @@ export const AIAssistantWidget: React.FC = () => {
   };
   const handleClear = () => {
     runIdRef.current += 1;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setLoading(false);
     setRunStatus('idle');
     setStreamingMsgId(null);
@@ -680,7 +737,9 @@ export const AIAssistantWidget: React.FC = () => {
                       <MarkdownMessage
                         key={m.id}
                         content={m.content}
-                        animate={Boolean(m.provider && isMsgStreaming)}
+                        animate={Boolean(m.provider && (isMsgStreaming || m.stopped))}
+                        paused={isMsgStreaming && runStatus === 'paused'}
+                        stopped={Boolean(m.stopped)}
                         charsPerTick={3}
                         tickMs={18}
                         onProgress={() => {
@@ -688,14 +747,12 @@ export const AIAssistantWidget: React.FC = () => {
                             scrollToBottom('auto');
                           }
                         }}
-                        onComplete={() => {
-                          setStreamingMsgId((curr) => (curr === m.id ? null : curr));
-                        }}
+                        onComplete={() => handleStreamComplete(m.id)}
                       />
                     ) : (
                       m.content
                     )}
-                    {!isMsgStreaming && m.workflows && m.workflows.length > 0 && (
+                    {!isMsgStreaming && !m.stopped && m.workflows && m.workflows.length > 0 && (
                       <div className="mt-2.5 space-y-1.5">
                         <div
                           style={{ color: palette.muted }}
@@ -808,7 +865,11 @@ export const AIAssistantWidget: React.FC = () => {
                       >
                         <Sparkles size={9} style={{ color: palette.iconColor }} />
                         {m.provider === 'groq' ? 'Groq' : 'Fallback'}
-                        {m.metadataCount ? ` · ${m.metadataCount} groups` : ''}
+                        {m.stopped
+                          ? ' · stopped'
+                          : m.metadataCount
+                            ? ` · ${m.metadataCount} groups`
+                            : ''}
                       </span>
                     </BubbleReactions>
                   )}
@@ -914,7 +975,7 @@ export const AIAssistantWidget: React.FC = () => {
                 <button
                   key={q}
                   type="button"
-                  disabled={loading}
+                  disabled={loading || streamingMsgId !== null}
                   onClick={() => void sendPrompt(q)}
                   style={{
                     background: palette.background,
@@ -945,13 +1006,13 @@ export const AIAssistantWidget: React.FC = () => {
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Ask about this dataset…"
                 aria-label="Ask AI Assistant"
-                disabled={loading}
+                disabled={loading || streamingMsgId !== null}
                 style={{ color: palette.color }}
                 className="flex-1 bg-transparent border-0 p-0 text-[12.5px] font-medium placeholder:opacity-55 focus:outline-none focus:ring-0 focus:shadow-none"
               />
               <button
                 type="submit"
-                disabled={!draft.trim() || loading}
+                disabled={!draft.trim() || loading || streamingMsgId !== null}
                 aria-label="Send message"
                 style={{
                   background: palette.accent,

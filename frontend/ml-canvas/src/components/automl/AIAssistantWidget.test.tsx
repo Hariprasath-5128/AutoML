@@ -230,4 +230,81 @@ describe('AIAssistantWidget streaming & scroll lock', () => {
     expect(lastCall.top).toBeLessThan(1100);
     expect(lastCall.behavior).toBe('smooth');
   });
+
+  it('synchronizes RunCard Pause, Resume, Stop, and Finished strictly with streaming generation', async () => {
+    const replyText =
+      'Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon. '.repeat(
+        5,
+      );
+    vi.mocked(RecommendationService.chat).mockResolvedValue({
+      reply: replyText,
+      model_id: 'qwen/qwen3.8-27b',
+      llm_used: true,
+      provider: 'groq',
+      fallback_reason: null,
+      dataset_summary: {},
+      meta_features: null,
+      metadata_fields_sent: ['dataset_info'],
+      workflows: [],
+    });
+
+    render(
+      <MemoryRouter>
+        <AIAssistantWidget />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open AI assistant' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check data quality' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // Advance enough for RunCard Pause/Stop controls to appear while still streaming
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'View reply' })).not.toBeInTheDocument();
+
+    const scroller = screen.getByTestId('ai-chat-scroll');
+    const getReplyLen = () =>
+      scroller.querySelector<HTMLElement>('[data-message-id^="a-"] p')?.textContent?.length ?? 0;
+
+    // Still streaming: must be Pause/Stop (NOT Finished yet!)
+    const lenBeforePause = getReplyLen();
+    expect(lenBeforePause).toBeGreaterThan(0);
+    expect(lenBeforePause).toBeLessThan(replyText.length);
+
+    // Pause freezes text at exact character
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(getReplyLen()).toBe(lenBeforePause);
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+
+    // Resume continues from exact paused character
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    const lenAfterResume = getReplyLen();
+    expect(lenAfterResume).toBeGreaterThan(lenBeforePause);
+    expect(lenAfterResume).toBeLessThan(replyText.length);
+
+    // Stop freezes text permanently and marks run stopped
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(getReplyLen()).toBe(lenAfterResume);
+    expect(screen.getByRole('status')).toHaveTextContent(/Stopped/i);
+    expect(screen.getByText(/Groq · stopped/i)).toBeInTheDocument();
+  });
 });

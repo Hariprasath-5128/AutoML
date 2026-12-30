@@ -249,10 +249,12 @@ export const RecommendationService = {
     target_column?: string | undefined;
     history?: ChatHistoryMessage[];
     include_recommendations?: boolean;
+    signal?: AbortSignal | undefined;
   }): Promise<AIChatResponse> => {
     const res = await fetch(`${API_BASE}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      ...(payload.signal ? { signal: payload.signal } : {}),
       body: JSON.stringify({
         message: payload.message,
         dataset_id: payload.dataset_id || null,
