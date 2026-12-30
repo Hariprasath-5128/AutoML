@@ -1,4 +1,8 @@
-export type CanvasFixActionType = 'update_node_data' | 'connect_nodes' | 'remove_node';
+export type CanvasFixActionType =
+  | 'update_node_data'
+  | 'connect_nodes'
+  | 'add_downstream_node'
+  | 'remove_node';
 
 export interface CanvasIssuePayload {
   node_id: string;

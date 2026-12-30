@@ -334,13 +334,13 @@ export function PanelContent({
   );
 }
 
-/** Keep the stable data, issues, steps and logs navigation order. */
+/** Keep the stable data, issues, steps and approval logs navigation order. */
 export function PaneTabs({ activePane, setPane, issueCount, stepCount, logCount = 0 }: PaneTabsProps) {
   const paneTabs: { id: ResultsPane; label: string; count?: number }[] = [
     { id: 'data', label: 'Data' },
     { id: 'issues', label: 'Issues', count: issueCount },
     { id: 'steps', label: 'Steps', count: stepCount },
-    { id: 'logs', label: 'Logs', count: logCount },
+    { id: 'logs', label: 'Approval logs', count: logCount },
   ];
   return (
     <div className="flex items-center gap-1 px-2 border-b bg-muted/5 shrink-0" role="tablist">

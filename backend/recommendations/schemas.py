@@ -278,7 +278,7 @@ class CanvasFixAction(BaseModel):
     """Single permission-gated action the user must explicitly approve on Canvas."""
 
     action_id: str
-    type: Literal["update_node_data", "connect_nodes", "remove_node"]
+    type: Literal["update_node_data", "connect_nodes", "add_downstream_node", "remove_node"]
     node_id: str
     node_label: str
     title: str

@@ -354,7 +354,7 @@ describe('ResultsPanel', () => {
     });
 
     render(<ResultsPanel />);
-    const logsTab = screen.getByRole('tab', { name: 'Logs 1' });
+    const logsTab = screen.getByRole('tab', { name: 'Approval logs 1' });
     expect(logsTab).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('Allow AI to select 4 numeric columns on Scaling?')).toBeVisible();
     expect(screen.getByText('Allowed')).toBeVisible();

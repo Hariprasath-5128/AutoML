@@ -190,6 +190,64 @@ function executeActionOnCanvas(action: CanvasFixAction) {
     return;
   }
 
+  if (action.type === 'add_downstream_node') {
+    const sourceId = action.source_node_id ?? action.node_id;
+    const sourceNode = graph.nodes.find((n) => n.id === sourceId);
+    if (!sourceNode) return;
+
+    const patchDefType =
+      typeof action.patch.definitionType === 'string' && action.patch.definitionType
+        ? action.patch.definitionType
+        : 'TrainTestSplitter';
+    const rawConfig =
+      action.patch.config && typeof action.patch.config === 'object'
+        ? (action.patch.config as Record<string, unknown>)
+        : {};
+    const sourceDef = registry.get(sourceNode.data?.definitionType as string);
+    const targetDef = registry.get(patchDefType);
+    const sourceHandle = sourceDef?.outputs?.[0]?.id ?? action.source_handle ?? 'out';
+    const targetHandle = targetDef?.inputs?.[0]?.id ?? action.target_handle ?? 'in';
+
+    const newNodeId = `node-${patchDefType}-${uuidv4().slice(0, 8)}`;
+    const newNode = {
+      id: newNodeId,
+      type: 'custom',
+      position: {
+        x: (sourceNode.position?.x ?? 0) + 340,
+        y: sourceNode.position?.y ?? 0,
+      },
+      data: {
+        ...rawConfig,
+        definitionType: patchDefType,
+        label:
+          typeof rawConfig.label === 'string' && rawConfig.label
+            ? rawConfig.label
+            : targetDef?.label ?? patchDefType,
+      },
+    };
+    const newEdge = {
+      id: `e-${sourceId}-${newNodeId}-${uuidv4().slice(0, 8)}`,
+      source: sourceId,
+      target: newNodeId,
+      sourceHandle,
+      targetHandle,
+      type: 'custom',
+    };
+
+    graph.setGraph([...graph.nodes, newNode], [...graph.edges, newEdge]);
+    graph.selectNode(newNodeId);
+    window.dispatchEvent(
+      new CustomEvent(FOCUS_NODE_EVENT, {
+        detail: {
+          id: newNodeId,
+          relatedNodeIds: [sourceId],
+          focusWrapper: false,
+        },
+      }),
+    );
+    return;
+  }
+
   if (action.type === 'remove_node') {
     graph.setGraph(
       graph.nodes.filter((n) => n.id !== action.node_id),

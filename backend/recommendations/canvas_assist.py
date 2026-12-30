@@ -109,7 +109,48 @@ def _build_candidate_actions(
     missing_features = _exclude_target(schema["missing"], target)
 
     # 1. Disconnected / connection issues
-    if issue.category == "connection" or "not connected" in msg_lower or "disconnected" in msg_lower or "missing input" in msg_lower:
+    if issue.category == "connection" or "not connected" in msg_lower or "disconnected" in msg_lower or "missing input" in msg_lower or "downstream" in msg_lower:
+        # 1a. Dataset node needs a downstream node connected to it.
+        if node_type == "dataset_node" and "downstream" in msg_lower:
+            chosen_target = target or (schema["all"][-1] if schema["all"] else None)
+            splitter_config: dict[str, Any] = {
+                "label": "Train-Test Split",
+                "definitionType": "TrainTestSplitter",
+                "test_size": 0.2,
+                "validation_size": 0.0,
+                "random_state": 42,
+                "shuffle": True,
+                "stratify": False,
+            }
+            if chosen_target:
+                splitter_config["target_column"] = chosen_target
+            preview_lines = [
+                f"Add node: Train-Test Split ({f'target: {chosen_target}, ' if chosen_target else ''}test_size: 0.2)",
+                f"Connect: {label} (out) → Train-Test Split (in)",
+            ]
+            return (
+                f"{label} is already bound, but has no downstream node connected yet.",
+                [
+                    CanvasFixAction(
+                        action_id="add-downstream-splitter",
+                        type="add_downstream_node",
+                        node_id=node_id,
+                        node_label=label,
+                        title="Add Train-Test Split downstream",
+                        question=f"Allow AI to add a Train-Test Split node connected to {label}?",
+                        reason=(
+                            "Resolves the missing downstream connection and sets up a leakage-safe "
+                            "train/test split before preprocessing or modeling."
+                        ),
+                        patch={"definitionType": "TrainTestSplitter", "config": splitter_config},
+                        source_node_id=node_id,
+                        source_handle="out",
+                        target_handle="in",
+                        preview_lines=preview_lines,
+                    )
+                ],
+            )
+
         source_id = req.upstream_node_id or req.dataset_node_id
         if source_id and source_id != node_id:
             source_handle = req.upstream_output_handle or "out"
@@ -132,8 +173,8 @@ def _build_candidate_actions(
                 ],
             )
 
-    # 2. Missing dataset on dataset_node
-    if node_type == "dataset_node" and req.dataset_id:
+    # 2. Missing dataset on dataset_node (only when datasetId is actually unset)
+    if node_type == "dataset_node" and req.dataset_id and not req.node_config.get("datasetId"):
         return (
             f"Bind dataset '{req.dataset_id}' to the Dataset node.",
             [
