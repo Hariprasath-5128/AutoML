@@ -275,3 +275,20 @@ it('removes an open leakage popover and restores selection styling when issues c
   expect(screen.getByTestId('canvas-node-feature_target_split')).toHaveClass('border-primary');
   expect(screen.getByTestId('canvas-node-feature_target_split')).not.toHaveClass('border-red-500');
 });
+
+it('shows the configuration warning tooltip when hovering the warning badge', () => {
+  controls.getDefinition.mockReturnValue(definition({
+    outputs: [],
+    validate: () => ({ isValid: false, message: 'Select at least one column.' }),
+  }));
+  render(<CustomNodeWrapper {...nodeProps} />);
+
+  const badge = screen.getByLabelText('Configuration issue: Select at least one column.');
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+  fireEvent.mouseEnter(badge);
+  expect(screen.getByRole('tooltip')).toHaveTextContent('Select at least one column.');
+
+  fireEvent.mouseLeave(badge);
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+});

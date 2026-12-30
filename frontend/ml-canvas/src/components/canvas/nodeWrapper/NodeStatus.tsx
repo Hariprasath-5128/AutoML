@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { NodeProps } from '@xyflow/react';
 import type { NodeDefinition } from '../../../core/types/nodes';
 import type { NodeExecutionResult } from '../../../core/api/client';
@@ -56,28 +57,99 @@ function RunStatus({ nodeResult }: { nodeResult: NodeExecutionResult | undefined
   </>);
 }
 
+function WarningBadgeTooltip({
+  tone,
+  heading,
+  message,
+  ariaLabel,
+  icon,
+}: {
+  tone: 'error' | 'warning';
+  heading: string;
+  message: string;
+  ariaLabel: string;
+  icon: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const badgeTone =
+    tone === 'error'
+      ? 'bg-red-50 text-red-600 border-red-200 dark:bg-red-900/40 dark:text-red-400 dark:border-red-900'
+      : 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-900/40 dark:text-amber-400 dark:border-amber-800';
+  const tagTone =
+    tone === 'error'
+      ? 'bg-red-50 text-red-700 dark:bg-red-900/50 dark:text-red-300'
+      : 'bg-amber-50 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
+  const cardBorder =
+    tone === 'error'
+      ? 'border-red-200/90 dark:border-red-900/80'
+      : 'border-amber-200/90 dark:border-amber-800/80';
+
+  return (
+    <span
+      className="relative inline-flex"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setOpen(false);
+      }}
+    >
+      <span
+        tabIndex={0}
+        aria-label={ariaLabel}
+        className={`flex items-center justify-center w-5 h-5 rounded-full border shadow-sm cursor-help focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${badgeTone}`}
+      >
+        {icon}
+      </span>
+      {open && (
+        <span
+          role="tooltip"
+          className={`pointer-events-none absolute bottom-full left-0 mb-2 z-50 w-max max-w-[260px] rounded-xl border bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-3 py-2 shadow-lg text-left ${cardBorder}`}
+        >
+          <span className="flex items-center gap-1.5 mb-1">
+            <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide ${tagTone}`}>
+              {heading}
+            </span>
+          </span>
+          <span className="block text-[11.5px] leading-snug text-slate-700 dark:text-slate-200 whitespace-pre-line break-words">
+            {message}
+          </span>
+          <span
+            aria-hidden="true"
+            className={`absolute left-1.5 -bottom-[5px] h-2 w-2 rotate-45 border-r border-b bg-white dark:bg-slate-900 ${cardBorder}`}
+          />
+        </span>
+      )}
+    </span>
+  );
+}
+
 function ConfigurationStatus({ schema, validation }: Pick<NodePresentation, 'schema' | 'validation'>) {
   const { validationMessage } = validation;
   const { hasBrokenRefs, brokenRefs, brokenRefTooltip } = schema;
   if (validationMessage) return (
-    <span
-      title={validationMessage}
-      aria-label={`Configuration issue: ${validationMessage}`}
-      className="flex items-center justify-center w-5 h-5 rounded-full bg-red-50 text-red-600 border border-red-200 shadow-sm dark:bg-red-900/40 dark:text-red-400 dark:border-red-900"
-    >
-      <AlertCircle size={11} />
-    </span>
+    <WarningBadgeTooltip
+      tone="error"
+      heading="Configuration"
+      message={validationMessage}
+      ariaLabel={`Configuration issue: ${validationMessage}`}
+      icon={<AlertCircle size={11} />}
+    />
   );
   if (!hasBrokenRefs) return null;
   const count = brokenRefs?.length ?? 0;
+  const mismatchMessage =
+    brokenRefTooltip ??
+    `${count} column${count > 1 ? 's' : ''} not found in upstream output.`;
   return (
-    <span
-      title={brokenRefTooltip ?? undefined}
-      aria-label={`Column mismatch: ${count} column${count > 1 ? 's' : ''} not found in upstream output`}
-      className="flex items-center justify-center w-5 h-5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 shadow-sm dark:bg-amber-900/40 dark:text-amber-400 dark:border-amber-800"
-    >
-      <AlertTriangle size={11} />
-    </span>
+    <WarningBadgeTooltip
+      tone="warning"
+      heading="Column mismatch"
+      message={mismatchMessage}
+      ariaLabel={`Column mismatch: ${count} column${count > 1 ? 's' : ''} not found in upstream output`}
+      icon={<AlertTriangle size={11} />}
+    />
   );
 }
 
@@ -89,7 +161,7 @@ export function NodeStatus({ definition, leakage, execution, schema, validation 
   const { hasBrokenRefs } = schema;
   return (<>
     {(leakageSeverity || nodeResult || validationMessage || hasBrokenRefs) && (
-      <div className="absolute -top-2 -left-2 z-10 flex items-center gap-1">
+      <div className="absolute -top-2 -left-2 z-20 hover:z-50 focus-within:z-50 flex items-center gap-1">
         {leakageSeverity && <LeakageIssuePopover issues={leakageIssues} subject={definition.label} openGuide={openGuide} compact />}
         <RunStatus nodeResult={nodeResult} />
         <ConfigurationStatus schema={schema} validation={validation} />
