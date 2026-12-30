@@ -270,7 +270,18 @@ export const ResultsPanel: React.FC<{ maxHeight?: number }> = ({ maxHeight = 720
             validationIssues, validationHeadingId, openIssue, lastRunError, hasResults: Boolean(executionResult), issueCount,
             advisories: { mergeWarnings, mergeWarningsOpen, setMergeWarningsOpen, nodeLabelMap, confirm, chainSiblings },
           }}
-          steps={{ applied_steps, status: executionResult?.status, nodeLabelMap }}
+          steps={{
+            applied_steps,
+            status: executionResult?.status,
+            nodeLabelMap,
+            nodeResults: executionResult?.node_results,
+            onFocusStep: (stepId: string) => {
+              if (!selectNode(stepId)) return;
+              window.dispatchEvent(
+                new CustomEvent(FOCUS_NODE_EVENT, { detail: { id: stepId, focusWrapper: false } }),
+              );
+            },
+          }}
         />
       )}
     </div>
