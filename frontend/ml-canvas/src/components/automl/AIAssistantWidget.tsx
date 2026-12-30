@@ -100,7 +100,7 @@ export const AIAssistantWidget: React.FC = () => {
   const stepStartRef = useRef<number>(0);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const cardWrapRef = useRef<HTMLDivElement | null>(null);
-  const [cardScale, setCardScale] = useState(1.26);
+  const [cardScale, setCardScale] = useState(1.0);
 
   useEffect(() => {
     if (!open) return;
@@ -137,7 +137,7 @@ export const AIAssistantWidget: React.FC = () => {
     if (!el) return;
     const measure = () => {
       const w = el.clientWidth;
-      if (w > 0) setCardScale(Math.max(0.95, Math.min(1.42, (w - 2) / 260)));
+      if (w > 0) setCardScale(Math.max(0.82, Math.min(1.0, (w - 4) / 260)));
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
@@ -622,47 +622,49 @@ export const AIAssistantWidget: React.FC = () => {
             </BubbleGroup>
 
             {runStatus !== 'idle' && (
-              <div ref={cardWrapRef} className="w-full pt-1">
-                <RunCard
-                  steps={runSteps}
-                  status={runStatus}
-                  current={currentStepId}
-                  result={runResult}
-                  size={cardScale}
-                  maxRows={4}
-                  title="Groq analysis run"
-                  labels={{
-                    idle: 'Ready to analyze',
-                    finished: 'Finished',
-                    stopped: 'Stopped',
-                    review: 'View reply',
-                    rerun: 'Run again',
-                  }}
-                  onPause={handlePause}
-                  onResume={handleResume}
-                  onStop={handleStop}
-                  onReview={handleReview}
-                  onRerun={() => {
-                    if (lastUserPrompt) void sendPrompt(lastUserPrompt);
-                  }}
-                  background={palette.background}
-                  border={palette.border}
-                  surface={palette.surface}
-                  idleSurface={palette.idleSurface}
-                  color={palette.color}
-                  muted={palette.muted}
-                  iconColor={palette.iconColor}
-                  accent={palette.accent}
-                  accentText={palette.accentText}
-                  secondary={palette.secondary}
-                  danger={palette.danger}
-                  dangerSurface={palette.dangerSurface}
-                  askSurface={palette.askSurface}
-                  askColor={palette.askColor}
-                  success={palette.success}
-                  successText={palette.successText}
-                  font={RUN_FONT}
-                />
+              <div ref={cardWrapRef} className="w-full pt-0.5 flex justify-start">
+                <div style={{ width: Math.ceil(260 * cardScale), maxWidth: '100%' }}>
+                  <RunCard
+                    steps={runSteps}
+                    status={runStatus}
+                    current={currentStepId}
+                    result={runResult}
+                    size={cardScale}
+                    maxRows={4}
+                    title="Groq analysis run"
+                    labels={{
+                      idle: 'Ready to analyze',
+                      finished: 'Finished',
+                      stopped: 'Stopped',
+                      review: 'View reply',
+                      rerun: 'Run again',
+                    }}
+                    onPause={handlePause}
+                    onResume={handleResume}
+                    onStop={handleStop}
+                    onReview={handleReview}
+                    onRerun={() => {
+                      if (lastUserPrompt) void sendPrompt(lastUserPrompt);
+                    }}
+                    background={palette.background}
+                    border={palette.border}
+                    surface={palette.surface}
+                    idleSurface={palette.idleSurface}
+                    color={palette.color}
+                    muted={palette.muted}
+                    iconColor={palette.iconColor}
+                    accent={palette.accent}
+                    accentText={palette.accentText}
+                    secondary={palette.secondary}
+                    danger={palette.danger}
+                    dangerSurface={palette.dangerSurface}
+                    askSurface={palette.askSurface}
+                    askColor={palette.askColor}
+                    success={palette.success}
+                    successText={palette.successText}
+                    font={RUN_FONT}
+                  />
+                </div>
               </div>
             )}
 
