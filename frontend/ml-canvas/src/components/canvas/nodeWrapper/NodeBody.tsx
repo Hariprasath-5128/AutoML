@@ -5,7 +5,11 @@ import type { NodePresentation } from './useNodePresentation';
 
 const splitBodyPadding = 'pl-3 pr-[var(--split-output-space,0px)]';
 function getBodyTextClass(hasMultipleOutputs: boolean): string {
-  return `${hasMultipleOutputs ? splitBodyPadding : 'px-12'} py-5 min-h-[3.75rem] flex items-center justify-center`;
+  // Single-output cards reserve a bottom band for port labels so the summary
+  // line never collides with "Cleaned Data +" / "Encoded Data +".
+  return hasMultipleOutputs
+    ? `${splitBodyPadding} py-5 min-h-[3.75rem] flex items-center justify-center`
+    : 'px-4 pt-3 pb-9 min-h-[4.25rem] flex items-start justify-center';
 }
 
 interface BodyProps {
@@ -58,7 +62,7 @@ function NodeBranchSummaries({ id, getEdges, execution, hasMultipleOutputs, jobE
     .join('\n');
   return (
     <div
-      className={`${hasMultipleOutputs ? splitBodyPadding : 'px-3'} py-2 flex flex-col gap-0.5`}
+      className={`${hasMultipleOutputs ? `${splitBodyPadding} py-2` : 'px-3 pt-2 pb-9'} flex flex-col gap-0.5`}
       title={`${tooltipPrefix}${tooltipBody}`}
     >
       {rows.map((r) => (
@@ -115,7 +119,7 @@ function getConfigPreview(definition: NodeDefinition<unknown>, data: Record<stri
   return preview;
 }
 
-function NodeConfigPreview({ definition, data, bodyTextClass }: Pick<BodyProps, 'definition' | 'data'>
+function NodeConfigPreview({ definition, data, bodyTextClass, hasMultipleOutputs }: Pick<BodyProps, 'definition' | 'data' | 'hasMultipleOutputs'>
   & { bodyTextClass: string }) {
   const preview = getConfigPreview(definition, data);
   if (preview && preview.trim()) {
@@ -142,7 +146,7 @@ function NodeConfigPreview({ definition, data, bodyTextClass }: Pick<BodyProps, 
       </div>
     );
   }
-  return <div className="min-h-[1.5rem]" />;
+  return <div className={hasMultipleOutputs ? 'min-h-[1.5rem]' : 'min-h-[3.25rem]'} />;
 }
 
 /** Custom views win, followed by inline results, job summaries, config preview, and description. */
@@ -151,7 +155,7 @@ export function NodeBody({ id, data, definition, execution, hasMultipleOutputs, 
   const bodyTextClass = getBodyTextClass(hasMultipleOutputs);
   if (definition.component) {
     return (
-      <div className="p-3">
+      <div className={hasMultipleOutputs ? 'p-3' : 'p-3 pb-9'}>
         <definition.component data={data} />
       </div>
     );
@@ -170,5 +174,5 @@ export function NodeBody({ id, data, definition, execution, hasMultipleOutputs, 
       hasMultipleOutputs={hasMultipleOutputs} jobEntries={jobEntries} inlineSummary={inlineSummary}
       bodyTextClass={bodyTextClass} />;
   }
-  return <NodeConfigPreview definition={definition} data={data} bodyTextClass={bodyTextClass} />;
+  return <NodeConfigPreview definition={definition} data={data} bodyTextClass={bodyTextClass} hasMultipleOutputs={hasMultipleOutputs} />;
 }

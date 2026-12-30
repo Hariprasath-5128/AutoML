@@ -18,18 +18,27 @@ export function NodeOutputPorts({ id, definition, canConnect, definitionType, da
       canConnect={canConnect}
       disabled={definitionType === 'TrainTestSplitter' && output.id === 'validation' && !(Number(data.validation_size ?? 0) > 0)}
       compact={hasMultipleOutputs}
-      top={hasMultipleOutputs ? `calc(62% + ${(index - (definition.outputs.length - 1) / 2) * 18}px)` : '74%'}
+      top={hasMultipleOutputs ? `calc(62% + ${(index - (definition.outputs.length - 1) / 2) * 18}px)` : 'calc(100% - 17px)'}
     />
   ));
 }
 
 export function NodeInputPorts({ id, definition, canConnect }: PortProps) {
+  const hasMultipleOutputs = definition.outputs.length > 1;
   return definition.inputs.map((input, index) => (
     <ConnectionPort
       key={`input-${input.id}`}
       nodeId={id} direction="target" port={input}
       canConnect={canConnect}
-      top={definition.inputs.length === 1 ? '74%' : `${52 + ((index + 1) * 40) / (definition.inputs.length + 1)}%`}
+      top={
+        hasMultipleOutputs
+          ? definition.inputs.length === 1
+            ? '74%'
+            : `${52 + ((index + 1) * 40) / (definition.inputs.length + 1)}%`
+          : definition.inputs.length === 1
+            ? 'calc(100% - 17px)'
+            : `${((index + 1) * 100) / (definition.inputs.length + 1)}%`
+      }
     />
   ));
 }

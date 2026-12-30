@@ -37,14 +37,18 @@ function CustomNodeWrapperImpl({ id, data, selected, isConnectable }: NodeProps)
       <NodeDeleteButton readOnly={readOnly} selected={selected} onDelete={onDelete} />
       <NodeStatus definition={definition} leakage={leakage} execution={execution} schema={schema} validation={validation} />
       <NodeHeader definition={definition} merge={merge} schema={schema} />
-      <div ref={splitBodyRef} className={hasMultipleOutputs ? 'relative' : undefined}>
+      <div ref={splitBodyRef} className="relative">
         <NodeBody id={id} data={data} definition={definition} execution={execution}
           hasMultipleOutputs={hasMultipleOutputs} getEdges={getEdges} />
-        {hasMultipleOutputs && outputPorts}
+        {hasMultipleOutputs ? outputPorts : (
+          <>
+            <NodeInputPorts id={id} definition={definition} canConnect={canConnect} />
+            {outputPorts}
+          </>
+        )}
       </div>
       <NodePerformanceFooter perf={perf} />
-      <NodeInputPorts id={id} definition={definition} canConnect={canConnect} />
-      {!hasMultipleOutputs && outputPorts}
+      {hasMultipleOutputs && <NodeInputPorts id={id} definition={definition} canConnect={canConnect} />}
     </div>
   );
 }
