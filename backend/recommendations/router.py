@@ -1,4 +1,4 @@
-"""FastAPI router for the two-model AutoML preprocessing recommendation system.
+"""FastAPI router for the AutoML preprocessing recommendation & Groq AI chat system.
 
 Mounted at ``/api/recommendations``.
 """
@@ -18,10 +18,13 @@ from backend.database.models import DataSource
 from backend.dependencies import get_db
 from backend.utils.file_utils import extract_file_path_from_source
 
+from .groq_chat import build_rich_dataset_context, chat_with_groq, get_groq_runtime_config
 from .knowledge_base import get_historical_knowledge_base
 from .metadata_extractor import extract_meta_features, is_pymfe_available
 from .qwen_reasoner import get_qwen_runtime_config
 from .schemas import (
+    AIChatRequest,
+    AIChatResponse,
     DatasetMetaFeatures,
     HistoricalDatasetEntry,
     RecommendationRequest,
@@ -50,7 +53,9 @@ def _load_dataframe_from_path(file_path: str, max_rows: int = 10000) -> pd.DataF
     raise HTTPException(status_code=400, detail=f"Unsupported dataset format: {suffix}")
 
 
-async def _load_source_dataframe(dataset_id: str, db: AsyncSession) -> pd.DataFrame:
+async def _load_source_dataframe(
+    dataset_id: str, db: AsyncSession
+) -> tuple[pd.DataFrame, dict[str, Any]]:
     stmt = select(DataSource).where(
         (DataSource.source_id == dataset_id) | (DataSource.id == dataset_id)
     )
@@ -61,19 +66,30 @@ async def _load_source_dataframe(dataset_id: str, db: AsyncSession) -> pd.DataFr
     file_path = extract_file_path_from_source(source)
     if not file_path:
         raise HTTPException(status_code=400, detail="Dataset has no readable local file path.")
-    return _load_dataframe_from_path(file_path)
+    df = _load_dataframe_from_path(file_path)
+    dataset_info: dict[str, Any] = {
+        "dataset_id": str(source.source_id or source.id),
+        "name": str(source.name),
+        "description": str(source.description or ""),
+        "format": Path(file_path).suffix.lstrip(".").lower() or "csv",
+    }
+    return df, dataset_info
 
 
 @router.get("/status")
 async def recommendation_status() -> dict[str, Any]:
-    """Report availability of PyMFE metadata extraction, KB size, and Qwen3.5-4B configuration."""
-    qwen_cfg = get_qwen_runtime_config()
+    """Report availability of PyMFE metadata extraction, KB size, and Groq AI API configuration."""
+    groq_cfg = get_groq_runtime_config()
+    llm_cfg = get_qwen_runtime_config()
     kb = get_historical_knowledge_base()
     return {
         "recommendation_engine": "Weighted KNN (Gower distance)",
-        "reasoning_engine": qwen_cfg["model_id"],
-        "qwen_endpoint_configured": bool(qwen_cfg.get("endpoint_url")),
-        "qwen_use_transformers": bool(qwen_cfg.get("use_transformers")),
+        "reasoning_engine": groq_cfg["model"] if groq_cfg.get("api_key") else llm_cfg["model_id"],
+        "provider": "groq" if groq_cfg.get("api_key") else "deterministic_fallback",
+        "groq_configured": bool(groq_cfg.get("api_key")),
+        "groq_model": groq_cfg["model"],
+        "qwen_endpoint_configured": bool(llm_cfg.get("endpoint_url")),
+        "qwen_use_transformers": bool(llm_cfg.get("use_transformers")),
         "pymfe_available": is_pymfe_available(),
         "knowledge_base_size": len(kb),
         "validator_engine": "Deterministic rule-based validator",
@@ -95,10 +111,14 @@ async def extract_dataset_metadata(
     """Extract normalized meta-features using PyMFE (if installed) + custom extractor."""
     if payload.records is not None:
         df = pd.DataFrame(payload.records)
-        return extract_meta_features(df, target_column=payload.target_column, task_type=payload.task_type)
+        return extract_meta_features(
+            df, target_column=payload.target_column, task_type=payload.task_type
+        )
     if payload.dataset_id:
-        df = await _load_source_dataframe(payload.dataset_id, db)
-        return extract_meta_features(df, target_column=payload.target_column, task_type=payload.task_type)
+        df, _ = await _load_source_dataframe(payload.dataset_id, db)
+        return extract_meta_features(
+            df, target_column=payload.target_column, task_type=payload.task_type
+        )
     raise HTTPException(status_code=400, detail="Provide either 'dataset_id' or 'records'.")
 
 
@@ -107,9 +127,13 @@ async def recommend_preprocessing_workflows(
     payload: RecommendationRequest,
     db: AsyncSession = Depends(get_db),
 ) -> RecommendationResponse:
-    """Execute the full two-model recommendation flow and return ranked, validated workflows."""
+    """Execute the recommendation flow with rich dataset metadata grounded in Groq."""
     if payload.records is not None:
         df = pd.DataFrame(payload.records)
+        meta = extract_meta_features(
+            df, target_column=payload.target_column, task_type=payload.task_type
+        )
+        rich_context = build_rich_dataset_context(df, meta)
         return recommend_from_dataframe(
             df=df,
             target_column=payload.target_column,
@@ -119,6 +143,7 @@ async def recommend_preprocessing_workflows(
             include_explanations=payload.include_explanations,
             use_llm=payload.use_llm,
             feature_weights=payload.feature_weights,
+            rich_context=rich_context,
         )
 
     if payload.meta_features is not None:
@@ -132,7 +157,11 @@ async def recommend_preprocessing_workflows(
         )
 
     if payload.dataset_id:
-        df = await _load_source_dataframe(payload.dataset_id, db)
+        df, dataset_info = await _load_source_dataframe(payload.dataset_id, db)
+        meta = extract_meta_features(
+            df, target_column=payload.target_column, task_type=payload.task_type
+        )
+        rich_context = build_rich_dataset_context(df, meta, dataset_info=dataset_info)
         return recommend_from_dataframe(
             df=df,
             target_column=payload.target_column,
@@ -142,9 +171,34 @@ async def recommend_preprocessing_workflows(
             include_explanations=payload.include_explanations,
             use_llm=payload.use_llm,
             feature_weights=payload.feature_weights,
+            rich_context=rich_context,
         )
 
     raise HTTPException(
         status_code=400,
         detail="Provide 'dataset_id', 'records', or 'meta_features'.",
+    )
+
+
+@router.post("/chat", response_model=AIChatResponse)
+async def ai_assistant_chat(
+    payload: AIChatRequest,
+    db: AsyncSession = Depends(get_db),
+) -> AIChatResponse:
+    """Conversational Groq AI Assistant grounded in full dataset metadata and KNN workflows."""
+    df: pd.DataFrame | None = None
+    dataset_info: dict[str, Any] | None = None
+    if payload.dataset_id:
+        df, dataset_info = await _load_source_dataframe(payload.dataset_id, db)
+
+    return chat_with_groq(
+        message=payload.message,
+        df=df,
+        dataset_info=dataset_info,
+        target_column=payload.target_column,
+        task_type=payload.task_type,
+        history=payload.history,
+        include_recommendations=payload.include_recommendations,
+        k=payload.k,
+        top_n_workflows=payload.top_n_workflows,
     )

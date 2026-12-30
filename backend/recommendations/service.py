@@ -33,6 +33,7 @@ def recommend_from_dataframe(
     feature_weights: dict[str, float] | None = None,
     knowledge_base: list[HistoricalDatasetEntry] | None = None,
     qwen_config_override: dict | None = None,
+    rich_context: dict | None = None,
 ) -> RecommendationResponse:
     """Run the full flow: Extract -> Gower Weighted KNN -> Rank -> Validate -> Explain."""
     meta = extract_meta_features(df, target_column=target_column, task_type=task_type)
@@ -45,6 +46,7 @@ def recommend_from_dataframe(
         feature_weights=feature_weights,
         knowledge_base=knowledge_base,
         qwen_config_override=qwen_config_override,
+        rich_context=rich_context,
     )
 
 
@@ -81,6 +83,7 @@ def recommend_from_meta_features(
     feature_weights: dict[str, float] | None = None,
     knowledge_base: list[HistoricalDatasetEntry] | None = None,
     qwen_config_override: dict | None = None,
+    rich_context: dict | None = None,
 ) -> RecommendationResponse:
     """Core orchestrator over normalized ``DatasetMetaFeatures``."""
     kb = knowledge_base if knowledge_base is not None else get_historical_knowledge_base()
@@ -94,6 +97,7 @@ def recommend_from_meta_features(
     workflows: list[WorkflowCandidate] = []
     any_llm_used = False
     explanation_source = "skipped"
+    reasoning_engine = "qwen/qwen3.8-27b"
 
     for rank_idx, cand in enumerate(ordered_raw, start=1):
         val = val_by_id[cand["workflow_id"]]
@@ -108,11 +112,13 @@ def recommend_from_meta_features(
                 validation=val,
                 use_llm=use_llm,
                 config_override=qwen_config_override,
+                rich_context=rich_context,
             )
+            reasoning_engine = explanation.model_id
             if explanation.llm_used:
                 any_llm_used = True
-                explanation_source = "qwen3.5-4b"
-            elif explanation_source != "qwen3.5-4b":
+                explanation_source = explanation.explanation_source
+            elif not any_llm_used:
                 explanation_source = "deterministic_fallback"
 
         workflows.append(
@@ -136,6 +142,7 @@ def recommend_from_meta_features(
         meta_features=meta,
         neighbors=neighbors,
         workflows=workflows,
+        reasoning_engine=reasoning_engine,
         llm_used=any_llm_used,
         explanation_source=explanation_source,  # type: ignore[arg-type]
     )

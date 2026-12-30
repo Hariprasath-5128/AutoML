@@ -384,7 +384,8 @@ class TestEndToEndAndRouter(unittest.TestCase):
 
         status_resp = client.get("/api/recommendations/status")
         self.assertEqual(status_resp.status_code, 200)
-        self.assertEqual(status_resp.json()["reasoning_engine"], "Qwen/Qwen3.5-4B")
+        self.assertIn("groq_configured", status_resp.json())
+        self.assertEqual(status_resp.json()["reasoning_engine"], "qwen/qwen3.8-27b")
 
         kb_resp = client.get("/api/recommendations/knowledge-base")
         self.assertEqual(kb_resp.status_code, 200)
@@ -411,6 +412,44 @@ class TestEndToEndAndRouter(unittest.TestCase):
         self.assertEqual(len(data["neighbors"]), 5)
         self.assertGreaterEqual(len(data["workflows"]), 1)
         self.assertEqual(data["meta_features"]["task_type"], "classification")
+
+    def test_rich_dataset_context_and_groq_chat_mocked(self) -> None:
+        from backend.recommendations.groq_chat import build_rich_dataset_context, chat_with_groq
+
+        df = pd.DataFrame(
+            {
+                "region": ["North", " north ", "South", "East", None] * 6,
+                "amount": [10.0, 12.0, 11.0, 500.0, 13.0] * 6,
+                "churn": ["Yes", "No", "No", "Yes", "No"] * 6,
+            }
+        )
+        meta = extract_meta_features(df, target_column="churn")
+        ctx = build_rich_dataset_context(df, meta, dataset_info={"name": "Sample"})
+        dq = ctx["data_quality_summary"]
+        self.assertEqual(dq["exact_duplicate_rows"], 25)
+        self.assertEqual(len(dq["columns_with_missing"]), 1)
+        self.assertEqual(len(dq["whitespace_or_casing_issues"]), 1)
+        self.assertIn("class_distribution", ctx["target_summary"])
+        self.assertEqual(len(ctx["sample_rows"]), 3)
+
+        with patch(
+            "backend.recommendations.groq_chat._call_groq_chat",
+            return_value="Grounded Groq answer citing region whitespace.",
+        ) as mock_call:
+            resp = chat_with_groq(
+                message="What data quality issues exist?",
+                df=df,
+                dataset_info={"name": "Sample"},
+                target_column="churn",
+                config_override={"api_key": "test-key", "model": "qwen/qwen3.8-27b"},
+            )
+            self.assertTrue(resp.llm_used)
+            self.assertEqual(resp.provider, "groq")
+            self.assertIn("column_profiles", resp.metadata_fields_sent)
+            self.assertIn("data_quality_summary", resp.metadata_fields_sent)
+            self.assertIn("knn_recommendations", resp.metadata_fields_sent)
+            sent_messages = mock_call.call_args.kwargs["messages"]
+            self.assertTrue(any("whitespace_or_casing_issues" in m["content"] for m in sent_messages))
 
 
 if __name__ == "__main__":

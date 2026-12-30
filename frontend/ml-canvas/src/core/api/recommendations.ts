@@ -88,7 +88,7 @@ export interface WorkflowExplanation {
   step_explanations: StepExplanation[];
   alternatives_summary: string[];
   risks_summary: string[];
-  explanation_source: 'qwen3.5-4b' | 'deterministic_fallback';
+  explanation_source: 'groq' | 'qwen3.5-4b' | 'deterministic_fallback';
   model_id: string;
   llm_used: boolean;
   fallback_reason: string | null;
@@ -118,19 +118,49 @@ export interface RecommendationResponse {
   reasoning_engine: string;
   validator_engine: string;
   llm_used: boolean;
-  explanation_source: 'qwen3.5-4b' | 'deterministic_fallback' | 'skipped';
+  explanation_source: 'groq' | 'qwen3.5-4b' | 'deterministic_fallback' | 'skipped';
   future_upgrade_note: string;
 }
 
 export interface RecommendationStatus {
   recommendation_engine: string;
   reasoning_engine: string;
+  provider?: string;
+  groq_configured?: boolean;
+  groq_model?: string;
   qwen_endpoint_configured: boolean;
   qwen_use_transformers: boolean;
   pymfe_available: boolean;
   knowledge_base_size: number;
   validator_engine: string;
   future_upgrade: string;
+}
+
+export interface ChatHistoryMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface AIChatResponse {
+  reply: string;
+  model_id: string;
+  llm_used: boolean;
+  provider: 'groq' | 'deterministic_fallback';
+  fallback_reason: string | null;
+  dataset_summary: {
+    name?: string | null;
+    rows?: number;
+    columns?: number;
+    missing_pct?: number;
+    duplicate_rows?: number;
+    outlier_cols?: number;
+    casing_issue_cols?: number;
+    task_type?: string;
+    target_column?: string | null;
+  };
+  meta_features: DatasetMetaFeatures | null;
+  workflows: WorkflowCandidate[];
+  metadata_fields_sent: string[];
 }
 
 const API_BASE = '/api/recommendations';
@@ -174,5 +204,38 @@ export const RecommendationService = {
       throw new Error(detail);
     }
     return (await res.json()) as RecommendationResponse;
+  },
+
+  chat: async (payload: {
+    message: string;
+    dataset_id?: string | undefined;
+    target_column?: string | undefined;
+    history?: ChatHistoryMessage[];
+    include_recommendations?: boolean;
+  }): Promise<AIChatResponse> => {
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: payload.message,
+        dataset_id: payload.dataset_id || null,
+        target_column: payload.target_column || null,
+        history: payload.history ?? [],
+        include_recommendations: payload.include_recommendations ?? true,
+        k: 5,
+        top_n_workflows: 5,
+      }),
+    });
+    if (!res.ok) {
+      let detail = 'Failed to get AI response';
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (body.detail) detail = body.detail;
+      } catch {
+        // ignore JSON parse failure
+      }
+      throw new Error(detail);
+    }
+    return (await res.json()) as AIChatResponse;
   },
 };

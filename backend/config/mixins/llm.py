@@ -30,8 +30,14 @@ class LLMMixin:
     LOCAL_LLM_MODEL: str = "llama3"
     LOCAL_LLM_TYPE: str = "ollama"
 
-    # Qwen3.5-4B Reasoning Engine (Recommendation Explanations)
-    QWEN_MODEL_ID: str = "Qwen/Qwen3.5-4B"
+    # Groq AI API (Recommendation Reasoning & AI Chat)
+    GROQ_API_KEY: str | None = None
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GROQ_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_TIMEOUT_SECONDS: int = 45
+
+    # Optional Qwen endpoint overrides (legacy fallback)
+    QWEN_MODEL_ID: str = "qwen/qwen3.8-27b"
     QWEN_ENDPOINT_URL: str | None = None
     QWEN_API_KEY: str | None = None
     QWEN_USE_TRANSFORMERS: bool = False

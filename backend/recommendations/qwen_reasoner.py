@@ -27,7 +27,8 @@ from .schemas import (
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_QWEN_MODEL_ID = "Qwen/Qwen3.5-4B"
+DEFAULT_QWEN_MODEL_ID = "qwen/qwen3.8-27b"
+DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
 _SYSTEM_PROMPT = (
     "You are the reasoning assistant for AutoML. Your ONLY job is to explain and "
@@ -107,26 +108,14 @@ def build_reasoning_prompt(
     steps: list[PipelineStepSpec],
     neighbors: list[NeighborMatch],
     validation: WorkflowValidationResult,
+    rich_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build the strictly grounded JSON context payload supplied to Qwen3.5-4B."""
-    return {
+    """Build the strictly grounded JSON context payload supplied to the reasoning LLM."""
+    payload: dict[str, Any] = {
         "workflow_name": workflow_name,
         "allowed_step_ids": [s.step_id for s in steps],
         "steps": [s.model_dump() for s in steps],
-        "meta_features": {
-            "n_rows": meta.n_rows,
-            "n_features": meta.n_features,
-            "numeric_count": meta.numeric_count,
-            "categorical_count": meta.categorical_count,
-            "text_count": meta.text_count,
-            "datetime_count": meta.datetime_count,
-            "missing_ratio": meta.missing_ratio,
-            "outlier_ratio": meta.outlier_ratio,
-            "mean_abs_skewness": meta.mean_abs_skewness,
-            "high_cardinality_count": meta.high_cardinality_count,
-            "class_imbalance_ratio": meta.class_imbalance_ratio,
-            "task_type": meta.task_type,
-        },
+        "meta_features": meta.model_dump(),
         "neighbors": [
             {
                 "name": n.name,
@@ -139,6 +128,13 @@ def build_reasoning_prompt(
         ],
         "validation": validation.model_dump(),
     }
+    if rich_context:
+        payload["dataset_info"] = rich_context.get("dataset_info")
+        payload["data_quality_summary"] = rich_context.get("data_quality_summary")
+        payload["target_summary"] = rich_context.get("target_summary")
+        payload["column_profiles"] = rich_context.get("column_profiles")
+        payload["sample_rows"] = rich_context.get("sample_rows")
+    return payload
 
 
 def sanitize_qwen_output(
@@ -146,6 +142,7 @@ def sanitize_qwen_output(
     steps: list[PipelineStepSpec],
     validation: WorkflowValidationResult,
     model_id: str,
+    explanation_source: str = "qwen3.5-4b",
 ) -> WorkflowExplanation:
     """Enforce grounding guardrails: strip unauthorized step IDs and preserve validator status."""
     allowed = {s.step_id for s in steps}
@@ -189,7 +186,7 @@ def sanitize_qwen_output(
         step_explanations=sanitized_steps,
         alternatives_summary=[str(x) for x in (raw.get("alternatives_summary") or [])],
         risks_summary=[str(x) for x in (raw.get("risks_summary") or [])],
-        explanation_source="qwen3.5-4b",
+        explanation_source=explanation_source,  # type: ignore[arg-type]
         model_id=model_id,
         llm_used=True,
         guardrail_notes=guardrail_notes,
@@ -276,31 +273,54 @@ def build_deterministic_explanation(
 
 
 def get_qwen_runtime_config() -> dict[str, Any]:
-    """Read optional Qwen3.5-4B settings from environment / app config."""
+    """Read Groq AI API settings (preferred) or legacy Qwen endpoint settings."""
     try:
         from backend.config import get_settings
+
         s = get_settings()
-        model_id = getattr(s, "QWEN_MODEL_ID", None) or os.getenv("QWEN_MODEL_ID", DEFAULT_QWEN_MODEL_ID)
-        endpoint_url = getattr(s, "QWEN_ENDPOINT_URL", None) or os.getenv("QWEN_ENDPOINT_URL")
-        api_key = getattr(s, "QWEN_API_KEY", None) or os.getenv("QWEN_API_KEY")
+        groq_api_key = getattr(s, "GROQ_API_KEY", None) or os.getenv("GROQ_API_KEY")
+        groq_base_url = getattr(s, "GROQ_BASE_URL", None) or os.getenv("GROQ_BASE_URL") or DEFAULT_GROQ_BASE_URL
+        groq_model = getattr(s, "GROQ_MODEL", None) or os.getenv("GROQ_MODEL") or DEFAULT_QWEN_MODEL_ID
+        groq_timeout = float(getattr(s, "GROQ_TIMEOUT_SECONDS", 45.0))
+
+        qwen_endpoint = getattr(s, "QWEN_ENDPOINT_URL", None) or os.getenv("QWEN_ENDPOINT_URL")
+        qwen_model = getattr(s, "QWEN_MODEL_ID", None) or os.getenv("QWEN_MODEL_ID", DEFAULT_QWEN_MODEL_ID)
+        qwen_api_key = getattr(s, "QWEN_API_KEY", None) or os.getenv("QWEN_API_KEY")
         use_transformers = bool(
             getattr(s, "QWEN_USE_TRANSFORMERS", False)
             or os.getenv("QWEN_USE_TRANSFORMERS", "").lower() in ("1", "true", "yes")
         )
         timeout_seconds = float(getattr(s, "QWEN_TIMEOUT_SECONDS", 45.0))
     except Exception:
-        model_id = os.getenv("QWEN_MODEL_ID", DEFAULT_QWEN_MODEL_ID)
-        endpoint_url = os.getenv("QWEN_ENDPOINT_URL")
-        api_key = os.getenv("QWEN_API_KEY")
+        groq_api_key = os.getenv("GROQ_API_KEY")
+        groq_base_url = os.getenv("GROQ_BASE_URL") or DEFAULT_GROQ_BASE_URL
+        groq_model = os.getenv("GROQ_MODEL") or DEFAULT_QWEN_MODEL_ID
+        groq_timeout = float(os.getenv("GROQ_TIMEOUT_SECONDS", "45"))
+        qwen_endpoint = os.getenv("QWEN_ENDPOINT_URL")
+        qwen_model = os.getenv("QWEN_MODEL_ID", DEFAULT_QWEN_MODEL_ID)
+        qwen_api_key = os.getenv("QWEN_API_KEY")
         use_transformers = os.getenv("QWEN_USE_TRANSFORMERS", "").lower() in ("1", "true", "yes")
         timeout_seconds = float(os.getenv("QWEN_TIMEOUT_SECONDS", "45"))
 
+    if groq_api_key:
+        return {
+            "provider": "groq",
+            "model_id": str(groq_model),
+            "endpoint_url": str(groq_base_url).rstrip("/"),
+            "api_key": str(groq_api_key),
+            "use_transformers": False,
+            "timeout_seconds": groq_timeout,
+            "groq_configured": True,
+        }
+
     return {
-        "model_id": model_id,
-        "endpoint_url": endpoint_url,
-        "api_key": api_key,
+        "provider": "qwen3.5-4b",
+        "model_id": str(qwen_model),
+        "endpoint_url": qwen_endpoint,
+        "api_key": qwen_api_key,
         "use_transformers": use_transformers,
         "timeout_seconds": timeout_seconds,
+        "groq_configured": False,
     }
 
 
@@ -347,10 +367,12 @@ def explain_workflow(
     validation: WorkflowValidationResult,
     use_llm: bool = True,
     config_override: dict[str, Any] | None = None,
+    rich_context: dict[str, Any] | None = None,
 ) -> WorkflowExplanation:
-    """Explain a validated workflow using Qwen3.5-4B when configured, else deterministic fallback."""
+    """Explain a validated workflow using Groq (preferred) or legacy Qwen, else deterministic fallback."""
     cfg = config_override if config_override is not None else get_qwen_runtime_config()
     model_id = str(cfg.get("model_id") or DEFAULT_QWEN_MODEL_ID)
+    provider = str(cfg.get("provider") or ("groq" if "groq.com" in str(cfg.get("endpoint_url") or "") else "qwen3.5-4b"))
 
     if not use_llm:
         return build_deterministic_explanation(
@@ -360,7 +382,9 @@ def explain_workflow(
 
     endpoint_url = cfg.get("endpoint_url")
     if endpoint_url:
-        prompt_payload = build_reasoning_prompt(meta, workflow_name, steps, neighbors, validation)
+        prompt_payload = build_reasoning_prompt(
+            meta, workflow_name, steps, neighbors, validation, rich_context=rich_context,
+        )
         try:
             raw = _call_openai_compatible_qwen(
                 prompt_payload,
@@ -369,15 +393,17 @@ def explain_workflow(
                 api_key=cfg.get("api_key"),
                 timeout_seconds=float(cfg.get("timeout_seconds", 45.0)),
             )
-            return sanitize_qwen_output(raw, steps, validation, model_id=model_id)
+            return sanitize_qwen_output(
+                raw, steps, validation, model_id=model_id, explanation_source=provider,
+            )
         except Exception as exc:
-            logger.warning("Qwen3.5-4B endpoint failed; using deterministic fallback: %s", exc)
+            logger.warning("%s endpoint failed; using deterministic fallback: %s", provider, exc)
             return build_deterministic_explanation(
                 meta, workflow_name, steps, neighbors, validation, model_id=model_id,
-                fallback_reason=f"Qwen3.5-4B endpoint error: {exc}",
+                fallback_reason=f"{provider} endpoint error: {exc}",
             )
 
     return build_deterministic_explanation(
         meta, workflow_name, steps, neighbors, validation, model_id=model_id,
-        fallback_reason="QWEN_ENDPOINT_URL is not configured; using grounded deterministic explanation.",
+        fallback_reason="GROQ_API_KEY is not configured; using grounded deterministic explanation.",
     )

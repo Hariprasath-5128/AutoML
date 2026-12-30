@@ -135,8 +135,8 @@ class WorkflowExplanation(BaseModel):
     step_explanations: list[StepExplanation] = Field(default_factory=list)
     alternatives_summary: list[str] = Field(default_factory=list)
     risks_summary: list[str] = Field(default_factory=list)
-    explanation_source: Literal["qwen3.5-4b", "deterministic_fallback"]
-    model_id: str = "Qwen/Qwen3.5-4B"
+    explanation_source: Literal["groq", "qwen3.5-4b", "deterministic_fallback"]
+    model_id: str = "qwen/qwen3.8-27b"
     llm_used: bool = False
     fallback_reason: str | None = None
     guardrail_notes: list[str] = Field(default_factory=list)
@@ -187,8 +187,42 @@ class RecommendationResponse(BaseModel):
     neighbors: list[NeighborMatch]
     workflows: list[WorkflowCandidate]
     recommendation_engine: str = "Weighted KNN (Gower distance)"
-    reasoning_engine: str = "Qwen/Qwen3.5-4B"
+    reasoning_engine: str = "qwen/qwen3.8-27b"
     validator_engine: str = "Deterministic rule-based validator"
     llm_used: bool = False
-    explanation_source: Literal["qwen3.5-4b", "deterministic_fallback", "skipped"] = "skipped"
+    explanation_source: Literal["groq", "qwen3.5-4b", "deterministic_fallback", "skipped"] = "skipped"
     future_upgrade_note: str = "MetaML-style multi-label learning planned for multi-pipeline scoring."
+
+
+class ChatMessage(BaseModel):
+    """Single message in the AI Assistant conversation history."""
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=12000)
+
+
+class AIChatRequest(BaseModel):
+    """Request payload for Groq-powered metadata-grounded AI chat."""
+
+    message: str = Field(min_length=1, max_length=4000)
+    dataset_id: str | None = None
+    target_column: str | None = None
+    task_type: TaskType | None = None
+    history: list[ChatMessage] = Field(default_factory=list, max_length=20)
+    include_recommendations: bool = True
+    k: int = Field(default=5, ge=1, le=20)
+    top_n_workflows: int = Field(default=5, ge=1, le=10)
+
+
+class AIChatResponse(BaseModel):
+    """Structured reply from the Groq AI Assistant with grounded metadata & workflows."""
+
+    reply: str
+    model_id: str
+    llm_used: bool = False
+    provider: Literal["groq", "deterministic_fallback"]
+    fallback_reason: str | None = None
+    dataset_summary: dict[str, Any] = Field(default_factory=dict)
+    meta_features: DatasetMetaFeatures | None = None
+    workflows: list[WorkflowCandidate] = Field(default_factory=list)
+    metadata_fields_sent: list[str] = Field(default_factory=list)
