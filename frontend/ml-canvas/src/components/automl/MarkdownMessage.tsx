@@ -3,10 +3,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 interface MarkdownMessageProps {
   content: string;
   animate?: boolean | undefined;
-  /** Characters revealed per tick when streaming (default: 8 chars every 16ms ≈ smooth AI stream). */
+  /** Characters revealed per tick when streaming (default: 3 chars every 18ms ≈ smooth readable stream). */
   charsPerTick?: number | undefined;
   tickMs?: number | undefined;
   onProgress?: (() => void) | undefined;
+  onComplete?: (() => void) | undefined;
 }
 
 function useReducedMotion(): boolean {
@@ -23,11 +24,8 @@ function useReducedMotion(): boolean {
 }
 
 /** Parse inline **bold**, `code`, and *italic* into safe React nodes (no dangerouslySetInnerHTML). */
-function renderInline(text: string): React.ReactNode[] {
-  // Strip stray trailing incomplete markers while streaming
-  const cleaned = text.replace(/(\*\*|`|_)([^`*_]*)$/, (_m, _open, tail) =>
-    tail.length < 24 && !tail.includes('\n') ? tail : _m,
-  );
+function renderInline(text: string, isStreaming = false): React.ReactNode[] {
+  const cleaned = text;
   const re = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g;
   const parts: React.ReactNode[] = [];
   let last = 0;
@@ -42,7 +40,7 @@ function renderInline(text: string): React.ReactNode[] {
     if (token.startsWith('**') && token.endsWith('**')) {
       parts.push(
         <strong key={key++} className="font-semibold">
-          {renderInline(token.slice(2, -2))}
+          {renderInline(token.slice(2, -2), false)}
         </strong>,
       );
     } else if (token.startsWith('`') && token.endsWith('`')) {
@@ -65,7 +63,14 @@ function renderInline(text: string): React.ReactNode[] {
   }
 
   if (last < cleaned.length) {
-    parts.push(cleaned.slice(last));
+    let tail = cleaned.slice(last);
+    if (isStreaming) {
+      // Only hide an unclosed trailing markdown opener in the unmatched tail.
+      tail = tail.replace(/(\*\*|`|_)([^`*_]*)$/, (_m, _open, rest: string) =>
+        rest.length < 24 && !rest.includes('\n') ? rest : _m,
+      );
+    }
+    if (tail) parts.push(tail);
   }
   return parts;
 }
@@ -122,19 +127,23 @@ function parseBlocks(markdown: string): ParsedBlock[] {
 export const MarkdownMessage: React.FC<MarkdownMessageProps> = ({
   content,
   animate = false,
-  charsPerTick = 8,
-  tickMs = 16,
+  charsPerTick = 3,
+  tickMs = 18,
   onProgress,
+  onComplete,
 }) => {
   const reduced = useReducedMotion();
   const shouldAnimate = animate && !reduced;
   const [visibleLen, setVisibleLen] = useState<number>(() => (shouldAnimate ? 0 : content.length));
   const onProgressRef = useRef(onProgress);
   onProgressRef.current = onProgress;
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (!shouldAnimate) {
       setVisibleLen(content.length);
+      if (animate) onCompleteRef.current?.();
       return;
     }
     setVisibleLen(0);
@@ -144,15 +153,16 @@ export const MarkdownMessage: React.FC<MarkdownMessageProps> = ({
       current = Math.min(content.length, current + charsPerTick);
       setVisibleLen(current);
       tickCount += 1;
-      if (tickCount % 6 === 0 || current >= content.length) {
+      if (tickCount % 4 === 0 || current >= content.length) {
         onProgressRef.current?.();
       }
       if (current >= content.length) {
         window.clearInterval(id);
+        onCompleteRef.current?.();
       }
     }, tickMs);
     return () => window.clearInterval(id);
-  }, [content, shouldAnimate, charsPerTick, tickMs]);
+  }, [content, animate, shouldAnimate, charsPerTick, tickMs]);
 
   const shown = shouldAnimate ? content.slice(0, visibleLen) : content;
   const isStreaming = shouldAnimate && visibleLen < content.length;
@@ -171,7 +181,7 @@ export const MarkdownMessage: React.FC<MarkdownMessageProps> = ({
               : 'text-[12.5px] font-semibold mt-2.5 first:mt-0';
           return (
             <div key={i} className={`${sizeClass} tracking-[-0.01em]`}>
-              {renderInline(block.text)}
+              {renderInline(block.text, isStreaming && i === blocks.length - 1)}
             </div>
           );
         }
@@ -187,7 +197,7 @@ export const MarkdownMessage: React.FC<MarkdownMessageProps> = ({
                   block.indent ? 'h-1 w-1 border border-current' : 'h-1.5 w-1.5 bg-current opacity-60'
                 }`}
               />
-              <span className="flex-1 min-w-0">{renderInline(block.text)}</span>
+              <span className="flex-1 min-w-0">{renderInline(block.text, isStreaming && i === blocks.length - 1)}</span>
             </div>
           );
         }
@@ -200,13 +210,13 @@ export const MarkdownMessage: React.FC<MarkdownMessageProps> = ({
               <span className="shrink-0 font-semibold tabular-nums opacity-70 min-w-[14px]">
                 {block.indexLabel}.
               </span>
-              <span className="flex-1 min-w-0">{renderInline(block.text)}</span>
+              <span className="flex-1 min-w-0">{renderInline(block.text, isStreaming && i === blocks.length - 1)}</span>
             </div>
           );
         }
         return (
           <p key={i} className="leading-[1.52]">
-            {renderInline(block.text)}
+            {renderInline(block.text, isStreaming && i === blocks.length - 1)}
           </p>
         );
       })}

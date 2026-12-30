@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowDown,
   ArrowRight,
   Bot,
   CheckCircle2,
@@ -107,8 +108,55 @@ export const AIAssistantWidget: React.FC = () => {
   const runIdRef = useRef(0);
   const stepStartRef = useRef<number>(0);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const autoScrollRef = useRef(true);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
   const cardWrapRef = useRef<HTMLDivElement | null>(null);
   const [cardScale, setCardScale] = useState(1.0);
+
+  const isNearBottom = (el: HTMLElement, threshold = 56) =>
+    el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
+
+  const scrollToBottom = (behavior: ScrollBehavior = 'auto') => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    if (behavior === 'smooth' && typeof el.scrollTo === 'function') {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
+  };
+
+  const handleChatScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const atBottom = isNearBottom(el);
+    autoScrollRef.current = atBottom;
+    setShowScrollBottom((prev) => (prev === !atBottom ? prev : !atBottom));
+  };
+
+  const handleWheelScroll = (e: React.WheelEvent<HTMLDivElement>) => {
+    // Immediately release auto-scroll on upward wheel intent so streaming never fights the user.
+    if (e.deltaY < 0) {
+      autoScrollRef.current = false;
+      setShowScrollBottom(true);
+    }
+  };
+
+  const handleTouchMove = () => {
+    const el = scrollContainerRef.current;
+    if (el && !isNearBottom(el)) {
+      autoScrollRef.current = false;
+      setShowScrollBottom(true);
+    }
+  };
+
+  const handleJumpToLatest = () => {
+    autoScrollRef.current = true;
+    setShowScrollBottom(false);
+    scrollToBottom('smooth');
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -155,7 +203,8 @@ export const AIAssistantWidget: React.FC = () => {
   }, [open, runStatus]);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (!autoScrollRef.current) return;
+    scrollToBottom('auto');
   }, [messages.length, runStatus]);
 
   useEffect(() => {
@@ -191,6 +240,9 @@ export const AIAssistantWidget: React.FC = () => {
       .map((m) => ({ role: m.role, content: m.content }));
 
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', content: text }]);
+    autoScrollRef.current = true;
+    setShowScrollBottom(false);
+    setStreamingMsgId(null);
     setDraft('');
     setLoading(true);
     setError(null);
@@ -234,10 +286,12 @@ export const AIAssistantWidget: React.FC = () => {
       );
       setRunStatus('finished');
 
+      const assistantId = `a-${Date.now()}`;
+      setStreamingMsgId(assistantId);
       setMessages((prev) => [
         ...prev,
         {
-          id: `a-${Date.now()}`,
+          id: assistantId,
           role: 'assistant',
           content: resp.reply,
           provider: resp.provider,
@@ -281,12 +335,17 @@ export const AIAssistantWidget: React.FC = () => {
     setRunStatus('stopped');
   };
   const handleReview = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    autoScrollRef.current = true;
+    setShowScrollBottom(false);
+    scrollToBottom('smooth');
   };
   const handleClear = () => {
     runIdRef.current += 1;
     setLoading(false);
     setRunStatus('idle');
+    setStreamingMsgId(null);
+    autoScrollRef.current = true;
+    setShowScrollBottom(false);
     setError(null);
     setMessages([
       {
@@ -525,9 +584,19 @@ export const AIAssistantWidget: React.FC = () => {
           </div>
 
           {/* Scrollable Message Stream */}
-          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0">
+          <div className="relative flex-1 min-h-0">
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleChatScroll}
+            onWheel={handleWheelScroll}
+            onTouchMove={handleTouchMove}
+            data-testid="ai-chat-scroll"
+            className="h-full overflow-y-auto px-4 py-3 space-y-3"
+          >
             <BubbleGroup speed="fast" className="gap-2.5">
-              {messages.map((m) => (
+              {messages.map((m) => {
+                const isMsgStreaming = streamingMsgId === m.id;
+                return (
                 <Bubble
                   key={m.id}
                   align={m.role === 'user' ? 'end' : 'start'}
@@ -554,17 +623,22 @@ export const AIAssistantWidget: React.FC = () => {
                       <MarkdownMessage
                         key={m.id}
                         content={m.content}
-                        animate={Boolean(m.provider && m.id === messages[messages.length - 1]?.id)}
-                        charsPerTick={8}
-                        tickMs={16}
-                        onProgress={() =>
-                          chatEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' })
-                        }
+                        animate={Boolean(m.provider && isMsgStreaming)}
+                        charsPerTick={3}
+                        tickMs={18}
+                        onProgress={() => {
+                          if (autoScrollRef.current) {
+                            scrollToBottom('auto');
+                          }
+                        }}
+                        onComplete={() => {
+                          setStreamingMsgId((curr) => (curr === m.id ? null : curr));
+                        }}
                       />
                     ) : (
                       m.content
                     )}
-                    {m.workflows && m.workflows.length > 0 && (
+                    {!isMsgStreaming && m.workflows && m.workflows.length > 0 && (
                       <div className="mt-2.5 space-y-1.5">
                         <div
                           style={{ color: palette.muted }}
@@ -662,7 +736,7 @@ export const AIAssistantWidget: React.FC = () => {
                       </div>
                     )}
                   </BubbleContent>
-                  {m.role === 'assistant' && m.provider && (
+                  {m.role === 'assistant' && m.provider && !isMsgStreaming && (
                     <BubbleReactions
                       align="start"
                       side="bottom"
@@ -682,7 +756,8 @@ export const AIAssistantWidget: React.FC = () => {
                     </BubbleReactions>
                   )}
                 </Bubble>
-              ))}
+                );
+              })}
             </BubbleGroup>
 
             {runStatus !== 'idle' && (
@@ -746,6 +821,25 @@ export const AIAssistantWidget: React.FC = () => {
             )}
 
             <div ref={chatEndRef} />
+          </div>
+
+          {showScrollBottom && (
+            <button
+              type="button"
+              onClick={handleJumpToLatest}
+              aria-label="Scroll to latest message"
+              style={{
+                background: palette.background,
+                color: palette.color,
+                borderColor: palette.border,
+                boxShadow: '0 4px 12px rgba(0,0,0,0.14)',
+              }}
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 h-7 px-3 rounded-full border text-[11px] font-semibold hover:opacity-90 active:scale-95 transition-all"
+            >
+              <ArrowDown size={12} />
+              <span>{streamingMsgId ? 'Follow stream' : 'Latest'}</span>
+            </button>
+          )}
           </div>
 
           {/* Quick Prompt Pills & Composer */}
