@@ -1,14 +1,27 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Database, Lightbulb, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Code2,
+  Copy,
+  Database,
+  Lightbulb,
+  Loader2,
+  Play,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react';
 import { DatasetService, DatasetProfile } from '../../core/api/datasets';
 import {
+  ModelCandidate,
   ModelRecommendationResponse,
   RecommendationService,
 } from '../../core/api/recommendations';
 import { Dataset } from '../../core/types/api';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
 import { PageHeader } from '../../components/automl/PageHeader';
+import { generateTrainingCode } from '../../components/automl/trainingCode';
 
 /** Dynamic, dataset-driven model recommendations powered by real metadata + Gower KNN + Groq AI. */
 export const ModelRecommendationsPage: React.FC = () => {
@@ -22,6 +35,8 @@ export const ModelRecommendationsPage: React.FC = () => {
   const [recData, setRecData] = useState<ModelRecommendationResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expandedModel, setExpandedModel] = useState<string | null>(null);
+  const [copiedModel, setCopiedModel] = useState<string | null>(null);
 
   useEffect(() => {
     DatasetService.getUsable()
@@ -39,6 +54,7 @@ export const ModelRecommendationsPage: React.FC = () => {
       setProfile(null);
       setTarget('');
       setRecData(null);
+      setExpandedModel(null);
       return;
     }
     DatasetService.getProfile(activeDatasetId)
@@ -57,6 +73,7 @@ export const ModelRecommendationsPage: React.FC = () => {
     if (!activeDatasetId) return;
     setLoading(true);
     setError(null);
+    setExpandedModel(null);
     try {
       const resp = await RecommendationService.recommendModels({
         dataset_id: activeDatasetId,
@@ -78,7 +95,39 @@ export const ModelRecommendationsPage: React.FC = () => {
   }, [activeDatasetId, target, taskOverride, fetchRecommendations]);
 
   const summary = recData?.dataset_summary;
-  const detectedTask = summary?.task_type ?? (taskOverride === 'auto' ? 'auto' : taskOverride);
+  const detectedTask: 'classification' | 'regression' =
+    summary?.task_type === 'regression' || taskOverride === 'regression'
+      ? 'regression'
+      : 'classification';
+  const activeDataset = datasets.find((d) => (d.source_id || d.id) === activeDatasetId);
+  const imbalanced = Boolean(
+    summary?.class_imbalance_ratio && summary.class_imbalance_ratio >= 2.0,
+  );
+
+  const handleTrainWithModel = (candidate: ModelCandidate) => {
+    navigate('/models/train', {
+      state: {
+        datasetId: activeDatasetId,
+        datasetName: summary?.name ?? activeDataset?.name ?? activeDatasetId,
+        targetColumn: target || summary?.target_column || '',
+        taskType: detectedTask,
+        modelName: candidate.name,
+        imbalanced,
+      },
+    });
+  };
+
+  const handleCopyCode = async (modelName: string, code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedModel(modelName);
+      window.setTimeout(() => {
+        setCopiedModel((prev) => (prev === modelName ? null : prev));
+      }, 1800);
+    } catch {
+      // Clipboard may be blocked in insecure contexts
+    }
+  };
 
   return (
     <div className="p-4 sm:p-6 max-w-6xl mx-auto">
@@ -192,10 +241,7 @@ export const ModelRecommendationsPage: React.FC = () => {
             },
             {
               label: 'Task',
-              value:
-                typeof detectedTask === 'string'
-                  ? detectedTask.charAt(0).toUpperCase() + detectedTask.slice(1)
-                  : '—',
+              value: detectedTask.charAt(0).toUpperCase() + detectedTask.slice(1),
             },
           ].map((stat) => (
             <div key={stat.label} className="rounded-lg border border-border bg-card px-4 py-3">
@@ -230,7 +276,9 @@ export const ModelRecommendationsPage: React.FC = () => {
         {!activeDatasetId ? (
           <div className="p-12 text-center space-y-2">
             <Database size={26} className="mx-auto text-muted-foreground/60" />
-            <p className="text-sm font-medium text-foreground">Select a dataset to get recommendations</p>
+            <p className="text-sm font-medium text-foreground">
+              Select a dataset to get recommendations
+            </p>
             <p className="text-xs text-muted-foreground">
               Model suggestions are computed dynamically from the selected dataset&apos;s metadata.
             </p>
@@ -252,34 +300,99 @@ export const ModelRecommendationsPage: React.FC = () => {
                 <th className="px-4 py-3">Interpretability</th>
                 <th className="px-4 py-3">Suggested Validation</th>
                 <th className="px-4 py-3">Why Recommended</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {recData.candidates.map((c) => (
-                <tr key={c.name} className="hover:bg-muted/30 align-top">
-                  <td className="px-4 py-3.5">
-                    <div className="font-medium text-foreground flex items-center gap-1.5">
-                      <Lightbulb size={14} className="text-primary shrink-0" />
-                      <span>{c.name}</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{c.family}</div>
-                  </td>
-                  <td className="px-4 py-3.5 text-xs">{c.complexity}</td>
-                  <td className="px-4 py-3.5 text-xs">{c.interpretability}</td>
-                  <td className="px-4 py-3.5 text-xs font-mono text-muted-foreground">
-                    {c.validation}
-                  </td>
-                  <td className="px-4 py-3.5 text-xs text-muted-foreground max-w-md space-y-1">
-                    <p className="text-foreground/90 leading-relaxed">{c.rationale}</p>
-                    {c.preprocessing_hint && (
-                      <p className="text-[11px] text-muted-foreground">
-                        <span className="font-medium text-foreground">Prep:</span>{' '}
-                        {c.preprocessing_hint}
-                      </p>
+              {recData.candidates.map((c) => {
+                const isExpanded = expandedModel === c.name;
+                const code = generateTrainingCode({
+                  datasetName: summary?.name ?? activeDataset?.name,
+                  datasetId: activeDatasetId,
+                  targetColumn: target || summary?.target_column,
+                  taskType: detectedTask,
+                  modelName: c.name,
+                  imbalanced,
+                });
+
+                return (
+                  <React.Fragment key={c.name}>
+                    <tr className="hover:bg-muted/30 align-top">
+                      <td className="px-4 py-3.5">
+                        <div className="font-medium text-foreground flex items-center gap-1.5">
+                          <Lightbulb size={14} className="text-primary shrink-0" />
+                          <span>{c.name}</span>
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{c.family}</div>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs">{c.complexity}</td>
+                      <td className="px-4 py-3.5 text-xs">{c.interpretability}</td>
+                      <td className="px-4 py-3.5 text-xs font-mono text-muted-foreground">
+                        {c.validation}
+                      </td>
+                      <td className="px-4 py-3.5 text-xs text-muted-foreground max-w-sm space-y-1">
+                        <p className="text-foreground/90 leading-relaxed">{c.rationale}</p>
+                        {c.preprocessing_hint && (
+                          <p className="text-[11px] text-muted-foreground">
+                            <span className="font-medium text-foreground">Prep:</span>{' '}
+                            {c.preprocessing_hint}
+                          </p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="inline-flex flex-col items-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleTrainWithModel(c)}
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 whitespace-nowrap"
+                          >
+                            <Play size={12} /> Train via this method
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedModel(isExpanded ? null : c.name)}
+                            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-border bg-card text-foreground text-[11px] font-medium hover:bg-muted whitespace-nowrap"
+                          >
+                            <Code2 size={12} /> {isExpanded ? 'Hide code' : 'Training code'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    {isExpanded && (
+                      <tr className="bg-muted/20">
+                        <td colSpan={6} className="px-4 py-3">
+                          <div className="rounded-lg border border-border bg-background overflow-hidden">
+                            <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-muted/40">
+                              <span className="text-[11px] font-mono text-muted-foreground">
+                                train_{c.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.py
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyCode(c.name, code)}
+                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-border bg-card text-[11px] font-medium text-foreground hover:bg-muted"
+                              >
+                                {copiedModel === c.name ? (
+                                  <>
+                                    <Check size={12} className="text-emerald-600" /> Copied
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy size={12} /> Copy code
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                            <pre className="p-3.5 text-[11.5px] leading-relaxed font-mono text-foreground overflow-x-auto max-h-96">
+                              <code>{code}</code>
+                            </pre>
+                          </div>
+                        </td>
+                      </tr>
                     )}
-                  </td>
-                </tr>
-              ))}
+                  </React.Fragment>
+                );
+              })}
             </tbody>
           </table>
         ) : (
