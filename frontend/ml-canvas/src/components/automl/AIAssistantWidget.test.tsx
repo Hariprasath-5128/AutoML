@@ -164,4 +164,70 @@ describe('AIAssistantWidget streaming & scroll lock', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Scroll to latest message' }));
     expect(scrollTopValue).toBe(1000);
   });
+
+  it('scrolls to and highlights the latest reply when View reply is clicked on RunCard', async () => {
+    vi.mocked(RecommendationService.chat).mockResolvedValue({
+      reply: 'Here is your detailed dataset assessment.',
+      model_id: 'qwen/qwen3.8-27b',
+      llm_used: true,
+      provider: 'groq',
+      fallback_reason: null,
+      dataset_summary: {},
+      meta_features: null,
+      metadata_fields_sent: ['dataset_info'],
+      workflows: [],
+    });
+
+    render(
+      <MemoryRouter>
+        <AIAssistantWidget />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open AI assistant' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const scroller = screen.getByTestId('ai-chat-scroll');
+    let scrollTopValue = 650;
+    Object.defineProperty(scroller, 'scrollHeight', { value: 1100, configurable: true });
+    Object.defineProperty(scroller, 'clientHeight', { value: 400, configurable: true });
+    Object.defineProperty(scroller, 'scrollTop', {
+      get: () => scrollTopValue,
+      set: (v: number) => {
+        scrollTopValue = v;
+      },
+      configurable: true,
+    });
+    scroller.getBoundingClientRect = () =>
+      ({ top: 100, bottom: 500, left: 0, right: 400, width: 400, height: 400 }) as DOMRect;
+    const scrollToSpy = vi.fn(({ top }: ScrollToOptions) => {
+      if (typeof top === 'number') scrollTopValue = top;
+    });
+    scroller.scrollTo = scrollToSpy as never;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check data quality' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // Wait for RunCard buttons delay + stream completion
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
+
+    const replyNode = scroller.querySelector<HTMLElement>('[data-message-id^="a-"]');
+    expect(replyNode).not.toBeNull();
+    replyNode!.getBoundingClientRect = () =>
+      ({ top: -150, bottom: 250, left: 0, right: 380, width: 380, height: 400 }) as DOMRect;
+
+    const viewReplyBtn = screen.getByRole('button', { name: 'View reply' });
+    fireEvent.click(viewReplyBtn);
+
+    // Target = max(0, scrollTop(1100) + (-150 - 100) - 12) = 838 (scrolled UP from bottom!)
+    expect(scrollToSpy).toHaveBeenCalled();
+    const lastCall = scrollToSpy.mock.calls[scrollToSpy.mock.calls.length - 1]?.[0] as ScrollToOptions;
+    expect(lastCall.top).toBeLessThan(1100);
+    expect(lastCall.behavior).toBe('smooth');
+  });
 });

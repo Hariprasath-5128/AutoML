@@ -109,11 +109,23 @@ export const AIAssistantWidget: React.FC = () => {
   const stepStartRef = useRef<number>(0);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const errorRef = useRef<HTMLDivElement | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+  const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
   const autoScrollRef = useRef(true);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
   const cardWrapRef = useRef<HTMLDivElement | null>(null);
   const [cardScale, setCardScale] = useState(1.0);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
 
   const isNearBottom = (el: HTMLElement, threshold = 56) =>
     el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
@@ -335,15 +347,49 @@ export const AIAssistantWidget: React.FC = () => {
     setRunStatus('stopped');
   };
   const handleReview = () => {
-    autoScrollRef.current = true;
-    setShowScrollBottom(false);
-    scrollToBottom('smooth');
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const latestReply = [...messages]
+      .reverse()
+      .find((m) => m.role === 'assistant' && m.id !== 'welcome');
+    const targetEl = latestReply ? messageRefs.current[latestReply.id] : errorRef.current;
+    if (!targetEl) return;
+
+    autoScrollRef.current = false;
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = targetEl.getBoundingClientRect();
+    const targetTop = Math.max(
+      0,
+      container.scrollTop + (targetRect.top - containerRect.top) - 12,
+    );
+
+    if (typeof container.scrollTo === 'function') {
+      container.scrollTo({ top: targetTop, behavior: 'smooth' });
+    } else {
+      container.scrollTop = targetTop;
+    }
+
+    if (latestReply) {
+      setHighlightedMsgId(latestReply.id);
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setHighlightedMsgId((curr) => (curr === latestReply.id ? null : curr));
+      }, 1500);
+    }
+
+    const willBeAtBottom = container.scrollHeight - targetTop - container.clientHeight <= 56;
+    setShowScrollBottom(!willBeAtBottom);
   };
   const handleClear = () => {
     runIdRef.current += 1;
     setLoading(false);
     setRunStatus('idle');
     setStreamingMsgId(null);
+    setHighlightedMsgId(null);
+    messageRefs.current = {};
     autoScrollRef.current = true;
     setShowScrollBottom(false);
     setError(null);
@@ -596,9 +642,17 @@ export const AIAssistantWidget: React.FC = () => {
             <BubbleGroup speed="fast" className="gap-2.5">
               {messages.map((m) => {
                 const isMsgStreaming = streamingMsgId === m.id;
+                const isHighlighted = highlightedMsgId === m.id;
                 return (
-                <Bubble
+                <div
                   key={m.id}
+                  data-message-id={m.id}
+                  ref={(el) => {
+                    messageRefs.current[m.id] = el;
+                  }}
+                  className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
+                >
+                <Bubble
                   align={m.role === 'user' ? 'end' : 'start'}
                   variant={m.role === 'user' ? 'default' : 'muted'}
                   className={m.role === 'assistant' ? 'max-w-[96%]' : 'max-w-[85%]'}
@@ -610,7 +664,10 @@ export const AIAssistantWidget: React.FC = () => {
                         : {
                             background: palette.idleSurface,
                             color: palette.color,
-                            boxShadow: 'none',
+                            boxShadow: isHighlighted
+                              ? `0 0 0 2px ${palette.success}`
+                              : 'none',
+                            transition: 'box-shadow 0.25s ease',
                           }
                     }
                     className={
@@ -756,6 +813,7 @@ export const AIAssistantWidget: React.FC = () => {
                     </BubbleReactions>
                   )}
                 </Bubble>
+                </div>
                 );
               })}
             </BubbleGroup>
@@ -809,6 +867,7 @@ export const AIAssistantWidget: React.FC = () => {
 
             {error && (
               <div
+                ref={errorRef}
                 style={{
                   background: palette.dangerSurface,
                   color: palette.danger,
