@@ -21,12 +21,15 @@ from backend.utils.file_utils import extract_file_path_from_source
 from .groq_chat import build_rich_dataset_context, chat_with_groq, get_groq_runtime_config
 from .knowledge_base import get_historical_knowledge_base
 from .metadata_extractor import extract_meta_features, is_pymfe_available
+from .model_recommender import recommend_models_for_dataframe
 from .qwen_reasoner import get_qwen_runtime_config
 from .schemas import (
     AIChatRequest,
     AIChatResponse,
     DatasetMetaFeatures,
     HistoricalDatasetEntry,
+    ModelRecommendationRequest,
+    ModelRecommendationResponse,
     RecommendationRequest,
     RecommendationResponse,
 )
@@ -201,4 +204,21 @@ async def ai_assistant_chat(
         include_recommendations=payload.include_recommendations,
         k=payload.k,
         top_n_workflows=payload.top_n_workflows,
+    )
+
+
+@router.post("/models", response_model=ModelRecommendationResponse)
+async def recommend_models(
+    payload: ModelRecommendationRequest,
+    db: AsyncSession = Depends(get_db),
+) -> ModelRecommendationResponse:
+    """Return dynamic, dataset-specific model recommendations powered by metadata + Groq AI."""
+    if not payload.dataset_id:
+        raise HTTPException(status_code=400, detail="Provide 'dataset_id'.")
+    df, dataset_info = await _load_source_dataframe(payload.dataset_id, db)
+    return recommend_models_for_dataframe(
+        df=df,
+        dataset_info=dataset_info,
+        target_column=payload.target_column,
+        task_type=payload.task_type,
     )

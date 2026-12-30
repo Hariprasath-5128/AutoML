@@ -226,3 +226,36 @@ class AIChatResponse(BaseModel):
     meta_features: DatasetMetaFeatures | None = None
     workflows: list[WorkflowCandidate] = Field(default_factory=list)
     metadata_fields_sent: list[str] = Field(default_factory=list)
+
+
+class ModelCandidate(BaseModel):
+    """Single dataset-specific recommended ML model candidate (no invented scores)."""
+
+    name: str
+    family: str
+    complexity: Literal["Low", "Medium", "High"]
+    interpretability: Literal["High", "Medium", "Low"]
+    validation: str
+    rationale: str
+    preprocessing_hint: str = ""
+
+
+class ModelRecommendationRequest(BaseModel):
+    """Input payload for dynamic dataset-driven model recommendations."""
+
+    dataset_id: str | None = None
+    target_column: str | None = None
+    task_type: TaskType | None = None
+
+
+class ModelRecommendationResponse(BaseModel):
+    """Structured model shortlist generated from actual dataset metadata + Groq AI."""
+
+    summary: str
+    candidates: list[ModelCandidate]
+    meta_features: DatasetMetaFeatures
+    dataset_summary: dict[str, Any] = Field(default_factory=dict)
+    provider: Literal["groq", "deterministic_fallback"]
+    model_id: str
+    llm_used: bool = False
+    fallback_reason: str | None = None

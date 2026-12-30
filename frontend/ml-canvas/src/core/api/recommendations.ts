@@ -163,6 +163,43 @@ export interface AIChatResponse {
   metadata_fields_sent: string[];
 }
 
+export interface ModelCandidate {
+  name: string;
+  family: string;
+  complexity: 'Low' | 'Medium' | 'High';
+  interpretability: 'High' | 'Medium' | 'Low';
+  validation: string;
+  rationale: string;
+  preprocessing_hint: string;
+}
+
+export interface ModelRecommendationResponse {
+  summary: string;
+  candidates: ModelCandidate[];
+  meta_features: DatasetMetaFeatures;
+  dataset_summary: {
+    name?: string | null;
+    rows?: number;
+    columns?: number;
+    numeric_count?: number;
+    categorical_count?: number;
+    datetime_count?: number;
+    missing_pct?: number;
+    duplicate_rows?: number;
+    outlier_cols?: number;
+    high_cardinality_cols?: number;
+    casing_issue_cols?: number;
+    class_imbalance_ratio?: number | null;
+    n_classes?: number | null;
+    task_type?: string;
+    target_column?: string | null;
+  };
+  provider: 'groq' | 'deterministic_fallback';
+  model_id: string;
+  llm_used: boolean;
+  fallback_reason: string | null;
+}
+
 const API_BASE = '/api/recommendations';
 
 export const RecommendationService = {
@@ -237,5 +274,32 @@ export const RecommendationService = {
       throw new Error(detail);
     }
     return (await res.json()) as AIChatResponse;
+  },
+
+  recommendModels: async (payload: {
+    dataset_id: string;
+    target_column?: string | undefined;
+    task_type?: 'classification' | 'regression' | undefined;
+  }): Promise<ModelRecommendationResponse> => {
+    const res = await fetch(`${API_BASE}/models`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dataset_id: payload.dataset_id,
+        target_column: payload.target_column || null,
+        task_type: payload.task_type || null,
+      }),
+    });
+    if (!res.ok) {
+      let detail = 'Failed to generate model recommendations';
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (body.detail) detail = body.detail;
+      } catch {
+        // ignore JSON parse failure
+      }
+      throw new Error(detail);
+    }
+    return (await res.json()) as ModelRecommendationResponse;
   },
 };

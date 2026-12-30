@@ -1,21 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Lightbulb } from 'lucide-react';
+import { ArrowRight, Database, Lightbulb, Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { DatasetService, DatasetProfile } from '../../core/api/datasets';
+import {
+  ModelRecommendationResponse,
+  RecommendationService,
+} from '../../core/api/recommendations';
 import { Dataset } from '../../core/types/api';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
 import { PageHeader } from '../../components/automl/PageHeader';
 
-interface ModelCandidate {
-  name: string;
-  family: string;
-  complexity: 'Low' | 'Medium' | 'High';
-  interpretability: 'High' | 'Medium' | 'Low';
-  validation: string;
-  rationale: string;
-}
-
-/** Evidence-based model shortlist driven by real dataset profile metrics (no invented scores). */
+/** Dynamic, dataset-driven model recommendations powered by real metadata + Gower KNN + Groq AI. */
 export const ModelRecommendationsPage: React.FC = () => {
   const navigate = useNavigate();
   const { activeDatasetId, setActiveDataset } = useWorkspaceStore();
@@ -24,116 +19,100 @@ export const ModelRecommendationsPage: React.FC = () => {
   const [profile, setProfile] = useState<DatasetProfile | null>(null);
   const [target, setTarget] = useState('');
   const [taskOverride, setTaskOverride] = useState<'auto' | 'classification' | 'regression'>('auto');
+  const [recData, setRecData] = useState<ModelRecommendationResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    DatasetService.getUsable().then((list) => {
-      setDatasets(list);
-      if (!activeDatasetId && list[0]) setActiveDataset(list[0].source_id || list[0].id);
-    }).catch(() => undefined);
-  }, []);
+    DatasetService.getUsable()
+      .then((list) => {
+        setDatasets(list);
+        if (!activeDatasetId && list[0]) {
+          setActiveDataset(list[0].source_id || list[0].id);
+        }
+      })
+      .catch(() => undefined);
+  }, [activeDatasetId, setActiveDataset]);
 
   useEffect(() => {
-    if (!activeDatasetId) return;
+    if (!activeDatasetId) {
+      setProfile(null);
+      setTarget('');
+      setRecData(null);
+      return;
+    }
     DatasetService.getProfile(activeDatasetId)
       .then((p) => {
         setProfile(p);
         const lastCol = p.columns[p.columns.length - 1]?.name ?? '';
         setTarget(lastCol);
       })
-      .catch(() => setProfile(null));
+      .catch(() => {
+        setProfile(null);
+        setTarget('');
+      });
   }, [activeDatasetId]);
 
-  const targetCol = profile?.columns.find((c) => c.name === target);
-  const detectedTask: 'classification' | 'regression' = useMemo(() => {
-    if (taskOverride !== 'auto') return taskOverride;
-    if (!targetCol) return 'classification';
-    if (targetCol.numeric_summary && targetCol.distinct_count > 15) return 'regression';
-    return 'classification';
-  }, [targetCol, taskOverride]);
-
-  const rows = profile?.metrics.row_count ?? 0;
-  const cols = profile?.metrics.column_count ?? 0;
-  const hasMissing = (profile?.metrics.missing_cells ?? 0) > 0;
-
-  const candidates: ModelCandidate[] = useMemo(() => {
-    if (detectedTask === 'classification') {
-      return [
-        {
-          name: 'Logistic Regression',
-          family: 'Linear baseline',
-          complexity: 'Low',
-          interpretability: 'High',
-          validation: 'Stratified 5-fold CV',
-          rationale: 'Strong, fast baseline with clear coefficients. Scale numeric features before fitting.',
-        },
-        {
-          name: 'Random Forest Classifier',
-          family: 'Bagged trees',
-          complexity: 'Medium',
-          interpretability: 'Medium',
-          validation: 'Stratified 5-fold CV',
-          rationale: `Handles mixed feature types and non-linear interactions across ${cols || 'tabular'} features without heavy scaling.`,
-        },
-        {
-          name: rows > 5000 ? 'LightGBM / Gradient Boosting' : 'Gradient Boosting Classifier',
-          family: 'Boosted trees',
-          complexity: 'Medium',
-          interpretability: 'Low',
-          validation: 'Stratified 5-fold CV with early stopping',
-          rationale: hasMissing
-            ? 'Effective on tabular data and tolerant of missing values with strong predictive capacity.'
-            : 'Top-performing tabular family when tuned conservatively to avoid overfitting.',
-        },
-      ];
+  const fetchRecommendations = useCallback(async () => {
+    if (!activeDatasetId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const resp = await RecommendationService.recommendModels({
+        dataset_id: activeDatasetId,
+        target_column: target || undefined,
+        task_type: taskOverride === 'auto' ? undefined : taskOverride,
+      });
+      setRecData(resp);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load model recommendations.');
+      setRecData(null);
+    } finally {
+      setLoading(false);
     }
-    return [
-      {
-        name: 'Ridge / Linear Regression',
-        family: 'Linear baseline',
-        complexity: 'Low',
-        interpretability: 'High',
-        validation: '5-fold CV',
-        rationale: 'Fast, stable benchmark that reveals linear signal and checks feature scaling.',
-      },
-      {
-        name: 'Random Forest Regressor',
-        family: 'Bagged trees',
-        complexity: 'Medium',
-        interpretability: 'Medium',
-        validation: '5-fold CV',
-        rationale: 'Captures non-linear relationships and is resilient to moderate outliers.',
-      },
-      {
-        name: 'Gradient Boosting Regressor',
-        family: 'Boosted trees',
-        complexity: 'Medium',
-        interpretability: 'Low',
-        validation: '5-fold CV with early stopping',
-        rationale: 'Often strongest on structured tabular regression when regularized properly.',
-      },
-    ];
-  }, [detectedTask, rows, cols, hasMissing]);
+  }, [activeDatasetId, target, taskOverride]);
+
+  useEffect(() => {
+    if (!activeDatasetId) return;
+    void fetchRecommendations();
+  }, [activeDatasetId, target, taskOverride, fetchRecommendations]);
+
+  const summary = recData?.dataset_summary;
+  const detectedTask = summary?.task_type ?? (taskOverride === 'auto' ? 'auto' : taskOverride);
 
   return (
     <div className="p-4 sm:p-6 max-w-6xl mx-auto">
       <PageHeader
         section="02 · Model Training"
         title="Model Recommendations"
-        description="A concise, reasoned shortlist based on your dataset size, feature composition, missing values, and task type."
+        description="Dynamic shortlist tailored to the selected dataset's size, feature mix, missingness, outliers, skewness, and target distribution."
         actions={
-          <button
-            type="button"
-            onClick={() => navigate('/models/train')}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
-          >
-            Proceed to Training <ArrowRight size={15} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void fetchRecommendations()}
+              disabled={!activeDatasetId || loading}
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-border bg-card text-foreground text-sm font-medium hover:bg-muted disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+              Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/models/train')}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
+            >
+              Proceed to Training <ArrowRight size={15} />
+            </button>
+          </div>
         }
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 rounded-lg border border-border bg-card p-4">
         <div>
-          <label htmlFor="rec-ds" className="block text-xs font-medium text-foreground mb-1">Dataset</label>
+          <label htmlFor="rec-ds" className="block text-xs font-medium text-foreground mb-1">
+            Dataset
+          </label>
           <select
             id="rec-ds"
             value={activeDatasetId ?? ''}
@@ -143,12 +122,18 @@ export const ModelRecommendationsPage: React.FC = () => {
             <option value="">Select dataset…</option>
             {datasets.map((d) => {
               const id = d.source_id || d.id;
-              return <option key={id} value={id}>{d.name}</option>;
+              return (
+                <option key={id} value={id}>
+                  {d.name}
+                </option>
+              );
             })}
           </select>
         </div>
         <div>
-          <label htmlFor="rec-target" className="block text-xs font-medium text-foreground mb-1">Target Column</label>
+          <label htmlFor="rec-target" className="block text-xs font-medium text-foreground mb-1">
+            Target Column
+          </label>
           <select
             id="rec-target"
             value={target}
@@ -156,15 +141,23 @@ export const ModelRecommendationsPage: React.FC = () => {
             className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
           >
             {!profile && <option value="">No schema loaded</option>}
-            {profile?.columns.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+            {profile?.columns.map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.name}
+              </option>
+            ))}
           </select>
         </div>
         <div>
-          <label htmlFor="rec-task" className="block text-xs font-medium text-foreground mb-1">Task Type</label>
+          <label htmlFor="rec-task" className="block text-xs font-medium text-foreground mb-1">
+            Task Type
+          </label>
           <select
             id="rec-task"
             value={taskOverride}
-            onChange={(e) => setTaskOverride(e.target.value as 'auto' | 'classification' | 'regression')}
+            onChange={(e) =>
+              setTaskOverride(e.target.value as 'auto' | 'classification' | 'regression')
+            }
             className="w-full h-9 pl-3 pr-9 rounded-md border border-border bg-background text-sm"
           >
             <option value="auto">Auto-detected ({detectedTask})</option>
@@ -174,54 +167,130 @@ export const ModelRecommendationsPage: React.FC = () => {
         </div>
       </div>
 
-      {profile && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+      {(summary || profile) && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
           {[
-            { label: 'Rows', value: profile.metrics.row_count.toLocaleString() },
-            { label: 'Columns', value: String(profile.metrics.column_count) },
-            { label: 'Missing Cells', value: `${profile.metrics.missing_percentage}%` },
-            { label: 'Task', value: detectedTask.charAt(0).toUpperCase() + detectedTask.slice(1) },
+            {
+              label: 'Rows',
+              value: (summary?.rows ?? profile?.metrics.row_count ?? 0).toLocaleString(),
+            },
+            {
+              label: 'Features',
+              value: String(summary?.columns ?? profile?.metrics.column_count ?? 0),
+            },
+            {
+              label: 'Missing',
+              value: `${summary?.missing_pct ?? profile?.metrics.missing_percentage ?? 0}%`,
+            },
+            {
+              label: 'Duplicates',
+              value: String(summary?.duplicate_rows ?? '—'),
+            },
+            {
+              label: 'Outlier Cols',
+              value: String(summary?.outlier_cols ?? '—'),
+            },
+            {
+              label: 'Task',
+              value:
+                typeof detectedTask === 'string'
+                  ? detectedTask.charAt(0).toUpperCase() + detectedTask.slice(1)
+                  : '—',
+            },
           ].map((stat) => (
             <div key={stat.label} className="rounded-lg border border-border bg-card px-4 py-3">
-              <div className="text-[11px] text-muted-foreground uppercase tracking-wide">{stat.label}</div>
-              <div className="text-lg font-semibold font-mono text-foreground mt-0.5">{stat.value}</div>
+              <div className="text-[11px] text-muted-foreground uppercase tracking-wide">
+                {stat.label}
+              </div>
+              <div className="text-lg font-semibold font-mono text-foreground mt-0.5">
+                {stat.value}
+              </div>
             </div>
           ))}
         </div>
       )}
 
+      {recData && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-4 py-2.5 text-xs">
+          <p className="text-foreground">{recData.summary}</p>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground shrink-0">
+            <Sparkles size={11} className="text-primary" />
+            {recData.provider === 'groq' ? `Groq · ${recData.model_id}` : 'Metadata engine'}
+          </span>
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
+          {error}
+        </div>
+      )}
+
       <div className="rounded-lg border border-border bg-card overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-muted/50 border-b border-border text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            <tr>
-              <th className="px-4 py-3">Recommended Model</th>
-              <th className="px-4 py-3">Complexity</th>
-              <th className="px-4 py-3">Interpretability</th>
-              <th className="px-4 py-3">Suggested Validation</th>
-              <th className="px-4 py-3">Why Recommended</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {candidates.map((c) => (
-              <tr key={c.name} className="hover:bg-muted/30">
-                <td className="px-4 py-3">
-                  <div className="font-medium text-foreground flex items-center gap-1.5">
-                    <Lightbulb size={14} className="text-primary shrink-0" />
-                    {c.name}
-                  </div>
-                  <div className="text-xs text-muted-foreground">{c.family}</div>
-                </td>
-                <td className="px-4 py-3 text-xs">{c.complexity}</td>
-                <td className="px-4 py-3 text-xs">{c.interpretability}</td>
-                <td className="px-4 py-3 text-xs font-mono text-muted-foreground">{c.validation}</td>
-                <td className="px-4 py-3 text-xs text-muted-foreground max-w-sm">{c.rationale}</td>
+        {!activeDatasetId ? (
+          <div className="p-12 text-center space-y-2">
+            <Database size={26} className="mx-auto text-muted-foreground/60" />
+            <p className="text-sm font-medium text-foreground">Select a dataset to get recommendations</p>
+            <p className="text-xs text-muted-foreground">
+              Model suggestions are computed dynamically from the selected dataset&apos;s metadata.
+            </p>
+          </div>
+        ) : loading ? (
+          <div className="p-12 text-center space-y-2">
+            <Loader2 size={22} className="mx-auto animate-spin text-primary" />
+            <p className="text-sm font-medium text-foreground">Analyzing dataset metadata…</p>
+            <p className="text-xs text-muted-foreground">
+              Evaluating rows, feature types, missingness, outliers, skewness, and target balance.
+            </p>
+          </div>
+        ) : recData && recData.candidates.length > 0 ? (
+          <table className="w-full text-sm text-left">
+            <thead className="bg-muted/50 border-b border-border text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <tr>
+                <th className="px-4 py-3">Recommended Model</th>
+                <th className="px-4 py-3">Complexity</th>
+                <th className="px-4 py-3">Interpretability</th>
+                <th className="px-4 py-3">Suggested Validation</th>
+                <th className="px-4 py-3">Why Recommended</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {recData.candidates.map((c) => (
+                <tr key={c.name} className="hover:bg-muted/30 align-top">
+                  <td className="px-4 py-3.5">
+                    <div className="font-medium text-foreground flex items-center gap-1.5">
+                      <Lightbulb size={14} className="text-primary shrink-0" />
+                      <span>{c.name}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{c.family}</div>
+                  </td>
+                  <td className="px-4 py-3.5 text-xs">{c.complexity}</td>
+                  <td className="px-4 py-3.5 text-xs">{c.interpretability}</td>
+                  <td className="px-4 py-3.5 text-xs font-mono text-muted-foreground">
+                    {c.validation}
+                  </td>
+                  <td className="px-4 py-3.5 text-xs text-muted-foreground max-w-md space-y-1">
+                    <p className="text-foreground/90 leading-relaxed">{c.rationale}</p>
+                    {c.preprocessing_hint && (
+                      <p className="text-[11px] text-muted-foreground">
+                        <span className="font-medium text-foreground">Prep:</span>{' '}
+                        {c.preprocessing_hint}
+                      </p>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="p-10 text-center text-sm text-muted-foreground">
+            No model recommendations available yet. Click Refresh to retry.
+          </div>
+        )}
       </div>
+
       <p className="mt-3 text-[11px] text-muted-foreground">
-        No accuracy scores are predicted before training. For automated preprocessing workflow recommendations and grounded explanations, open the AI Assistant button in the bottom-right corner.
+        No accuracy scores are predicted before training. Recommendations update automatically when you switch datasets, target columns, or task type.
       </p>
     </div>
   );
