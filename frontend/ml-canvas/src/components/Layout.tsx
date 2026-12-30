@@ -7,6 +7,7 @@ import { useLayoutTheme } from './appLayout/useLayoutTheme';
 import { useMonitoringAlerts } from './appLayout/useMonitoringAlerts';
 import { useNavigationDrawer } from './appLayout/useNavigationDrawer';
 import { CommandPalette } from './automl/CommandPalette';
+import { AIAssistantWidget } from './automl/AIAssistantWidget';
 import { WIDE_WORKSPACE_PATHS } from './automl/navigation';
 
 export const Layout: React.FC = () => {
@@ -77,6 +78,7 @@ export const Layout: React.FC = () => {
       </main>
 
       <CommandPalette open={commandPaletteOpen} onClose={() => setCommandPaletteOpen(false)} />
+      <AIAssistantWidget />
     </div>
   );
 };

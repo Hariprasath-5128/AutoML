@@ -322,33 +322,54 @@ const QuickActionButton = ({ to, icon, title, desc }: { to: string; icon: React.
 );
 
 const GettingStarted = () => (
-  <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm p-10 text-center max-w-3xl mx-auto">
-    <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Build your first pipeline</h2>
-    <p className="text-slate-500 dark:text-slate-400 mt-2">
+  <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-10 sm:p-14 text-center max-w-5xl mx-auto">
+    <h2 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Build your first pipeline</h2>
+    <p className="text-base text-slate-500 dark:text-slate-400 mt-3 max-w-xl mx-auto">
       Nothing has run here yet. Three steps to your first trained model:
     </p>
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 text-left">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10 text-left">
       <Link
-        to="/data"
-        className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-md transition-all group"
+        to="/datasets"
+        className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-background/40 hover:bg-background hover:border-primary dark:hover:border-sky-500 hover:shadow-md transition-all group flex flex-col"
       >
-        <Database size={20} className="text-blue-500" />
-        <div className="font-medium text-slate-900 dark:text-slate-100 mt-3 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">1. Add a dataset</div>
-        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Upload a file or pick a sample dataset.</div>
+        <span className="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+          <Database size={22} />
+        </span>
+        <div className="text-base font-semibold text-slate-900 dark:text-slate-100 mt-4 group-hover:text-primary dark:group-hover:text-sky-400">
+          1. Add a dataset
+        </div>
+        <div className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+          Upload a file or pick a sample dataset to get started.
+        </div>
       </Link>
       <Link
-        to="/canvas"
-        className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-md transition-all group"
+        to="/pipeline"
+        className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-background/40 hover:bg-background hover:border-primary dark:hover:border-sky-500 hover:shadow-md transition-all group flex flex-col"
       >
-        <Layers size={20} className="text-indigo-500" />
-        <div className="font-medium text-slate-900 dark:text-slate-100 mt-3 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">2. Start from a template</div>
-        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Browse templates on the canvas and bind your data.</div>
+        <span className="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+          <Layers size={22} />
+        </span>
+        <div className="text-base font-semibold text-slate-900 dark:text-slate-100 mt-4 group-hover:text-primary dark:group-hover:text-sky-400">
+          2. Start from a template
+        </div>
+        <div className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+          Browse templates on the canvas and bind your data.
+        </div>
       </Link>
-      <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-700">
-        <Play size={20} className="text-emerald-500" />
-        <div className="font-medium text-slate-900 dark:text-slate-100 mt-3">3. Run and inspect results</div>
-        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Run All, then compare runs in Experiments.</div>
-      </div>
+      <Link
+        to="/experiments"
+        className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-background/40 hover:bg-background hover:border-primary dark:hover:border-sky-500 hover:shadow-md transition-all group flex flex-col"
+      >
+        <span className="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <Play size={22} />
+        </span>
+        <div className="text-base font-semibold text-slate-900 dark:text-slate-100 mt-4 group-hover:text-primary dark:group-hover:text-sky-400">
+          3. Run and inspect results
+        </div>
+        <div className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+          Run All, then compare runs and metrics in Experiments.
+        </div>
+      </Link>
     </div>
   </div>
 );
