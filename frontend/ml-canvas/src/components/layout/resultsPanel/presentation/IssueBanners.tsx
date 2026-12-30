@@ -1,4 +1,4 @@
-import { AlertTriangle, Sparkles, XCircle } from 'lucide-react';
+import { AlertTriangle, History, Sparkles, XCircle } from 'lucide-react';
 import type { GraphValidationIssue } from '../../../../core/store/useGraphStore';
 import { useCanvasAssistStore } from '../../../../core/store/useCanvasAssistStore';
 
@@ -12,6 +12,8 @@ interface ValidationBannerProps {
 export function ValidationBanner({ validationIssues, validationHeadingId, openIssue }: ValidationBannerProps) {
   const startAssist = useCanvasAssistStore((s) => s.startAssist);
   const startAssistAll = useCanvasAssistStore((s) => s.startAssistAll);
+  const openHistory = useCanvasAssistStore((s) => s.openHistory);
+  const historyCount = useCanvasAssistStore((s) => s.history.length);
   const assistStatus = useCanvasAssistStore((s) => s.status);
   const isBusy = assistStatus === 'analyzing';
 
@@ -30,17 +32,29 @@ export function ValidationBanner({ validationIssues, validationHeadingId, openIs
                 Fix one of the items below, then run preview again.
               </p>
             </div>
-            {validationIssues.length > 1 && (
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => void startAssistAll(validationIssues)}
-                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-foreground text-background text-[11px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
-              >
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                AI Assist all
-              </button>
-            )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {historyCount > 0 && (
+                <button
+                  type="button"
+                  onClick={openHistory}
+                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-red-200 bg-white text-[11px] font-medium text-red-800 hover:bg-red-100/60 transition-colors dark:border-red-800/60 dark:bg-slate-900 dark:text-red-200"
+                >
+                  <History className="h-3 w-3" aria-hidden="true" />
+                  Approval log ({historyCount})
+                </button>
+              )}
+              {validationIssues.length > 1 && (
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => void startAssistAll(validationIssues)}
+                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-foreground text-background text-[11px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
+                >
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  AI Assist all
+                </button>
+              )}
+            </div>
           </div>
           {/* Only the count is announced: the list recomputes on every graph
               edit, so a live region around it would re-read every issue on

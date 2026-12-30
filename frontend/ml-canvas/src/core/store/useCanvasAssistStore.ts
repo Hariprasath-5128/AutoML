@@ -16,6 +16,42 @@ export interface AssistLogEntry {
   decision: ActionDecision;
 }
 
+export interface ApprovalHistoryEntry {
+  id: string;
+  timestamp: string;
+  decision: ActionDecision;
+  provider: 'groq' | 'deterministic_fallback' | null;
+  nodeLabel: string;
+  title: string;
+  question: string;
+  reason: string;
+  previewLines: string[];
+}
+
+const HISTORY_STORAGE_KEY = 'automl-human-approval-log';
+const MAX_HISTORY_ITEMS = 100;
+
+function loadHistory(): ApprovalHistoryEntry[] {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return [];
+    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ApprovalHistoryEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(items: ApprovalHistoryEntry[]): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY_ITEMS)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 interface CanvasAssistState {
   status: AssistSessionStatus;
   summary: string;
@@ -24,12 +60,17 @@ interface CanvasAssistState {
   actions: CanvasFixAction[];
   currentIndex: number;
   log: AssistLogEntry[];
+  history: ApprovalHistoryEntry[];
+  historyOpen: boolean;
   error: string | null;
   activeIssueLabel: string;
   startAssist: (issue: GraphValidationIssue) => Promise<void>;
   startAssistAll: (issues: GraphValidationIssue[]) => Promise<void>;
   allowCurrent: () => void;
   skipCurrent: () => void;
+  openHistory: () => void;
+  closeHistory: () => void;
+  clearHistory: () => void;
   reset: () => void;
 }
 
@@ -165,6 +206,8 @@ export const useCanvasAssistStore = create<CanvasAssistState>((set, get) => ({
   actions: [],
   currentIndex: 0,
   log: [],
+  history: loadHistory(),
+  historyOpen: false,
   error: null,
   activeIssueLabel: '',
 
@@ -177,6 +220,7 @@ export const useCanvasAssistStore = create<CanvasAssistState>((set, get) => ({
       actions: [],
       currentIndex: 0,
       log: [],
+      historyOpen: false,
       error: null,
       activeIssueLabel: issue.nodeLabel,
     });
@@ -217,6 +261,7 @@ export const useCanvasAssistStore = create<CanvasAssistState>((set, get) => ({
       actions: [],
       currentIndex: 0,
       log: [],
+      historyOpen: false,
       error: null,
       activeIssueLabel: `${issues.length} issue${issues.length === 1 ? '' : 's'}`,
     });
@@ -264,30 +309,65 @@ export const useCanvasAssistStore = create<CanvasAssistState>((set, get) => ({
   },
 
   allowCurrent: () => {
-    const { actions, currentIndex, log } = get();
+    const { actions, currentIndex, log, history, provider } = get();
     const current = actions[currentIndex];
     if (!current) return;
     executeActionOnCanvas(current);
     const nextLog: AssistLogEntry[] = [...log, { action: current, decision: 'applied' }];
+    const entry: ApprovalHistoryEntry = {
+      id: `${Date.now()}-${uuidv4().slice(0, 6)}`,
+      timestamp: new Date().toISOString(),
+      decision: 'applied',
+      provider,
+      nodeLabel: current.node_label,
+      title: current.title,
+      question: current.question,
+      reason: current.reason,
+      previewLines: current.preview_lines,
+    };
+    const nextHistory = [entry, ...history].slice(0, MAX_HISTORY_ITEMS);
+    saveHistory(nextHistory);
     const nextIndex = currentIndex + 1;
     set({
       log: nextLog,
+      history: nextHistory,
       currentIndex: nextIndex,
       status: nextIndex >= actions.length ? 'done' : 'asking',
     });
   },
 
   skipCurrent: () => {
-    const { actions, currentIndex, log } = get();
+    const { actions, currentIndex, log, history, provider } = get();
     const current = actions[currentIndex];
     if (!current) return;
     const nextLog: AssistLogEntry[] = [...log, { action: current, decision: 'skipped' }];
+    const entry: ApprovalHistoryEntry = {
+      id: `${Date.now()}-${uuidv4().slice(0, 6)}`,
+      timestamp: new Date().toISOString(),
+      decision: 'skipped',
+      provider,
+      nodeLabel: current.node_label,
+      title: current.title,
+      question: current.question,
+      reason: current.reason,
+      previewLines: current.preview_lines,
+    };
+    const nextHistory = [entry, ...history].slice(0, MAX_HISTORY_ITEMS);
+    saveHistory(nextHistory);
     const nextIndex = currentIndex + 1;
     set({
       log: nextLog,
+      history: nextHistory,
       currentIndex: nextIndex,
       status: nextIndex >= actions.length ? 'done' : 'asking',
     });
+  },
+
+  openHistory: () => set({ historyOpen: true }),
+  closeHistory: () => set({ historyOpen: false }),
+  clearHistory: () => {
+    saveHistory([]);
+    set({ history: [] });
   },
 
   reset: () =>
@@ -299,6 +379,7 @@ export const useCanvasAssistStore = create<CanvasAssistState>((set, get) => ({
       actions: [],
       currentIndex: 0,
       log: [],
+      historyOpen: false,
       error: null,
       activeIssueLabel: '',
     }),
