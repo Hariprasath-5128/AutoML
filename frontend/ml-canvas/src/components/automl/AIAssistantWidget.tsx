@@ -703,7 +703,7 @@ export const AIAssistantWidget: React.FC = () => {
           transition={{ duration: 0.2, ease: 'easeOut' }}
           role="dialog"
           aria-label="AI Assistant"
-          className="fixed bottom-20 right-5 z-40 w-[min(430px,calc(100vw-2rem))] h-[min(660px,calc(100vh-7rem))] rounded-[24px] bg-white shadow-[0_0_16.4px_1px_rgba(10,10,10,0.05),0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_1px_3px_0_rgba(0,0,0,0.5)] flex flex-col overflow-hidden antialiased text-foreground"
+          className="fixed bottom-20 right-5 z-40 w-[min(520px,calc(100vw-2rem))] h-[min(680px,calc(100vh-7rem))] rounded-[24px] bg-white shadow-[0_0_16.4px_1px_rgba(10,10,10,0.05),0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_1px_3px_0_rgba(0,0,0,0.5)] flex flex-col overflow-hidden antialiased text-foreground"
         >
           {/* Header matching AIChatCard */}
           <div className="flex items-start justify-between gap-3 border-b border-border px-5 pb-3.5 pt-4 shrink-0">
@@ -858,7 +858,7 @@ export const AIAssistantWidget: React.FC = () => {
                 <Bubble
                   align={m.role === 'user' ? 'end' : 'start'}
                   variant={m.role === 'user' ? 'default' : 'muted'}
-                  className={m.role === 'assistant' ? 'max-w-[96%]' : 'max-w-[85%]'}
+                  className={m.role === 'assistant' ? 'w-full max-w-full' : 'max-w-[85%]'}
                 >
                   <BubbleContent
                     style={
