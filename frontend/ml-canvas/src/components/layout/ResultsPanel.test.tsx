@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ResultsPanel } from './ResultsPanel';
 import { useGraphStore } from '../../core/store/useGraphStore';
 import { useViewStore } from '../../core/store/useViewStore';
+import { useCanvasAssistStore } from '../../core/store/useCanvasAssistStore';
 import { initializeRegistry } from '../../core/registry/init';
 import { FOCUS_NODE_EVENT } from '../../core/hooks/useKeyboardShortcuts';
 
@@ -20,6 +21,15 @@ describe('ResultsPanel', () => {
   beforeEach(() => {
     confirm.mockReset();
     initializeRegistry();
+    useCanvasAssistStore.setState({
+      status: 'idle',
+      history: [],
+      historyOpen: false,
+      log: [],
+      actions: [],
+      summary: '',
+      error: null,
+    });
     useGraphStore.setState({
       nodes: [],
       edges: [],
@@ -322,5 +332,32 @@ describe('ResultsPanel', () => {
     expect(useGraphStore.getState().executionResult?.pipeline_id).toBe('earlier');
     expect(useViewStore.getState().isResultsPanelDismissed).toBe(true);
     expect(screen.queryByRole('region', { name: 'Preview results' })).not.toBeInTheDocument();
+  });
+
+  /** Closing the AI Assist popup with X must keep recorded approvals accessible under Preview Results -> Logs. */
+  it('keeps AI Assist approval history visible under the Logs tab after closing the popup', () => {
+    useCanvasAssistStore.setState({
+      status: 'idle',
+      history: [
+        {
+          id: 'log-1',
+          timestamp: '2026-12-30T18:20:00.000Z',
+          decision: 'applied',
+          provider: 'groq',
+          nodeLabel: 'Scaling',
+          title: 'Select 4 numeric columns on Scaling',
+          question: 'Allow AI to select 4 numeric columns on Scaling?',
+          reason: 'Scaling requires at least one column.',
+          previewLines: ['columns: sepal length, sepal width, petal length, petal width'],
+        },
+      ],
+    });
+
+    render(<ResultsPanel />);
+    const logsTab = screen.getByRole('tab', { name: 'Logs 1' });
+    expect(logsTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Allow AI to select 4 numeric columns on Scaling?')).toBeVisible();
+    expect(screen.getByText('Allowed')).toBeVisible();
+    expect(screen.getByText('Groq')).toBeVisible();
   });
 });

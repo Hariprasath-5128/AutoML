@@ -28,6 +28,7 @@ export const ResultsPanel: React.FC<{ maxHeight?: number }> = ({ maxHeight = 720
   const selectNode = useGraphStore((state) => state.selectNode);
   const chainSiblings = useGraphStore((state) => state.chainSiblings);
   const assistStatus = useCanvasAssistStore((state) => state.status);
+  const assistHistory = useCanvasAssistStore((state) => state.history);
   const confirm = useConfirm();
   const {
     isResultsPanelExpanded,
@@ -202,7 +203,11 @@ export const ResultsPanel: React.FC<{ maxHeight?: number }> = ({ maxHeight = 720
     window.dispatchEvent(new CustomEvent(FOCUS_NODE_EVENT, { detail: { id: issue.nodeId, focusWrapper: readOnly } }));
   };
 
-  const showSummary = validationIssues.length > 0 || lastRunError !== null || assistStatus !== 'idle';
+  const showSummary =
+    validationIssues.length > 0 ||
+    lastRunError !== null ||
+    assistStatus !== 'idle' ||
+    assistHistory.length > 0;
   if (!executionResult && !showSummary) return null;
   if (dismissed) return null;
 
@@ -211,7 +216,14 @@ export const ResultsPanel: React.FC<{ maxHeight?: number }> = ({ maxHeight = 720
   const { issueCount, activePane: computedPane } = getPaneSummary(
     pane, validationIssues.length, lastRunError, executionResult, mergeWarnings.length,
   );
-  const activePane = assistStatus !== 'idle' && pane === null ? 'issues' : computedPane;
+  const activePane =
+    pane !== null
+      ? pane
+      : assistStatus !== 'idle'
+        ? 'issues'
+        : !executionResult && validationIssues.length === 0 && !lastRunError && assistHistory.length > 0
+          ? 'logs'
+          : computedPane;
   const closePanel = () => {
     setExecutionResult(null);
     setLastRunError(null);
@@ -260,6 +272,7 @@ export const ResultsPanel: React.FC<{ maxHeight?: number }> = ({ maxHeight = 720
           setPane={setPane}
           issueCount={issueCount}
           stepCount={applied_steps.length}
+          logCount={assistHistory.length}
           data={{
             hasResults: Boolean(executionResult),
             branchTabs: { branchLabels, activeBranch, setActiveBranch, branchColors, branchAdvisoryCounts },

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, History, Trash2, X } from 'lucide-react';
 import type { NodeExecutionResult } from '../../../../core/api/client';
 import { BranchTabs } from '../BranchTabs';
 import { SplitTabs } from '../SplitTabs';
@@ -9,7 +9,7 @@ import { ValidationBanner, RunErrorBanner } from './IssueBanners';
 import { useCanvasAssistStore } from '../../../../core/store/useCanvasAssistStore';
 
 /** Which pane of the results panel is showing. */
-export type ResultsPane = 'data' | 'issues' | 'steps';
+export type ResultsPane = 'data' | 'issues' | 'steps' | 'logs';
 
 interface DataPaneProps {
   hasResults: boolean;
@@ -189,11 +189,115 @@ export function StepsPane({
   );
 }
 
+function formatLogTimestamp(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  } catch {
+    return iso;
+  }
+}
+
+/** Persistent Human Approval Log rendered inside Preview Results -> Logs. */
+export function LogsPane() {
+  const history = useCanvasAssistStore((s) => s.history);
+  const clearHistory = useCanvasAssistStore((s) => s.clearHistory);
+
+  if (history.length === 0) {
+    return (
+      <div className="flex-1 overflow-y-auto p-4">
+        <p className="text-sm text-muted-foreground">
+          No AI Assist approval logs recorded yet. Decisions you allow or skip will remain here.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+      <div className="flex items-center justify-between gap-2 text-[11.5px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+          <History className="h-3.5 w-3.5" aria-hidden="true" />
+          Human Approval Log · {history.length} recorded
+        </span>
+        <button
+          type="button"
+          onClick={clearHistory}
+          className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-destructive"
+        >
+          <Trash2 className="h-3 w-3" aria-hidden="true" />
+          Clear log
+        </button>
+      </div>
+
+      <ul aria-label="AI Assist approval logs" className="space-y-2">
+        {history.map((entry) => (
+          <li
+            key={entry.id}
+            className="rounded-xl border border-border bg-neutral-50/70 p-3 dark:bg-neutral-900/50 space-y-1.5"
+          >
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    entry.decision === 'applied'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-neutral-200 text-muted-foreground dark:bg-neutral-700'
+                  }`}
+                >
+                  {entry.decision === 'applied' ? (
+                    <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                  ) : (
+                    <X className="h-2.5 w-2.5" aria-hidden="true" />
+                  )}
+                  {entry.decision === 'applied' ? 'Allowed' : 'Skipped'}
+                </span>
+                <span className="text-[11.5px] font-medium text-foreground truncate">
+                  {entry.nodeLabel}
+                </span>
+                {entry.provider && (
+                  <span className="rounded-full bg-white px-1.5 py-0.5 text-[9.5px] font-medium text-muted-foreground border border-border dark:bg-neutral-950">
+                    {entry.provider === 'groq' ? 'Groq' : 'Rules'}
+                  </span>
+                )}
+              </div>
+              <span className="shrink-0 text-[10px] font-mono tabular-nums text-muted-foreground">
+                {formatLogTimestamp(entry.timestamp)}
+              </span>
+            </div>
+            <p className="text-[12px] font-medium text-foreground leading-snug">
+              {entry.question}
+            </p>
+            {entry.reason && (
+              <p className="text-[11px] text-muted-foreground leading-snug">
+                {entry.reason}
+              </p>
+            )}
+            {entry.previewLines.length > 0 && (
+              <div className="rounded-lg border border-border bg-white px-2.5 py-1.5 font-mono text-[10.5px] text-foreground dark:bg-neutral-950 space-y-0.5 break-words">
+                {entry.previewLines.map((line) => (
+                  <div key={line}>{line}</div>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 interface PaneTabsProps {
   activePane: ResultsPane;
   setPane: (pane: ResultsPane) => void;
   issueCount: number;
   stepCount: number;
+  logCount?: number | undefined;
 }
 
 interface PanelContentProps extends PaneTabsProps {
@@ -203,23 +307,40 @@ interface PanelContentProps extends PaneTabsProps {
 }
 
 /** Mount only the selected pane; its durable state belongs to ResultsPanel. */
-export function PanelContent({ activePane, setPane, issueCount, stepCount, data, issues, steps }: PanelContentProps) {
+export function PanelContent({
+  activePane,
+  setPane,
+  issueCount,
+  stepCount,
+  logCount = 0,
+  data,
+  issues,
+  steps,
+}: PanelContentProps) {
   return (
     <div className="flex-1 overflow-hidden flex flex-col">
-      <PaneTabs activePane={activePane} setPane={setPane} issueCount={issueCount} stepCount={stepCount} />
+      <PaneTabs
+        activePane={activePane}
+        setPane={setPane}
+        issueCount={issueCount}
+        stepCount={stepCount}
+        logCount={logCount}
+      />
       {activePane === 'data' && <DataPane {...data} />}
       {activePane === 'issues' && <IssuesPane {...issues} />}
       {activePane === 'steps' && <StepsPane {...steps} />}
+      {activePane === 'logs' && <LogsPane />}
     </div>
   );
 }
 
-/** Keep the stable data, issues and steps navigation order. */
-export function PaneTabs({ activePane, setPane, issueCount, stepCount }: PaneTabsProps) {
+/** Keep the stable data, issues, steps and logs navigation order. */
+export function PaneTabs({ activePane, setPane, issueCount, stepCount, logCount = 0 }: PaneTabsProps) {
   const paneTabs: { id: ResultsPane; label: string; count?: number }[] = [
     { id: 'data', label: 'Data' },
     { id: 'issues', label: 'Issues', count: issueCount },
     { id: 'steps', label: 'Steps', count: stepCount },
+    { id: 'logs', label: 'Logs', count: logCount },
   ];
   return (
     <div className="flex items-center gap-1 px-2 border-b bg-muted/5 shrink-0" role="tablist">
