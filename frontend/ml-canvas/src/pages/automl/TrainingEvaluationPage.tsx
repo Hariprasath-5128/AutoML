@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Activity, Check, Code2, Copy, GitBranch, Lightbulb } from 'lucide-react';
+import { Activity, GitBranch, Lightbulb } from 'lucide-react';
 import { DatasetService, DatasetProfile } from '../../core/api/datasets';
 import { Dataset } from '../../core/types/api';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
 import { PageHeader } from '../../components/automl/PageHeader';
+import { PythonCodeBlock } from '../../components/automl/PythonCodeBlock';
 import { generateTrainingCode } from '../../components/automl/trainingCode';
 
 interface IncomingTrainState {
@@ -43,7 +44,6 @@ export const TrainingEvaluationPage: React.FC = () => {
   const [cvFolds, setCvFolds] = useState(5);
   const [strategy, setStrategy] = useState('random');
   const [modelFamily, setModelFamily] = useState(incoming?.modelName ?? 'Random Forest');
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (incoming?.datasetId) {
@@ -100,16 +100,6 @@ export const TrainingEvaluationPage: React.FC = () => {
       }),
     [incoming?.datasetName, incoming?.imbalanced, activeDataset?.name, activeDatasetId, target, task, modelFamily, splitRatio, cvFolds, strategy],
   );
-
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(trainingCode);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard may be blocked in insecure contexts
-    }
-  };
 
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
@@ -288,37 +278,18 @@ export const TrainingEvaluationPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Live copyable Python training script */}
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/40">
-          <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-            <Code2 size={14} className="text-primary" />
-            <span>
-              Generated Training Code —{' '}
-              <span className="font-mono font-normal text-muted-foreground">
-                train_{modelFamily.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.py
-              </span>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => void handleCopyCode()}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-border bg-background text-xs font-medium text-foreground hover:bg-muted"
-          >
-            {copied ? (
-              <>
-                <Check size={13} className="text-emerald-600" /> Copied
-              </>
-            ) : (
-              <>
-                <Copy size={13} /> Copy code
-              </>
-            )}
-          </button>
+      {/* Live colourful Python training script */}
+      <div className="space-y-2">
+        <div className="text-xs font-semibold text-foreground">
+          Generated Training Code —{' '}
+          <span className="font-mono font-normal text-muted-foreground">
+            train_{modelFamily.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.py
+          </span>
         </div>
-        <pre className="p-4 text-xs leading-relaxed font-mono text-foreground bg-background overflow-x-auto max-h-[32rem]">
-          <code>{trainingCode}</code>
-        </pre>
+        <PythonCodeBlock
+          code={trainingCode}
+          filename={`train_${modelFamily.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.py`}
+        />
       </div>
     </div>
   );

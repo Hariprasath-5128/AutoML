@@ -2,9 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Check,
   Code2,
-  Copy,
   Database,
   Lightbulb,
   Loader2,
@@ -21,6 +19,7 @@ import {
 import { Dataset } from '../../core/types/api';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
 import { PageHeader } from '../../components/automl/PageHeader';
+import { PythonCodeBlock } from '../../components/automl/PythonCodeBlock';
 import { generateTrainingCode } from '../../components/automl/trainingCode';
 
 /** Dynamic, dataset-driven model recommendations powered by real metadata + Gower KNN + Groq AI. */
@@ -36,7 +35,6 @@ export const ModelRecommendationsPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedModel, setExpandedModel] = useState<string | null>(null);
-  const [copiedModel, setCopiedModel] = useState<string | null>(null);
 
   useEffect(() => {
     DatasetService.getUsable()
@@ -115,18 +113,6 @@ export const ModelRecommendationsPage: React.FC = () => {
         imbalanced,
       },
     });
-  };
-
-  const handleCopyCode = async (modelName: string, code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedModel(modelName);
-      window.setTimeout(() => {
-        setCopiedModel((prev) => (prev === modelName ? null : prev));
-      }, 1800);
-    } catch {
-      // Clipboard may be blocked in insecure contexts
-    }
   };
 
   return (
@@ -362,31 +348,11 @@ export const ModelRecommendationsPage: React.FC = () => {
                     {isExpanded && (
                       <tr className="bg-muted/20">
                         <td colSpan={6} className="px-4 py-3">
-                          <div className="rounded-lg border border-border bg-background overflow-hidden">
-                            <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-muted/40">
-                              <span className="text-[11px] font-mono text-muted-foreground">
-                                train_{c.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.py
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => void handleCopyCode(c.name, code)}
-                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-border bg-card text-[11px] font-medium text-foreground hover:bg-muted"
-                              >
-                                {copiedModel === c.name ? (
-                                  <>
-                                    <Check size={12} className="text-emerald-600" /> Copied
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy size={12} /> Copy code
-                                  </>
-                                )}
-                              </button>
-                            </div>
-                            <pre className="p-3.5 text-[11.5px] leading-relaxed font-mono text-foreground overflow-x-auto max-h-96">
-                              <code>{code}</code>
-                            </pre>
-                          </div>
+                          <PythonCodeBlock
+                            code={code}
+                            filename={`train_${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.py`}
+                            maxHeightClass="max-h-96"
+                          />
                         </td>
                       </tr>
                     )}
