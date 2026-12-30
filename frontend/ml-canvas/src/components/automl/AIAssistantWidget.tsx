@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@/components/ui/bubble';
 import { RunCard, RunCardStatus, RunCardStep } from '@/components/ui/run-card';
+import { TypewriterText } from '@/components/ui/typewriter-text';
 import { DatasetService } from '../../core/api/datasets';
 import {
   AIChatResponse,
@@ -484,7 +485,13 @@ export const AIAssistantWidget: React.FC = () => {
                     }
                     className="whitespace-pre-wrap text-[12.5px] font-medium leading-[1.48] rounded-[18px] px-3.5 py-2.5"
                   >
-                    {m.content}
+                    {m.role === 'assistant' && m.provider && m.id === messages[messages.length - 1]?.id ? (
+                      <TypewriterText key={m.id} speed={10}>
+                        {m.content}
+                      </TypewriterText>
+                    ) : (
+                      m.content
+                    )}
                     {m.workflows && m.workflows.length > 0 && (
                       <div className="mt-2.5 space-y-1.5">
                         <div

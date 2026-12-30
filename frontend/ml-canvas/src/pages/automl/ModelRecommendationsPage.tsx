@@ -21,6 +21,7 @@ import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
 import { PageHeader } from '../../components/automl/PageHeader';
 import { PythonCodeBlock } from '../../components/automl/PythonCodeBlock';
 import { generateTrainingCode } from '../../components/automl/trainingCode';
+import { TypewriterText } from '@/components/ui/typewriter-text';
 
 /** Dynamic, dataset-driven model recommendations powered by real metadata + Gower KNN + Groq AI. */
 export const ModelRecommendationsPage: React.FC = () => {
@@ -248,7 +249,11 @@ export const ModelRecommendationsPage: React.FC = () => {
 
       {recData && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-4 py-2.5 text-xs">
-          <p className="text-foreground">{recData.summary}</p>
+          <p className="text-foreground">
+            <TypewriterText key={recData.summary} speed={12}>
+              {recData.summary}
+            </TypewriterText>
+          </p>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground shrink-0">
             <Sparkles size={11} className="text-primary" />
             {recData.provider === 'groq' ? `Groq · ${recData.model_id}` : 'Metadata engine'}
