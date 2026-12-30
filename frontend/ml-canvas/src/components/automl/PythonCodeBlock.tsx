@@ -192,9 +192,24 @@ export const PythonCodeBlock: React.FC<PythonCodeBlockProps> = ({
     <div className="rounded-lg border border-border bg-white dark:bg-[#0f172a] overflow-hidden">
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-border bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 text-[10px] font-semibold uppercase tracking-wide shrink-0">
-            Python
-          </span>
+          <svg
+            viewBox="0 0 128 128"
+            width="16"
+            height="16"
+            role="img"
+            aria-label="Python"
+            className="shrink-0"
+          >
+            <title>Python</title>
+            <path
+              fill="#3776AB"
+              d="M63.39 10.19c-28.4 0-26.63 12.31-26.63 12.31l.03 12.76h27.1v3.83H26.07S7.95 37.04 7.95 65.62c0 28.57 15.82 27.56 15.82 27.56h9.44V79.92s-.51-15.82 15.56-15.82h26.82s15.05.24 15.05-14.55V25.1s2.29-14.91-27.25-14.91zM48.46 18.81a4.85 4.85 0 1 1 0 9.7 4.85 4.85 0 0 1 0-9.7z"
+            />
+            <path
+              fill="#FFD43B"
+              d="M64.61 117.81c28.4 0 26.63-12.31 26.63-12.31l-.03-12.76h-27.1v-3.83h37.82s18.12 2.05 18.12-26.53c0-28.57-15.82-27.56-15.82-27.56h-9.44v13.26s.51 15.82-15.56 15.82H52.41s-15.05-.24-15.05 14.55v24.45s-2.29 14.91 27.25 14.91zm14.93-8.62a4.85 4.85 0 1 1 0-9.7 4.85 4.85 0 0 1 0 9.7z"
+            />
+          </svg>
           <span className="text-[11.5px] font-mono text-slate-600 dark:text-slate-300 truncate">
             {filename}
           </span>
