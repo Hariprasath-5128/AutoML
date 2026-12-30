@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowRight,
   Bot,
   CheckCircle2,
   Database,
@@ -15,6 +17,7 @@ import {
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@/components/ui/bubble';
 import { RunCard, RunCardStatus, RunCardStep } from '@/components/ui/run-card';
 import { MarkdownMessage } from './MarkdownMessage';
+import { buildCanvasPlan } from './workflowToCanvas';
 import { DatasetService } from '../../core/api/datasets';
 import {
   AIChatResponse,
@@ -24,6 +27,8 @@ import {
 } from '../../core/api/recommendations';
 import { Dataset } from '../../core/types/api';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
+import { useViewStore } from '../../core/store/useViewStore';
+import { useWorkflowBuildStore } from '../../core/store/useWorkflowBuildStore';
 
 interface ChatEntry {
   id: string;
@@ -33,6 +38,8 @@ interface ChatEntry {
   modelId?: string;
   workflows?: WorkflowCandidate[];
   metadataCount?: number;
+  datasetId?: string | null;
+  targetColumn?: string | null;
 }
 
 const ANALYSIS_STEPS: RunCardStep[] = [
@@ -72,6 +79,7 @@ function useIsDarkMode(): boolean {
 
 /** Floating bottom-right AI Assistant styled as a single cohesive family with RunCard. */
 export const AIAssistantWidget: React.FC = () => {
+  const navigate = useNavigate();
   const { activeDatasetId, setActiveDataset } = useWorkspaceStore();
   const isDark = useIsDarkMode();
   const [open, setOpen] = useState(false);
@@ -236,6 +244,8 @@ export const AIAssistantWidget: React.FC = () => {
           modelId: resp.model_id,
           workflows: resp.workflows.slice(0, 3),
           metadataCount: resp.metadata_fields_sent.length,
+          datasetId: activeDatasetId || null,
+          targetColumn: target || null,
         },
       ]);
     } catch (err) {
@@ -285,6 +295,22 @@ export const AIAssistantWidget: React.FC = () => {
         content: 'Conversation cleared. Ask a question to analyze your selected dataset.',
       },
     ]);
+  };
+
+  const handleImplementWorkflow = (wf: WorkflowCandidate, entry: ChatEntry) => {
+    const resolvedDatasetId = entry.datasetId ?? activeDatasetId ?? null;
+    const matched = datasets.find((d) => (d.source_id || d.id) === resolvedDatasetId);
+    const resolvedTarget = entry.targetColumn ?? (target || null);
+    const plan = buildCanvasPlan(wf, {
+      datasetId: resolvedDatasetId,
+      datasetName: matched?.name ?? resolvedDatasetId ?? 'Dataset',
+      targetColumn: resolvedTarget,
+    });
+    if (plan.length === 0) return;
+    useViewStore.getState().setView('canvas');
+    useWorkflowBuildStore.getState().startBuild(wf.workflow_name, plan);
+    setOpen(false);
+    navigate('/canvas?view=canvas');
   };
 
   const lastUserPrompt = [...messages].reverse().find((m) => m.role === 'user')?.content;
@@ -592,6 +618,44 @@ export const AIAssistantWidget: React.FC = () => {
                                   {s.automl_node}
                                 </span>
                               ))}
+                            </div>
+                            <div className="pt-1 flex items-center justify-end">
+                              <button
+                                type="button"
+                                disabled={wf.validation.status === 'failed'}
+                                onClick={() => handleImplementWorkflow(wf, m)}
+                                style={
+                                  wf.validation.status === 'failed'
+                                    ? {
+                                        background: palette.idleSurface,
+                                        color: palette.muted,
+                                      }
+                                    : wf.rank === 1
+                                      ? {
+                                          background: palette.accent,
+                                          color: palette.accentText,
+                                        }
+                                      : {
+                                          background: palette.background,
+                                          color: palette.color,
+                                          borderColor: palette.border,
+                                        }
+                                }
+                                className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[10.5px] font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
+                                  wf.rank === 1 || wf.validation.status === 'failed'
+                                    ? ''
+                                    : 'border hover:opacity-85'
+                                }`}
+                              >
+                                {wf.validation.status === 'failed' ? (
+                                  'Validation failed'
+                                ) : (
+                                  <>
+                                    <span>Implement on Canvas</span>
+                                    <ArrowRight size={11} />
+                                  </>
+                                )}
+                              </button>
                             </div>
                           </div>
                         ))}

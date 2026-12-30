@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { MainLayout } from '../components/layout/MainLayout';
+import { WorkflowBuildOverlay } from '../components/canvas/WorkflowBuildOverlay';
 import { ErrorState } from '../components/shared';
 import { useGraphStore } from '../core/store/useGraphStore';
 import { useViewStore } from '../core/store/useViewStore';
@@ -245,6 +246,7 @@ export const CanvasPage: React.FC = () => {
           </div>
         </div>
       )}
+      <WorkflowBuildOverlay />
       <MainLayout />
     </div>
   );
