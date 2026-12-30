@@ -3,6 +3,7 @@ import { collectGraphValidationIssues, useGraphStore, type GraphValidationIssue 
 import { FOCUS_CANVAS_EVENT, FOCUS_NODE_EVENT } from '../../core/hooks/useKeyboardShortcuts';
 import { getReadOnlyMode } from '../../core/hooks/useReadOnlyMode';
 import { useViewStore } from '../../core/store/useViewStore';
+import { useCanvasAssistStore } from '../../core/store/useCanvasAssistStore';
 import { generateBranchColors } from '../../core/hooks/useBranchColors';
 import { useConfirm } from '../shared';
 import { PanelHeader } from './resultsPanel/presentation/PanelHeader';
@@ -26,6 +27,7 @@ export const ResultsPanel: React.FC<{ maxHeight?: number }> = ({ maxHeight = 720
   const lastRunError = useGraphStore((state) => state.lastRunError);
   const selectNode = useGraphStore((state) => state.selectNode);
   const chainSiblings = useGraphStore((state) => state.chainSiblings);
+  const assistStatus = useCanvasAssistStore((state) => state.status);
   const confirm = useConfirm();
   const {
     isResultsPanelExpanded,
@@ -200,15 +202,16 @@ export const ResultsPanel: React.FC<{ maxHeight?: number }> = ({ maxHeight = 720
     window.dispatchEvent(new CustomEvent(FOCUS_NODE_EVENT, { detail: { id: issue.nodeId, focusWrapper: readOnly } }));
   };
 
-  const showSummary = validationIssues.length > 0 || lastRunError !== null;
+  const showSummary = validationIssues.length > 0 || lastRunError !== null || assistStatus !== 'idle';
   if (!executionResult && !showSummary) return null;
   if (dismissed) return null;
 
   const { currentRows, currentTotal, columns } = getCurrentDataset(executionResult, effectiveTab, datasets, totals);
   const applied_steps = getAppliedSteps(executionResult, activeBranch);
-  const { issueCount, activePane } = getPaneSummary(
+  const { issueCount, activePane: computedPane } = getPaneSummary(
     pane, validationIssues.length, lastRunError, executionResult, mergeWarnings.length,
   );
+  const activePane = assistStatus !== 'idle' && pane === null ? 'issues' : computedPane;
   const closePanel = () => {
     setExecutionResult(null);
     setLastRunError(null);

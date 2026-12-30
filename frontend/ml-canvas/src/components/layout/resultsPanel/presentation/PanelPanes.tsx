@@ -4,6 +4,8 @@ import { SplitTabs } from '../SplitTabs';
 import { ResultsTable } from '../ResultsTable';
 import { MergeWarningsBanner } from '../MergeWarningsBanner';
 import { ValidationBanner, RunErrorBanner } from './IssueBanners';
+import { CanvasAssistCard } from './CanvasAssistCard';
+import { useCanvasAssistStore } from '../../../../core/store/useCanvasAssistStore';
 
 /** Which pane of the results panel is showing. */
 export type ResultsPane = 'data' | 'issues' | 'steps';
@@ -53,12 +55,14 @@ export function IssuesPane({
   issueCount,
   advisories,
 }: IssuesPaneProps) {
+  const assistStatus = useCanvasAssistStore((s) => s.status);
   return (
     <div className="flex-1 overflow-y-auto">
+      <CanvasAssistCard />
       <ValidationBanner validationIssues={validationIssues} validationHeadingId={validationHeadingId} openIssue={openIssue} />
       <RunErrorBanner lastRunError={lastRunError} />
       {hasResults && advisories.mergeWarnings.length > 0 && <MergeWarningsBanner {...advisories} />}
-      {issueCount === 0 && (
+      {issueCount === 0 && assistStatus === 'idle' && (
         <p className="p-4 text-sm text-muted-foreground">
           No validation issues, run errors, or merge advisories.
         </p>

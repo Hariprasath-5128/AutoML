@@ -18,6 +18,7 @@ from backend.database.models import DataSource
 from backend.dependencies import get_db
 from backend.utils.file_utils import extract_file_path_from_source
 
+from .canvas_assist import resolve_canvas_issue
 from .groq_chat import build_rich_dataset_context, chat_with_groq, get_groq_runtime_config
 from .knowledge_base import get_historical_knowledge_base
 from .metadata_extractor import extract_meta_features, is_pymfe_available
@@ -26,6 +27,8 @@ from .qwen_reasoner import get_qwen_runtime_config
 from .schemas import (
     AIChatRequest,
     AIChatResponse,
+    CanvasAssistRequest,
+    CanvasAssistResponse,
     DatasetMetaFeatures,
     HistoricalDatasetEntry,
     ModelRecommendationRequest,
@@ -229,3 +232,18 @@ async def recommend_models(
         target_column=payload.target_column,
         task_type=payload.task_type,
     )
+
+
+@router.post("/assist-fix", response_model=CanvasAssistResponse)
+async def assist_fix_canvas_issue(
+    payload: CanvasAssistRequest,
+    db: AsyncSession = Depends(get_db),
+) -> CanvasAssistResponse:
+    """Propose safe, permission-gated actions to resolve a Canvas validation issue."""
+    df: pd.DataFrame | None = None
+    if payload.dataset_id:
+        try:
+            df, _ = await _load_source_dataframe(payload.dataset_id, db)
+        except HTTPException:
+            df = None
+    return resolve_canvas_issue(payload, df=df)

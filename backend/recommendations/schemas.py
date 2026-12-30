@@ -259,3 +259,56 @@ class ModelRecommendationResponse(BaseModel):
     model_id: str
     llm_used: bool = False
     fallback_reason: str | None = None
+
+
+class CanvasIssuePayload(BaseModel):
+    """Single validation issue reported by the Pipeline Canvas."""
+
+    node_id: str
+    node_type: str = ""
+    node_label: str
+    category: str
+    field: str | None = None
+    message: str
+
+
+class CanvasFixAction(BaseModel):
+    """Single permission-gated action the user must explicitly approve on Canvas."""
+
+    action_id: str
+    type: Literal["update_node_data", "connect_nodes", "remove_node"]
+    node_id: str
+    node_label: str
+    title: str
+    question: str
+    reason: str
+    patch: dict[str, Any] = Field(default_factory=dict)
+    source_node_id: str | None = None
+    source_handle: str | None = None
+    target_handle: str | None = None
+    preview_lines: list[str] = Field(default_factory=list)
+
+
+class CanvasAssistRequest(BaseModel):
+    """Request payload for AI Assist repairing a Canvas validation issue."""
+
+    dataset_id: str | None = None
+    issue: CanvasIssuePayload
+    node_config: dict[str, Any] = Field(default_factory=dict)
+    available_columns: list[str] = Field(default_factory=list)
+    numeric_columns: list[str] = Field(default_factory=list)
+    categorical_columns: list[str] = Field(default_factory=list)
+    target_column: str | None = None
+    upstream_node_id: str | None = None
+    upstream_output_handle: str | None = None
+    dataset_node_id: str | None = None
+
+
+class CanvasAssistResponse(BaseModel):
+    """Proposed canvas repair actions requiring explicit user permission per action."""
+
+    summary: str
+    provider: Literal["groq", "deterministic_fallback"]
+    model_id: str
+    llm_used: bool = False
+    actions: list[CanvasFixAction] = Field(default_factory=list)
