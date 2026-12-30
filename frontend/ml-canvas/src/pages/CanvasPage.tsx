@@ -3,6 +3,7 @@ import { useSearchParams, useLocation, useNavigate, Link } from 'react-router-do
 import { X } from 'lucide-react';
 import { MainLayout } from '../components/layout/MainLayout';
 import { WorkflowBuildOverlay } from '../components/canvas/WorkflowBuildOverlay';
+import { CanvasAssistCard } from '../components/layout/resultsPanel/presentation/CanvasAssistCard';
 import { ErrorState } from '../components/shared';
 import { useGraphStore } from '../core/store/useGraphStore';
 import { useViewStore } from '../core/store/useViewStore';
@@ -250,6 +251,7 @@ export const CanvasPage: React.FC = () => {
       )}
       <MainLayout />
       </div>
+      <CanvasAssistCard />
     </div>
   );
 };

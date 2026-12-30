@@ -1,15 +1,14 @@
-import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Loader2, ShieldCheck, X } from 'lucide-react';
 import { useCanvasAssistStore } from '../../../../core/store/useCanvasAssistStore';
 
 /**
- * Inline permission-gated AI Assist approval card styled in the exact same
- * crisp AIChatCard language (rounded-[24px] surface, soft multi-layer shadow,
- * bordered header, rounded-[18px] inner action tray, solid dark primary pill).
+ * Floating permission-gated AI Assist approval popup styled in the exact
+ * AIChatCard format. Sits cleanly in the bottom-right corner above the Dock
+ * so the full card is never clipped inside the Preview Results pane and the
+ * user can watch the Canvas update live beside it.
  */
 export function CanvasAssistCard() {
-  const cardRef = useRef<HTMLElement | null>(null);
   const status = useCanvasAssistStore((s) => s.status);
   const summary = useCanvasAssistStore((s) => s.summary);
   const provider = useCanvasAssistStore((s) => s.provider);
@@ -21,12 +20,6 @@ export function CanvasAssistCard() {
   const allowCurrent = useCanvasAssistStore((s) => s.allowCurrent);
   const skipCurrent = useCanvasAssistStore((s) => s.skipCurrent);
   const reset = useCanvasAssistStore((s) => s.reset);
-
-  useEffect(() => {
-    if (status !== 'idle') {
-      cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, [status, currentIndex]);
 
   if (status === 'idle') return null;
 
@@ -50,12 +43,12 @@ export function CanvasAssistCard() {
 
   return (
     <motion.section
-      ref={cardRef}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
+      initial={{ opacity: 0, y: 12, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+      role="dialog"
       aria-label="AI Assist"
-      className="m-3 rounded-[24px] bg-white shadow-[0_0_16.4px_1px_rgba(10,10,10,0.05),0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_1px_3px_0_rgba(0,0,0,0.5)] overflow-hidden"
+      className="fixed bottom-20 right-5 z-50 w-[min(390px,calc(100vw-2rem))] max-h-[calc(100vh-8rem)] overflow-y-auto rounded-[24px] bg-white shadow-[0_0_16.4px_1px_rgba(10,10,10,0.08),0_8px_24px_rgba(0,0,0,0.12),0_1px_2px_-1px_rgba(0,0,0,0.08)] dark:bg-neutral-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_8px_28px_rgba(0,0,0,0.55)]"
     >
       {/* Header matching AIChatCard */}
       <div className="flex items-start justify-between gap-4 border-b border-border px-5 pb-3.5 pt-4">
