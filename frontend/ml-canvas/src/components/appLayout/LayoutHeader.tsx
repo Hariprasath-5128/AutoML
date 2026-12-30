@@ -78,14 +78,14 @@ export function LayoutHeader({
         <button
           type="button"
           onClick={openCommandPalette}
-          className="flex items-center gap-2 h-8 px-2.5 rounded-md border border-border bg-background text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-ring"
+          className="flex items-center gap-2 h-8 px-2.5 rounded-md border border-border bg-background text-xs text-foreground hover:bg-muted transition-colors focus-ring"
           aria-label="Open command palette"
         >
-          <Search size={13} />
+          <Search size={13} className="text-foreground" />
           {!isMobile && (
             <>
-              <span>Search…</span>
-              <kbd className="ml-1 px-1.5 py-0.5 text-[10px] font-mono bg-muted rounded border border-border text-muted-foreground">
+              <span className="font-medium">Search…</span>
+              <kbd className="ml-1 px-1.5 py-0.5 text-[10px] font-mono bg-muted rounded text-muted-foreground">
                 Ctrl+K
               </kbd>
             </>
