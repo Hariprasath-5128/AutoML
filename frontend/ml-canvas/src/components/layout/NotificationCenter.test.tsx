@@ -196,6 +196,10 @@ describe('NotificationCenter detail modal', () => {
     await act(async () => {
       await user.click(bell);
     });
+    const actionsBtn = await screen.findByRole('button', { name: 'Notification actions' });
+    await act(async () => {
+      await user.click(actionsBtn);
+    });
     const dismiss = await screen.findByRole('button', { name: 'Dismiss' });
     await act(async () => {
       await user.click(dismiss);
