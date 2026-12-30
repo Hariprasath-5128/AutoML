@@ -8,7 +8,8 @@ import { useMonitoringAlerts } from './appLayout/useMonitoringAlerts';
 import { useNavigationDrawer } from './appLayout/useNavigationDrawer';
 import { CommandPalette } from './automl/CommandPalette';
 import { AIAssistantWidget } from './automl/AIAssistantWidget';
-import { WIDE_WORKSPACE_PATHS } from './automl/navigation';
+import { AppDock } from './automl/AppDock';
+import { WIDE_WORKSPACE_PATHS, getSectionGroupIdForPath } from './automl/navigation';
 
 export const Layout: React.FC = () => {
   const location = useLocation();
@@ -18,15 +19,18 @@ export const Layout: React.FC = () => {
   const { driftAlert, errorAlert } = useMonitoringAlerts(location.pathname);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [sidebarOverride, setSidebarOverride] = useState<boolean | null>(null);
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(() =>
+    getSectionGroupIdForPath(location.pathname),
+  );
 
-  // Auto-collapse sidebar on wide data/pipeline workspaces on desktop,
-  // while letting the user manually expand or collapse it at any time.
-  const autoCollapsed = WIDE_WORKSPACE_PATHS.has(location.pathname);
-  const isCollapsed = !isMobile && (sidebarOverride ?? autoCollapsed);
-
+  // Sync the active contextual sidebar section whenever the route changes.
   useEffect(() => {
+    setActiveSectionId(getSectionGroupIdForPath(location.pathname));
     setSidebarOverride(null);
   }, [location.pathname]);
+
+  const autoCollapsed = WIDE_WORKSPACE_PATHS.has(location.pathname);
+  const isCollapsed = !isMobile && (sidebarOverride ?? autoCollapsed);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -51,6 +55,7 @@ export const Layout: React.FC = () => {
 
       <Sidebar
         pathname={location.pathname}
+        activeSectionId={activeSectionId}
         isMobile={isMobile}
         isCollapsed={isCollapsed}
         onToggleCollapse={() => setSidebarOverride((prev) => !(prev ?? autoCollapsed))}
@@ -59,8 +64,6 @@ export const Layout: React.FC = () => {
         closeDrawer={() => setIsDrawerOpen(false)}
         driftAlert={driftAlert}
         errorAlert={errorAlert}
-        isDarkMode={isDarkMode}
-        toggleTheme={toggleTheme}
       />
 
       <main className="flex-1 overflow-auto min-w-0 flex flex-col">
@@ -72,10 +75,20 @@ export const Layout: React.FC = () => {
           openDrawer={() => setIsDrawerOpen(true)}
           openCommandPalette={() => setCommandPaletteOpen(true)}
         />
-        <div className="flex-1 min-h-0">
+        <div className="flex-1 min-h-0 pb-20">
           <Outlet />
         </div>
       </main>
+
+      <AppDock
+        pathname={location.pathname}
+        activeSectionId={activeSectionId}
+        onSelectSection={setActiveSectionId}
+        driftAlert={driftAlert}
+        errorAlert={errorAlert}
+        isDarkMode={isDarkMode}
+        toggleTheme={toggleTheme}
+      />
 
       <CommandPalette open={commandPaletteOpen} onClose={() => setCommandPaletteOpen(false)} />
       <AIAssistantWidget />

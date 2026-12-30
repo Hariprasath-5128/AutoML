@@ -121,3 +121,19 @@ export function getBreadcrumbForPath(pathname: string): { section: string; label
   }
   return { section: 'Workspace', label: 'Dashboard' };
 }
+
+/** Return the contextual sidebar section ID for the given route, or null for standalone pages. */
+export function getSectionGroupIdForPath(pathname: string): string | null {
+  for (const group of NAV_GROUPS) {
+    if (group.id === 'workspace') continue;
+    if (group.items.some((item) => isNavItemActive(item, pathname))) {
+      return group.id;
+    }
+  }
+  return null;
+}
+
+export function getNavGroupById(id: string | null): NavGroup | undefined {
+  if (!id) return undefined;
+  return NAV_GROUPS.find((g) => g.id === id);
+}

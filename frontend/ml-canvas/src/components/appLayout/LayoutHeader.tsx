@@ -1,8 +1,9 @@
 import React from 'react';
 import { Menu, Search, ChevronRight, FolderKanban } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import logoUrl from '../../../../../static/img/app_logo/logo.svg';
 import { NotificationCenter } from '../layout/NotificationCenter';
-import { getBreadcrumbForPath } from '../automl/navigation';
+import { getBreadcrumbForPath, getSectionGroupIdForPath } from '../automl/navigation';
 import { useWorkspaceStore } from '../../core/store/useWorkspaceStore';
 
 interface LayoutHeaderProps {
@@ -21,6 +22,7 @@ export function LayoutHeader({
   const breadcrumb = getBreadcrumbForPath(pathname);
   const { projects, activeProjectId, setActiveProject } = useWorkspaceStore();
   const isCanvas = pathname === '/canvas' || pathname === '/pipeline';
+  const showDesktopBrand = !isMobile && !getSectionGroupIdForPath(pathname);
 
   return (
     <header className="h-14 shrink-0 border-b border-border bg-white dark:bg-slate-900 flex items-center gap-3 px-3 sm:px-5 sticky top-0 z-20">
@@ -38,11 +40,11 @@ export function LayoutHeader({
         </button>
       )}
 
-      {isMobile && (
-        <div className="flex items-center gap-2">
-          <img src={logoUrl} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
+      {(isMobile || showDesktopBrand) && (
+        <Link to="/dashboard" className="flex items-center gap-2 shrink-0 pr-2 mr-1 border-r border-border">
+          <img src={logoUrl} alt="AutoML logo" width={26} height={26} className="h-6 w-6 object-contain" />
           <span className="text-sm font-semibold text-foreground">AutoML</span>
-        </div>
+        </Link>
       )}
 
       {!isMobile && (
