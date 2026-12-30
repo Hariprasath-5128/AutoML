@@ -16,6 +16,7 @@ python-multipart>=0.0.27            # Form data / file upload support for FastAP
 
 # === ASYNC TASK QUEUE ===
 celery[redis]>=5.4.0,<6.0.0
+kombu>=5.3.4,<5.6.0                  # kombu 5.6+ requires redis-py >=6.1.0
 redis>=5.0.0,<6.0.0
 
 # === CAUSAL INFERENCE ===
