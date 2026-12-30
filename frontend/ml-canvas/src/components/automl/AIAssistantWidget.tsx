@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
   AlertTriangle,
   Bot,
   CheckCircle2,
   Send,
-  ShieldCheck,
   Sparkles,
   Trash2,
   X,
@@ -40,12 +40,15 @@ const ANALYSIS_STEPS: RunCardStep[] = [
 ];
 
 const QUICK_PROMPTS = [
-  'Check data quality & cleaning steps',
+  'Check data quality',
   'Recommend top workflows',
-  'Best model & validation strategy',
+  'Best model & validation',
 ];
 
 const STEP_ADVANCE_MS = 450;
+
+const RUN_FONT =
+  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif';
 
 function useIsDarkMode(): boolean {
   const [dark, setDark] = useState<boolean>(() =>
@@ -64,7 +67,7 @@ function useIsDarkMode(): boolean {
   return dark;
 }
 
-/** Floating bottom-right Groq AI chat assistant with Bubble UI and animated RunCard progress. */
+/** Floating bottom-right AI Assistant styled as a single cohesive family with RunCard. */
 export const AIAssistantWidget: React.FC = () => {
   const { activeDatasetId, setActiveDataset } = useWorkspaceStore();
   const isDark = useIsDarkMode();
@@ -78,7 +81,7 @@ export const AIAssistantWidget: React.FC = () => {
       id: 'welcome',
       role: 'assistant',
       content:
-        'Select a dataset and ask anything about data quality, cleaning, feature engineering, pipelines, or model choices. I send full dataset metadata to Groq AI for grounded answers.',
+        'Select a dataset and ask anything about data quality, cleaning, features, pipelines, or model choices.',
     },
   ]);
   const [draft, setDraft] = useState('');
@@ -94,7 +97,7 @@ export const AIAssistantWidget: React.FC = () => {
   const stepStartRef = useRef<number>(0);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const cardWrapRef = useRef<HTMLDivElement | null>(null);
-  const [cardScale, setCardScale] = useState(1.18);
+  const [cardScale, setCardScale] = useState(1.26);
 
   useEffect(() => {
     if (!open) return;
@@ -110,22 +113,28 @@ export const AIAssistantWidget: React.FC = () => {
   }, [open, activeDatasetId, setActiveDataset]);
 
   useEffect(() => {
-    if (!open || !activeDatasetId) return;
-    DatasetService.getProfile(activeDatasetId)
+    if (!open || !activeDatasetId) {
+      setColumns([]);
+      setTarget('');
+      return;
+    }
+    const matched = datasets.find((d) => (d.source_id || d.id) === activeDatasetId);
+    const profileKey = matched?.id || activeDatasetId;
+    DatasetService.getProfile(profileKey)
       .then((profile) => {
         const cols = profile.columns.map((c) => c.name);
         setColumns(cols);
         setTarget(cols[cols.length - 1] ?? '');
       })
       .catch(() => setColumns([]));
-  }, [open, activeDatasetId]);
+  }, [open, activeDatasetId, datasets]);
 
   useEffect(() => {
     const el = cardWrapRef.current;
     if (!el) return;
     const measure = () => {
       const w = el.clientWidth;
-      if (w > 0) setCardScale(Math.max(0.92, Math.min(1.36, (w - 4) / 260)));
+      if (w > 0) setCardScale(Math.max(0.95, Math.min(1.42, (w - 2) / 260)));
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
@@ -270,49 +279,53 @@ export const AIAssistantWidget: React.FC = () => {
       {
         id: 'welcome',
         role: 'assistant',
-        content: 'Conversation cleared. Select a dataset and ask a question to analyze it with Groq AI.',
+        content: 'Conversation cleared. Ask a question to analyze your selected dataset.',
       },
     ]);
   };
 
   const lastUserPrompt = [...messages].reverse().find((m) => m.role === 'user')?.content;
 
-  const cardThemeProps = isDark
+  // Exact RunCard palette tokens (light & warm dark)
+  const palette = isDark
     ? {
-        background: '#0f172a',
-        border: '#334155',
-        surface: '#1e293b',
-        idleSurface: '#1e293b',
-        color: '#f1f5f9',
-        muted: '#94a3b8',
-        iconColor: '#94a3b8',
-        accent: '#2563a6',
-        accentText: '#ffffff',
-        secondary: '#1e293b',
+        background: '#171614',
+        border: '#2d2c28',
+        surface: '#242320',
+        idleSurface: '#21201d',
+        color: '#f3f2ee',
+        muted: '#9b9891',
+        iconColor: '#9b9891',
+        accent: '#f3f2ee',
+        accentText: '#181713',
+        secondary: '#242320',
         danger: '#f87171',
-        dangerSurface: '#450a0a',
-        askSurface: '#431407',
-        askColor: '#fb923c',
-        success: '#15803d',
+        dangerSurface: '#3b1d1c',
+        askSurface: '#3a2619',
+        askColor: '#f0945d',
+        success: '#1cb056',
         successText: '#ffffff',
+        shadow: '0 0 0 1px #2d2c28, 0 12px 32px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.28)',
       }
     : {
-        background: '#ffffff',
-        border: '#e5e7eb',
-        surface: '#eaf1f8',
-        idleSurface: '#f1f5f9',
-        color: '#1f2937',
-        muted: '#64748b',
-        iconColor: '#64748b',
-        accent: '#2563a6',
+        background: '#fdfdfd',
+        border: '#e6e5e2',
+        surface: '#e5e4de',
+        idleSurface: '#edece8',
+        color: '#181713',
+        muted: '#7a7875',
+        iconColor: '#82807c',
+        accent: '#181713',
         accentText: '#ffffff',
-        secondary: '#f1f5f9',
-        danger: '#b91c1c',
-        dangerSurface: '#fef2f2',
-        askSurface: '#fff7ed',
-        askColor: '#b45309',
-        success: '#15803d',
+        secondary: '#edece8',
+        danger: '#dc3c4e',
+        dangerSurface: '#fae8e7',
+        askSurface: '#fdeee6',
+        askColor: '#dc7440',
+        success: '#1cb056',
         successText: '#ffffff',
+        shadow:
+          '0 0 0 1px #e6e5e2, 0 10px 28px rgba(40, 32, 20, 0.11), 0 2px 6px rgba(40, 32, 20, 0.05)',
       };
 
   const currentStepId = ANALYSIS_STEPS[activeStepIdx]?.id;
@@ -322,143 +335,206 @@ export const AIAssistantWidget: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="fixed bottom-5 right-5 z-40 h-12 w-12 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 flex items-center justify-center transition-colors focus-ring"
+        style={{
+          background: palette.accent,
+          color: palette.accentText,
+          boxShadow: palette.shadow,
+          fontFamily: RUN_FONT,
+        }}
+        className="fixed bottom-5 right-5 z-40 h-12 w-12 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus-ring"
         aria-label={open ? 'Close AI assistant' : 'Open AI assistant'}
-        title="AI Assistant (Groq)"
+        title="AI Assistant"
       >
-        {open ? <X size={20} /> : <Bot size={22} />}
+        {open ? <X size={19} /> : <Bot size={20} />}
       </button>
 
       {open && (
         <aside
           role="dialog"
           aria-label="AI Assistant"
-          className="fixed bottom-20 right-5 z-40 w-[min(440px,calc(100vw-2rem))] h-[min(660px,calc(100vh-7rem))] rounded-xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden"
+          style={{
+            background: palette.background,
+            color: palette.color,
+            boxShadow: palette.shadow,
+            fontFamily: RUN_FONT,
+          }}
+          className="fixed bottom-20 right-5 z-40 w-[min(430px,calc(100vw-2rem))] h-[min(650px,calc(100vh-7rem))] rounded-[22px] p-2.5 flex flex-col gap-2.5 overflow-hidden antialiased"
         >
-          {/* Header */}
-          <div className="px-4 py-3 border-b border-border bg-muted/40 flex items-center justify-between gap-2 shrink-0">
+          {/* Inset Header Capsule — exact match to RunCard header pill */}
+          <div
+            style={{ background: palette.idleSurface }}
+            className="rounded-full h-10 px-3 flex items-center justify-between gap-2 shrink-0"
+          >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
-                <Bot size={16} />
+              <span
+                style={{ color: palette.iconColor }}
+                className="flex items-center justify-center shrink-0"
+              >
+                <Sparkles size={14} />
               </span>
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-foreground truncate">AutoML AI Chat</div>
-                <div className="text-[11px] text-muted-foreground truncate">
-                  {status?.groq_configured
-                    ? `Groq (${status.groq_model ?? status.reasoning_engine}) · Gower KNN`
-                    : 'Groq fallback · Gower KNN'}
-                </div>
-              </div>
+              <span className="text-[13px] font-semibold tracking-[-0.01em] truncate">
+                AutoML AI Chat
+              </span>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
+              <span
+                style={{ color: palette.muted }}
+                className="text-[11px] font-medium tabular-nums mr-1"
+              >
+                {status?.groq_configured ? 'Groq' : 'Fallback'}
+              </span>
               <button
                 type="button"
                 onClick={handleClear}
-                className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted"
+                style={{ color: palette.muted }}
+                className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                 aria-label="Clear chat"
                 title="Clear chat"
               >
-                <Trash2 size={14} />
+                <Trash2 size={13} />
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted"
+                style={{ color: palette.muted }}
+                className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                 aria-label="Close panel"
               >
-                <X size={16} />
+                <X size={14} />
               </button>
             </div>
           </div>
 
-          {/* Dataset context strip */}
-          <div className="px-3.5 py-2.5 border-b border-border bg-background/60 shrink-0 space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="ai-ds" className="sr-only">Dataset</label>
-                <select
-                  id="ai-ds"
-                  value={activeDatasetId ?? ''}
-                  onChange={(e) => setActiveDataset(e.target.value || null)}
-                  className="w-full h-8 pl-2.5 pr-8 rounded-md border border-border bg-background text-[11px]"
-                >
-                  <option value="">Select dataset…</option>
-                  {datasets.map((d) => {
-                    const id = d.source_id || d.id;
-                    return (
-                      <option key={id} value={id}>
-                        {d.name}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="ai-target" className="sr-only">Target Column</label>
-                <select
-                  id="ai-target"
-                  value={target}
-                  onChange={(e) => setTarget(e.target.value)}
-                  className="w-full h-8 pl-2.5 pr-8 rounded-md border border-border bg-background text-[11px]"
-                >
-                  <option value="">Target: auto/none</option>
-                  {columns.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
+          {/* Pill Context Selectors */}
+          <div className="px-1 space-y-1.5 shrink-0">
+            <div className="grid grid-cols-2 gap-1.5">
+              <select
+                id="ai-ds"
+                aria-label="Dataset"
+                value={activeDatasetId ?? ''}
+                onChange={(e) => setActiveDataset(e.target.value || null)}
+                style={{
+                  background: palette.idleSurface,
+                  color: palette.color,
+                  borderColor: palette.border,
+                }}
+                className="w-full h-8 pl-3 pr-7 rounded-full border text-[11.5px] font-medium cursor-pointer focus:outline-none"
+              >
+                <option value="">Select dataset…</option>
+                {datasets.map((d) => {
+                  const id = d.source_id || d.id;
+                  return (
+                    <option key={id} value={id}>
+                      {d.name}
                     </option>
-                  ))}
-                </select>
-              </div>
+                  );
+                })}
+              </select>
+              <select
+                id="ai-target"
+                aria-label="Target Column"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+                style={{
+                  background: palette.idleSurface,
+                  color: palette.color,
+                  borderColor: palette.border,
+                }}
+                className="w-full h-8 pl-3 pr-7 rounded-full border text-[11.5px] font-medium cursor-pointer focus:outline-none"
+              >
+                <option value="">Target: auto</option>
+                {columns.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <ShieldCheck size={12} className="text-emerald-600" />
-                {status ? `${status.knowledge_base_size} KB datasets · Full metadata sent` : 'Ready'}
+            <div
+              style={{ color: palette.muted }}
+              className="flex items-center justify-between px-2 text-[10.5px] tabular-nums"
+            >
+              <span>
+                {status ? `${status.knowledge_base_size} KB datasets · Full metadata` : 'Ready'}
               </span>
-              <span className="font-mono">
-                {status?.groq_configured ? 'Groq live' : 'Fallback'}
+              <span className="truncate max-w-[160px]">
+                {status?.groq_model ?? status?.reasoning_engine ?? 'qwen/qwen3.8-27b'}
               </span>
             </div>
           </div>
 
-          {/* Chat messages using Bubble */}
-          <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-4">
-            <BubbleGroup speed="fast" className="gap-3">
+          {/* Scrollable Message Stream */}
+          <div className="flex-1 overflow-y-auto px-1 py-1 space-y-3 min-h-0">
+            <BubbleGroup speed="fast" className="gap-2.5">
               {messages.map((m) => (
                 <Bubble
                   key={m.id}
                   align={m.role === 'user' ? 'end' : 'start'}
                   variant={m.role === 'user' ? 'default' : 'muted'}
                 >
-                  <BubbleContent className="whitespace-pre-wrap leading-relaxed text-[12.5px]">
+                  <BubbleContent
+                    style={
+                      m.role === 'user'
+                        ? { background: palette.accent, color: palette.accentText }
+                        : {
+                            background: palette.idleSurface,
+                            color: palette.color,
+                            boxShadow: 'none',
+                          }
+                    }
+                    className="whitespace-pre-wrap text-[12.5px] font-medium leading-[1.48] rounded-[18px] px-3.5 py-2.5"
+                  >
                     {m.content}
                     {m.workflows && m.workflows.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-border/60 space-y-1.5">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Validated KNN Workflows
+                      <div className="mt-2.5 space-y-1.5">
+                        <div
+                          style={{ color: palette.muted }}
+                          className="text-[10px] font-semibold uppercase tracking-wider"
+                        >
+                          Validated Workflows
                         </div>
                         {m.workflows.map((wf) => (
                           <div
                             key={wf.workflow_id}
-                            className="rounded-md border border-border bg-card px-2.5 py-1.5 text-[11px] space-y-1"
+                            style={{
+                              background: palette.background,
+                              borderColor: palette.border,
+                            }}
+                            className="rounded-[14px] border px-2.5 py-2 text-[11px] space-y-1.5"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-medium text-foreground truncate">
+                              <span className="font-semibold truncate">
                                 #{wf.rank} {wf.workflow_name}
                               </span>
                               {wf.validation.status === 'passed' ? (
-                                <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
+                                <CheckCircle2
+                                  size={13}
+                                  style={{ color: palette.success }}
+                                  className="shrink-0"
+                                />
                               ) : wf.validation.status === 'warnings' ? (
-                                <AlertTriangle size={13} className="text-amber-600 shrink-0" />
+                                <AlertTriangle
+                                  size={13}
+                                  style={{ color: palette.askColor }}
+                                  className="shrink-0"
+                                />
                               ) : (
-                                <XCircle size={13} className="text-red-600 shrink-0" />
+                                <XCircle
+                                  size={13}
+                                  style={{ color: palette.danger }}
+                                  className="shrink-0"
+                                />
                               )}
                             </div>
                             <div className="flex flex-wrap gap-1">
                               {wf.steps.map((s) => (
                                 <span
                                   key={s.step_id}
-                                  className="px-1 py-0.5 rounded bg-muted font-mono text-[9.5px] text-foreground"
+                                  style={{
+                                    background: palette.idleSurface,
+                                    color: palette.color,
+                                  }}
+                                  className="px-2 py-0.5 rounded-full text-[9.5px] font-medium"
                                 >
                                   {s.automl_node}
                                 </span>
@@ -470,11 +546,21 @@ export const AIAssistantWidget: React.FC = () => {
                     )}
                   </BubbleContent>
                   {m.role === 'assistant' && m.provider && (
-                    <BubbleReactions align="start" side="bottom">
-                      <Sparkles size={10} className="text-primary" />
-                      <span>
+                    <BubbleReactions
+                      align="start"
+                      side="bottom"
+                      className="!shadow-none border"
+                    >
+                      <span
+                        style={{
+                          background: palette.background,
+                          color: palette.muted,
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full px-1 text-[9.5px] font-medium"
+                      >
+                        <Sparkles size={9} style={{ color: palette.iconColor }} />
                         {m.provider === 'groq' ? 'Groq' : 'Fallback'}
-                        {m.metadataCount ? ` · ${m.metadataCount} meta groups` : ''}
+                        {m.metadataCount ? ` · ${m.metadataCount} groups` : ''}
                       </span>
                     </BubbleReactions>
                   )}
@@ -483,7 +569,7 @@ export const AIAssistantWidget: React.FC = () => {
             </BubbleGroup>
 
             {runStatus !== 'idle' && (
-              <div ref={cardWrapRef} className="w-full pt-2">
+              <div ref={cardWrapRef} className="w-full pt-1">
                 <RunCard
                   steps={runSteps}
                   status={runStatus}
@@ -506,22 +592,45 @@ export const AIAssistantWidget: React.FC = () => {
                   onRerun={() => {
                     if (lastUserPrompt) void sendPrompt(lastUserPrompt);
                   }}
-                  {...cardThemeProps}
+                  background={palette.background}
+                  border={palette.border}
+                  surface={palette.surface}
+                  idleSurface={palette.idleSurface}
+                  color={palette.color}
+                  muted={palette.muted}
+                  iconColor={palette.iconColor}
+                  accent={palette.accent}
+                  accentText={palette.accentText}
+                  secondary={palette.secondary}
+                  danger={palette.danger}
+                  dangerSurface={palette.dangerSurface}
+                  askSurface={palette.askSurface}
+                  askColor={palette.askColor}
+                  success={palette.success}
+                  successText={palette.successText}
+                  font={RUN_FONT}
                 />
               </div>
             )}
 
             {error && (
-              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/30 dark:border-red-800 dark:text-red-300">
-                {error}
+              <div
+                style={{
+                  background: palette.dangerSurface,
+                  color: palette.danger,
+                }}
+                className="flex items-center gap-2 rounded-[16px] px-3.5 py-2.5 text-[12px] font-medium"
+              >
+                <AlertCircle size={14} className="shrink-0" />
+                <span className="break-words">{error}</span>
               </div>
             )}
 
             <div ref={chatEndRef} />
           </div>
 
-          {/* Quick prompts & composer */}
-          <div className="border-t border-border bg-background/80 p-3 space-y-2 shrink-0">
+          {/* Quick Prompt Pills & Inset Composer Capsule */}
+          <div className="px-1 pt-1 space-y-2 shrink-0">
             <div className="flex flex-wrap gap-1.5">
               {QUICK_PROMPTS.map((q) => (
                 <button
@@ -529,7 +638,11 @@ export const AIAssistantWidget: React.FC = () => {
                   type="button"
                   disabled={loading}
                   onClick={() => void sendPrompt(q)}
-                  className="px-2 py-1 rounded-full border border-border bg-card text-[10.5px] text-foreground hover:bg-accent hover:border-primary/40 transition-colors disabled:opacity-50"
+                  style={{
+                    background: palette.idleSurface,
+                    color: palette.color,
+                  }}
+                  className="h-7 px-3 rounded-full text-[11px] font-medium hover:opacity-80 active:scale-95 transition-all disabled:opacity-45"
                 >
                   {q}
                 </button>
@@ -541,24 +654,33 @@ export const AIAssistantWidget: React.FC = () => {
                 e.preventDefault();
                 void sendPrompt(draft);
               }}
-              className="flex items-center gap-2"
+              style={{
+                background: palette.idleSurface,
+                borderColor: palette.border,
+              }}
+              className="flex items-center gap-1.5 rounded-full border p-1 pl-3.5"
             >
               <input
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Ask Groq about this dataset…"
+                placeholder="Ask about this dataset…"
                 aria-label="Ask AI Assistant"
                 disabled={loading}
-                className="flex-1 h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                style={{ color: palette.color }}
+                className="flex-1 bg-transparent border-0 p-0 text-[12.5px] font-medium placeholder:opacity-55 focus:outline-none focus:ring-0 focus:shadow-none"
               />
               <button
                 type="submit"
                 disabled={!draft.trim() || loading}
                 aria-label="Send message"
-                className="h-9 w-9 shrink-0 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 flex items-center justify-center transition-colors"
+                style={{
+                  background: palette.accent,
+                  color: palette.accentText,
+                }}
+                className="h-8 w-8 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition-transform disabled:opacity-35"
               >
-                <Send size={15} />
+                <Send size={13} />
               </button>
             </form>
           </div>

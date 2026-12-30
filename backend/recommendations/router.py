@@ -59,22 +59,29 @@ def _load_dataframe_from_path(file_path: str, max_rows: int = 10000) -> pd.DataF
 async def _load_source_dataframe(
     dataset_id: str, db: AsyncSession
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    stmt = select(DataSource).where(
-        (DataSource.source_id == dataset_id) | (DataSource.id == dataset_id)
-    )
+    filters = [DataSource.source_id == dataset_id]
+    if str(dataset_id).isdigit():
+        filters.append(DataSource.id == int(dataset_id))
+    from sqlalchemy import or_
+
+    stmt = select(DataSource).where(or_(*filters))
     res = await db.execute(stmt)
     source = res.scalar_one_or_none()
     if source is None:
         raise HTTPException(status_code=404, detail=f"Dataset '{dataset_id}' not found.")
-    file_path = extract_file_path_from_source(source)
+    source_dict: dict[str, Any] = {
+        "config": source.config if isinstance(source.config, dict) else {},
+        "connection_info": source.source_metadata if isinstance(source.source_metadata, dict) else {},
+    }
+    file_path = extract_file_path_from_source(source_dict)
     if not file_path:
         raise HTTPException(status_code=400, detail="Dataset has no readable local file path.")
-    df = _load_dataframe_from_path(file_path)
+    df = _load_dataframe_from_path(str(file_path))
     dataset_info: dict[str, Any] = {
         "dataset_id": str(source.source_id or source.id),
         "name": str(source.name),
         "description": str(source.description or ""),
-        "format": Path(file_path).suffix.lstrip(".").lower() or "csv",
+        "format": Path(str(file_path)).suffix.lstrip(".").lower() or "csv",
     }
     return df, dataset_info
 
