@@ -22,6 +22,7 @@ from .schemas import (
     AIChatResponse,
     ChatMessage,
     DatasetMetaFeatures,
+    ModelCandidate,
     TaskType,
     WorkflowCandidate,
 )
@@ -349,11 +350,24 @@ def chat_with_groq(
     context: dict[str, Any] | None = None
     workflows: list[WorkflowCandidate] = []
     dataset_summary: dict[str, Any] = {}
+    data_quality: dict[str, Any] = {}
+    model_candidates: list[ModelCandidate] = []
 
     if df is not None:
         meta = extract_meta_features(df, target_column=target_column, task_type=task_type)
         context = build_rich_dataset_context(df, meta, dataset_info=dataset_info)
         dq = context["data_quality_summary"]
+        data_quality = {
+            **dq,
+            "target_summary": context.get("target_summary"),
+        }
+        try:
+            from .model_recommender import _build_dynamic_fallback
+
+            _, model_candidates = _build_dynamic_fallback(meta, context, "chat metadata view")
+        except Exception as exc:
+            logger.debug("Could not build chat model candidates: %s", exc)
+            model_candidates = []
         dataset_summary = {
             "name": (dataset_info or {}).get("name") or (dataset_info or {}).get("dataset_id"),
             "rows": meta.n_rows,
@@ -406,6 +420,8 @@ def chat_with_groq(
             fallback_reason="GROQ_API_KEY is not configured.",
             dataset_summary=dataset_summary,
             meta_features=meta,
+            data_quality=data_quality,
+            model_candidates=model_candidates,
             workflows=workflows,
             metadata_fields_sent=metadata_fields_sent,
         )
@@ -437,6 +453,8 @@ def chat_with_groq(
             provider="groq",
             dataset_summary=dataset_summary,
             meta_features=meta,
+            data_quality=data_quality,
+            model_candidates=model_candidates,
             workflows=workflows,
             metadata_fields_sent=metadata_fields_sent,
         )
@@ -451,6 +469,8 @@ def chat_with_groq(
             fallback_reason=str(exc),
             dataset_summary=dataset_summary,
             meta_features=meta,
+            data_quality=data_quality,
+            model_candidates=model_candidates,
             workflows=workflows,
             metadata_fields_sent=metadata_fields_sent,
         )

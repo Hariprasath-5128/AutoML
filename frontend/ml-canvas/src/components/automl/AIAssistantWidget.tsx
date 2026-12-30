@@ -22,10 +22,20 @@ import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@/component
 import { RunCard, RunCardStatus, RunCardStep } from '@/components/ui/run-card';
 import { useTypewriter } from '@/components/ui/ai-chat-card-utils/use-typewriter';
 import { MarkdownMessage } from './MarkdownMessage';
+import {
+  ChatVisualIntent,
+  DataQualityVisual,
+  detectPromptIntent,
+  ModelValidationVisual,
+  WorkflowRankingVisual,
+} from './ChatResultVisuals';
 import { buildCanvasPlan } from './workflowToCanvas';
 import { DatasetService } from '../../core/api/datasets';
 import {
   AIChatResponse,
+  DataQualitySummary,
+  DatasetMetaFeatures,
+  ModelCandidate,
   RecommendationService,
   RecommendationStatus,
   WorkflowCandidate,
@@ -42,6 +52,10 @@ interface ChatEntry {
   provider?: 'groq' | 'deterministic_fallback';
   modelId?: string;
   workflows?: WorkflowCandidate[];
+  metaFeatures?: DatasetMetaFeatures | null | undefined;
+  dataQuality?: DataQualitySummary | undefined;
+  modelCandidates?: ModelCandidate[] | undefined;
+  promptIntent?: ChatVisualIntent | undefined;
   metadataCount?: number;
   datasetId?: string | null;
   targetColumn?: string | null;
@@ -336,6 +350,7 @@ export const AIAssistantWidget: React.FC = () => {
       }
 
       const assistantId = `a-${Date.now()}`;
+      const promptIntent = detectPromptIntent(text);
       setStreamingMsgId(assistantId);
       setMessages((prev) => [
         ...prev,
@@ -346,6 +361,10 @@ export const AIAssistantWidget: React.FC = () => {
           provider: resp.provider,
           modelId: resp.model_id,
           workflows: resp.workflows.slice(0, 3),
+          metaFeatures: resp.meta_features,
+          dataQuality: resp.data_quality,
+          modelCandidates: resp.model_candidates ?? [],
+          promptIntent,
           metadataCount: resp.metadata_fields_sent.length,
           datasetId: activeDatasetId || null,
           targetColumn: target || null,
@@ -770,6 +789,31 @@ export const AIAssistantWidget: React.FC = () => {
                       />
                     ) : (
                       m.content
+                    )}
+                    {!isMsgStreaming && !m.stopped && m.promptIntent === 'quality' && m.metaFeatures && (
+                      <DataQualityVisual
+                        meta={m.metaFeatures}
+                        quality={m.dataQuality}
+                        palette={palette}
+                      />
+                    )}
+                    {!isMsgStreaming && !m.stopped && m.promptIntent === 'workflows' && m.workflows && m.workflows.length > 0 && (
+                      <WorkflowRankingVisual
+                        workflows={m.workflows}
+                        palette={palette}
+                      />
+                    )}
+                    {!isMsgStreaming && !m.stopped && m.promptIntent === 'models' && m.modelCandidates && m.modelCandidates.length > 0 && (
+                      <ModelValidationVisual
+                        candidates={m.modelCandidates}
+                        meta={m.metaFeatures ?? null}
+                        target={m.dataQuality?.target_summary}
+                        palette={palette}
+                        onOpenRecommendations={() => {
+                          setOpen(false);
+                          navigate('/models/recommendations');
+                        }}
+                      />
                     )}
                     {!isMsgStreaming && !m.stopped && m.workflows && m.workflows.length > 0 && (
                       <div className="mt-2.5 space-y-1.5">

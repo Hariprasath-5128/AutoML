@@ -307,4 +307,157 @@ describe('AIAssistantWidget streaming & scroll lock', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/Stopped/i);
     expect(screen.getByText(/Groq · stopped/i)).toBeInTheDocument();
   });
+
+  it('renders tailored data visualizations for quality, workflow, and model quick prompts', async () => {
+    const mockMeta = {
+      n_rows: 150,
+      n_features: 4,
+      numeric_count: 4,
+      categorical_count: 0,
+      datetime_count: 0,
+      text_count: 0,
+      boolean_count: 0,
+      numeric_ratio: 1,
+      categorical_ratio: 0,
+      missing_ratio: 0.05,
+      max_missing_col_ratio: 0.1,
+      duplicate_ratio: 0.01,
+      constant_col_count: 0,
+      high_cardinality_count: 0,
+      mean_abs_skewness: 0.3,
+      skewed_ratio: 0,
+      outlier_ratio: 0.02,
+      mean_abs_correlation: 0.6,
+      high_corr_pair_count: 1,
+      class_imbalance_ratio: 1.0,
+      n_classes: 3,
+      has_missing: true,
+      has_outliers: true,
+      has_high_cardinality: false,
+      has_text_columns: false,
+      has_datetime_columns: false,
+      task_type: 'classification' as const,
+      target_column: 'species',
+      extractor_sources: ['custom'],
+      pymfe_available: false,
+    };
+
+    const mockWorkflow = {
+      rank: 1,
+      workflow_id: 'wf-1',
+      workflow_name: 'Minimal Standard Scaling',
+      weighted_score: 0.974,
+      avg_cv_score: 0.96,
+      total_neighbor_weight: 1,
+      primary_metric: 'accuracy',
+      model_family: 'Logistic Regression',
+      supporting_neighbors: [],
+      explanation: null,
+      validation: {
+        is_valid: true,
+        leakage_safe: true,
+        status: 'passed' as const,
+        checks: [],
+        warnings_count: 0,
+        errors_count: 0,
+      },
+      steps: [
+        {
+          step_id: 'split',
+          category: 'split',
+          label: 'Split',
+          automl_node: 'TrainTestSplitter',
+          params: {},
+          fit_on_train_only: false,
+          description: '',
+        },
+      ],
+    };
+
+    vi.mocked(RecommendationService.chat).mockResolvedValue({
+      reply: 'Summary ready.',
+      model_id: 'qwen/qwen3.8-27b',
+      llm_used: true,
+      provider: 'groq',
+      fallback_reason: null,
+      dataset_summary: { rows: 150, columns: 4 },
+      meta_features: mockMeta,
+      data_quality: {
+        exact_duplicate_rows: 1,
+        columns_with_missing: [{ column: 'sepal width (cm)', missing_count: 7, missing_pct: 4.7 }],
+        columns_with_outliers: [{ column: 'sepal width (cm)', outlier_count: 4 }],
+        high_cardinality_columns: [],
+        constant_columns: [],
+        whitespace_or_casing_issues: [],
+        top_correlations: [{ col_a: 'petal length (cm)', col_b: 'petal width (cm)', pearson_r: 0.96 }],
+        target_summary: {
+          column: 'species',
+          task_type: 'classification',
+          missing_count: 0,
+          unique_count: 3,
+          class_distribution: { setosa: 50, versicolor: 50, virginica: 50 },
+        },
+      },
+      model_candidates: [
+        {
+          name: 'Logistic Regression (multinomial)',
+          family: 'Linear baseline',
+          complexity: 'Low',
+          interpretability: 'High',
+          validation: 'Stratified 5-fold CV',
+          rationale: 'Clear baseline.',
+          preprocessing_hint: 'Scale numeric features.',
+        },
+      ],
+      workflows: [mockWorkflow],
+      metadata_fields_sent: ['data_quality_summary', 'meta_features'],
+    });
+
+    render(
+      <MemoryRouter>
+        <AIAssistantWidget />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open AI assistant' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // 1. Check data quality -> DataQualityVisual
+    fireEvent.click(screen.getByRole('button', { name: 'Check data quality' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByTestId('visual-data-quality')).toBeInTheDocument();
+    expect(screen.getByText('Data Quality Overview')).toBeInTheDocument();
+    expect(screen.getByText('Missing Values by Column')).toBeInTheDocument();
+    expect(screen.getByText('Top Correlations')).toBeInTheDocument();
+
+    // 2. Recommend top workflows -> WorkflowRankingVisual
+    fireEvent.click(screen.getByRole('button', { name: 'Recommend top workflows' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByTestId('visual-workflow-ranking')).toBeInTheDocument();
+    expect(screen.getByText('Workflow Score Comparison')).toBeInTheDocument();
+
+    // 3. Best model & validation -> ModelValidationVisual
+    fireEvent.click(screen.getByRole('button', { name: 'Best model & validation' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByTestId('visual-model-validation')).toBeInTheDocument();
+    expect(screen.getByText('Model Fit & Validation Map')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open Model Recommendations' })).toBeInTheDocument();
+  });
 });

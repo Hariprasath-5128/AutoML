@@ -141,6 +141,37 @@ export interface ChatHistoryMessage {
   content: string;
 }
 
+export interface TargetSummary {
+  column?: string | null;
+  task_type?: string;
+  missing_count?: number;
+  unique_count?: number;
+  class_distribution?: Record<string, number>;
+  quantiles?: {
+    min: number | null;
+    q25: number | null;
+    median: number | null;
+    q75: number | null;
+    max: number | null;
+  };
+}
+
+export interface DataQualitySummary {
+  exact_duplicate_rows?: number;
+  columns_with_missing?: Array<{ column: string; missing_count: number; missing_pct: number }>;
+  columns_with_outliers?: Array<{ column: string; outlier_count: number }>;
+  high_cardinality_columns?: Array<{ column: string; unique_count: number }>;
+  constant_columns?: string[];
+  whitespace_or_casing_issues?: Array<{
+    column: string;
+    raw_unique: number;
+    normalized_unique: number;
+    whitespace_rows: number;
+  }>;
+  top_correlations?: Array<{ col_a: string; col_b: string; pearson_r: number }>;
+  target_summary?: TargetSummary | null;
+}
+
 export interface AIChatResponse {
   reply: string;
   model_id: string;
@@ -159,6 +190,8 @@ export interface AIChatResponse {
     target_column?: string | null;
   };
   meta_features: DatasetMetaFeatures | null;
+  data_quality?: DataQualitySummary;
+  model_candidates?: ModelCandidate[];
   workflows: WorkflowCandidate[];
   metadata_fields_sent: string[];
 }

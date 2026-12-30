@@ -224,6 +224,8 @@ class AIChatResponse(BaseModel):
     fallback_reason: str | None = None
     dataset_summary: dict[str, Any] = Field(default_factory=dict)
     meta_features: DatasetMetaFeatures | None = None
+    data_quality: dict[str, Any] = Field(default_factory=dict)
+    model_candidates: list[ModelCandidate] = Field(default_factory=list)
     workflows: list[WorkflowCandidate] = Field(default_factory=list)
     metadata_fields_sent: list[str] = Field(default_factory=list)
 
