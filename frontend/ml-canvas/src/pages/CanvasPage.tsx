@@ -214,7 +214,9 @@ export const CanvasPage: React.FC = () => {
   }, [searchParams, selectNode]);
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative flex flex-col h-full w-full">
+      <WorkflowBuildOverlay />
+      <div className="relative flex-1 min-h-0">
       {nodeNotice && (
         <div className="absolute top-4 left-1/2 z-50 w-full max-w-lg -translate-x-1/2 px-4">
           <div className="relative rounded-lg border border-amber-300 bg-white shadow-lg dark:border-amber-700 dark:bg-slate-800">
@@ -246,8 +248,8 @@ export const CanvasPage: React.FC = () => {
           </div>
         </div>
       )}
-      <WorkflowBuildOverlay />
       <MainLayout />
+      </div>
     </div>
   );
 };

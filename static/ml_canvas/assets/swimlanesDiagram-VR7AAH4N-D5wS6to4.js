@@ -1,0 +1,8 @@
+import{c as r,s as e}from"./flowDiagram-HODETNUW-DR83gdrj.js";import{_ as a}from"./mermaid.core-DpP7kvXS.js";import"./vendor-flow-C5EkmY4h.js";import"./chunk-5VM5RSS4-BgYK9G0n.js";import"./chunk-XXDRQBXY-BSW42v81.js";import"./chunk-POPQ4Y6H-CdrDl6vC.js";import"./chunk-F27PBJKO-TAzNMeof.js";import"./channel-D31EVPRT.js";import"./index-fSSuszwm.js";import"./vendor-utils-BaI2rklO.js";import"./vendor-charts-CA4QlvRB.js";var o=a(t=>`${e(t)}
+  .swimlane.cluster rect {
+    stroke: ${t.clusterBorder} !important;
+  }
+  [data-look="neo"].cluster rect {
+    filter: none;
+  }
+`,"getStyles"),m=o,g=r({defaultLayout:"swimlane",styles:m});export{g as diagram};

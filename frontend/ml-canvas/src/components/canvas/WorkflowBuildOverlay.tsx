@@ -193,102 +193,109 @@ export const WorkflowBuildOverlay: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-xl p-3.5 text-card-foreground"
+      className="relative shrink-0 w-full border-b border-border bg-card/95 backdrop-blur-md shadow-sm text-card-foreground z-30"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {status === 'done' ? (
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white">
-                <Check size={10} />
+      <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {/* Status & Workflow Title */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          {status === 'done' ? (
+            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+              <Check size={11} />
+            </span>
+          ) : (
+            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Sparkles size={11} />
+            </span>
+          )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {status === 'done' ? 'Workflow Implemented' : 'Building on Canvas'}
               </span>
-            ) : (
-              <Sparkles size={12} className="text-primary" />
-            )}
-            <span>{status === 'done' ? 'Workflow Implemented' : 'Building on Canvas'}</span>
-          </div>
-          <div className="text-[13px] font-semibold truncate mt-0.5">{workflowName}</div>
-          <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
-            {status === 'done'
-              ? `${steps.length} components placed and connected`
-              : status === 'paused'
-                ? `Paused at step ${completedCount + 1} of ${steps.length}`
-                : `Step ${completedCount + 1}/${steps.length}: ${currentStep?.label ?? ''}`}
+              <span className="text-[12.5px] font-semibold truncate">{workflowName}</span>
+            </div>
+            <div className="text-[11px] text-muted-foreground truncate">
+              {status === 'done'
+                ? `${steps.length} components placed and connected`
+                : status === 'paused'
+                  ? `Paused at step ${completedCount + 1} of ${steps.length}`
+                  : `Step ${completedCount + 1}/${steps.length}: ${currentStep?.label ?? ''}`}
+            </div>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={reset}
-          aria-label="Dismiss workflow builder"
-          className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors shrink-0"
-        >
-          <X size={14} />
-        </button>
+
+        {/* Step chips */}
+        <div className="flex flex-wrap items-center gap-1 min-w-0">
+          {steps.map((step, i) => {
+            const isDone = i < completedCount;
+            const isCurrent = status !== 'done' && i === completedCount;
+            return (
+              <span
+                key={step.id}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                  isDone
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : isCurrent
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground'
+                }`}
+              >
+                {isDone && <Check size={9} />}
+                {i + 1}. {step.subtitle}
+              </span>
+            );
+          })}
+        </div>
+
+        {/* Controls */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {status !== 'done' ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setStatus(status === 'paused' ? 'building' : 'paused')}
+                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-border bg-background text-[11px] font-medium hover:bg-muted transition-colors"
+              >
+                {status === 'paused' ? <Play size={11} /> : <Pause size={11} />}
+                {status === 'paused' ? 'Resume' : 'Pause'}
+              </button>
+              <button
+                type="button"
+                onClick={finishImmediately}
+                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:opacity-90 transition-opacity"
+              >
+                <FastForward size={11} />
+                Place all
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex items-center gap-1 h-7 px-3 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:opacity-90 transition-opacity"
+            >
+              Done
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={reset}
+            aria-label="Dismiss workflow builder"
+            className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors shrink-0"
+          >
+            <X size={14} />
+          </button>
+        </div>
       </div>
 
-      {/* Progress bar */}
-      <div className="mt-2.5 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+      {/* Slim integrated progress bar along bottom edge */}
+      <div className="h-0.5 w-full bg-muted overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-300 ${
+          className={`h-full transition-all duration-300 ${
             status === 'done' ? 'bg-emerald-500' : 'bg-primary'
           }`}
           style={{ width: `${pct}%` }}
         />
-      </div>
-
-      {/* Step chips */}
-      <div className="mt-2.5 flex flex-wrap gap-1">
-        {steps.map((step, i) => {
-          const isDone = i < completedCount;
-          const isCurrent = status !== 'done' && i === completedCount;
-          return (
-            <span
-              key={step.id}
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                isDone
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                  : isCurrent
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground'
-              }`}
-            >
-              {isDone && <Check size={9} />}
-              {i + 1}. {step.subtitle}
-            </span>
-          );
-        })}
-      </div>
-
-      {/* Controls */}
-      <div className="mt-3 flex items-center justify-end gap-1.5">
-        {status !== 'done' ? (
-          <>
-            <button
-              type="button"
-              onClick={() => setStatus(status === 'paused' ? 'building' : 'paused')}
-              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-border bg-background text-[11px] font-medium hover:bg-muted transition-colors"
-            >
-              {status === 'paused' ? <Play size={11} /> : <Pause size={11} />}
-              {status === 'paused' ? 'Resume' : 'Pause'}
-            </button>
-            <button
-              type="button"
-              onClick={finishImmediately}
-              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:opacity-90 transition-opacity"
-            >
-              <FastForward size={11} />
-              Place all
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center gap-1 h-7 px-3 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:opacity-90 transition-opacity"
-          >
-            Done
-          </button>
-        )}
       </div>
     </div>
   );
