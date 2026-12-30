@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@/components/ui/bubble';
 import { RunCard, RunCardStatus, RunCardStep } from '@/components/ui/run-card';
-import { TypewriterText } from '@/components/ui/typewriter-text';
+import { MarkdownMessage } from './MarkdownMessage';
 import { DatasetService } from '../../core/api/datasets';
 import {
   AIChatResponse,
@@ -506,6 +506,7 @@ export const AIAssistantWidget: React.FC = () => {
                   key={m.id}
                   align={m.role === 'user' ? 'end' : 'start'}
                   variant={m.role === 'user' ? 'default' : 'muted'}
+                  className={m.role === 'assistant' ? 'max-w-[96%]' : 'max-w-[85%]'}
                 >
                   <BubbleContent
                     style={
@@ -517,12 +518,23 @@ export const AIAssistantWidget: React.FC = () => {
                             boxShadow: 'none',
                           }
                     }
-                    className="whitespace-pre-wrap text-[12.5px] font-medium leading-[1.48] rounded-[18px] px-3.5 py-2.5"
+                    className={
+                      m.role === 'user'
+                        ? 'whitespace-pre-wrap text-[12.5px] font-medium leading-[1.48] rounded-[18px] px-3.5 py-2.5'
+                        : 'text-[12.5px] font-normal leading-[1.52] rounded-[16px] px-4 py-3'
+                    }
                   >
-                    {m.role === 'assistant' && m.provider && m.id === messages[messages.length - 1]?.id ? (
-                      <TypewriterText key={m.id} speed={10}>
-                        {m.content}
-                      </TypewriterText>
+                    {m.role === 'assistant' ? (
+                      <MarkdownMessage
+                        key={m.id}
+                        content={m.content}
+                        animate={Boolean(m.provider && m.id === messages[messages.length - 1]?.id)}
+                        charsPerTick={8}
+                        tickMs={16}
+                        onProgress={() =>
+                          chatEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' })
+                        }
+                      />
                     ) : (
                       m.content
                     )}
