@@ -319,7 +319,10 @@ def _build_chat_fallback(
             f"Top validated workflow: #{top.rank} {top.workflow_name} "
             f"(score {top.weighted_score * 100:.1f}%, validation: {top.validation.status})."
         )
-    lines.append(f"Note: Groq fallback active ({reason}).")
+    lines.append(
+        f"Note: Workflows above were ranked locally by Model 1 (Weighted Gower KNN + Rule Validator — no Groq call needed). "
+        f"Only the natural-language explanation fell back because Model 2 (Groq) returned: {reason}."
+    )
     return "\n".join(lines)
 
 

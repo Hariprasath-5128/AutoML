@@ -262,12 +262,13 @@ def apply_validation_penalty(
     candidates: list[dict[str, Any]],
     validations: list[WorkflowValidationResult],
 ) -> list[dict[str, Any]]:
-    """Demote invalid or leakage-unsafe workflows while preserving deterministic order."""
+    """Demote invalid, leakage-unsafe, or high-warning workflows while preserving deterministic order."""
     paired = list(zip(candidates, validations, strict=True))
     paired.sort(
         key=lambda item: (
             not item[1].is_valid,
             not item[1].leakage_safe,
+            item[1].warnings_count,
             -item[0]["weighted_score"],
             item[0]["workflow_id"],
         )
