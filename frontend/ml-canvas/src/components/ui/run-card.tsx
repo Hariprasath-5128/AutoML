@@ -1546,9 +1546,13 @@ export function RunCard({
                       ...(detail < 1 ? { filter: `blur(${((1 - detail) * 0.3).toFixed(3)}em)` } : {}),
                     }}
                   >
-                    {r.item.icon !== 'none' ? (
+                    {r.item.state === 'done' ? (
+                      <Glyph name="check" size={11.5} color={success} weight={2.6} />
+                    ) : r.item.state === 'failed' ? (
+                      <Glyph name="x" size={11} color={danger} weight={2.3} />
+                    ) : r.item.icon !== 'none' ? (
                       <Glyph
-                        name={r.item.state === 'failed' ? 'x' : r.item.icon}
+                        name={r.item.icon}
                         size={11}
                         color={iconColor}
                         weight={2}
