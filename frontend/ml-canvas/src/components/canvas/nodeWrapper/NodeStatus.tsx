@@ -4,7 +4,7 @@ import type { NodeDefinition } from '../../../core/types/nodes';
 import type { NodeExecutionResult } from '../../../core/api/client';
 import type { NodePresentation } from './useNodePresentation';
 import type { NodePerformance } from './nodePerformance';
-import { AlertCircle, AlertTriangle, X, CheckCircle2, XCircle } from 'lucide-react';
+import { AlertCircle, AlertTriangle, X, CheckCircle2, XCircle, Timer, Zap, HardDrive } from 'lucide-react';
 import { LeakageIssuePopover } from '../LeakageIssuePopover';
 
 export function UnknownNode({ definitionType }: { definitionType: string }) {
@@ -172,12 +172,25 @@ export function NodePerformanceFooter({ perf }: { perf: NodePerformance }) {
   const { perfOverlayEnabled, perfTelemetry } = perf;
   return (<>
     {perfOverlayEnabled && perfTelemetry && (
-      <div className="flex flex-row items-center justify-between gap-3 px-3 py-1.5 border-t border-border bg-muted/30 text-[9px] text-muted-foreground font-mono rounded-b-lg">
-        <div className="flex flex-row items-center gap-2 min-w-0">
-          <span className="truncate" title="Wall-clock time">⏱ {perfTelemetry.durStr}</span>
-          {perfTelemetry.fitStr && <span className="truncate" title="Core fit time">⚡ {perfTelemetry.fitStr}</span>}
+      <div className="flex flex-row items-center justify-between gap-3 px-3 py-1.5 border-t border-border bg-muted/30 text-[9.5px] text-muted-foreground font-mono rounded-b-lg">
+        <div className="flex flex-row items-center gap-2.5 min-w-0">
+          <span className="inline-flex items-center gap-1 truncate tabular-nums" title="Wall-clock time">
+            <Timer size={10} className="shrink-0 opacity-75" aria-hidden="true" />
+            <span>{perfTelemetry.durStr}</span>
+          </span>
+          {perfTelemetry.fitStr && (
+            <span className="inline-flex items-center gap-1 truncate tabular-nums" title="Core fit time">
+              <Zap size={10} className="shrink-0 text-amber-500" aria-hidden="true" />
+              <span>{perfTelemetry.fitStr}</span>
+            </span>
+          )}
         </div>
-        {perfTelemetry.memMB !== null && <span className="shrink-0 font-semibold" title="Peak Memory">💾 {perfTelemetry.memMB.toFixed(1)}MB</span>}
+        {perfTelemetry.memMB !== null && (
+          <span className="inline-flex items-center gap-1 shrink-0 font-semibold tabular-nums" title="Peak Memory">
+            <HardDrive size={10} className="shrink-0 opacity-75" aria-hidden="true" />
+            <span>{perfTelemetry.memMB.toFixed(1)}MB</span>
+          </span>
+        )}
       </div>
     )}
   </>);
