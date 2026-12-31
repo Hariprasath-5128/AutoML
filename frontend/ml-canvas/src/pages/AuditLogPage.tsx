@@ -14,7 +14,7 @@
  *   • Lightweight "git log" for the canvas in multi-user setups.
  */
 import React from 'react';
-import { AlertCircle, RefreshCw, ScrollText } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { AuditFilters } from './auditLog/AuditFilters';
 import { AuditHistory } from './auditLog/AuditHistory';
 import { AuditSummary } from './auditLog/AuditSummary';
@@ -27,8 +27,7 @@ export const AuditLogPage: React.FC = () => {
         <div className="p-6 max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                        <ScrollText className="w-6 h-6 text-violet-500" />
+                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
                         Pipeline Audit Log
                     </h1>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">

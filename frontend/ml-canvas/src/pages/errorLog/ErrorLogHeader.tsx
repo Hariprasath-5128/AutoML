@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, RefreshCw, Trash2, Download } from 'lucide-react';
+import { RefreshCw, Trash2, Download } from 'lucide-react';
 import { exportCsv } from './errorLogFormatting';
 import type { ErrorLogPageState } from './useErrorLogPage';
 
@@ -25,14 +25,9 @@ export const ErrorLogHeader: React.FC<ErrorLogHeaderProps> = ({
   <>
     {/* Header */}
     <div className="flex items-center justify-between mb-6">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-          <AlertTriangle size={20} className="text-red-500" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">Error Log</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">In-house tracker — all unhandled 5xx and pipeline failures</p>
-        </div>
+      <div>
+        <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">Error Log</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">In-house tracker — all unhandled 5xx and pipeline failures</p>
       </div>
       <div className="flex items-center gap-2">
         <button

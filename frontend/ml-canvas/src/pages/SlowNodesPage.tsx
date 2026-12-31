@@ -25,7 +25,6 @@ import {
     RefreshCw,
     Search,
     Timer,
-    TrendingUp,
 } from 'lucide-react';
 import {
     Bar,
@@ -190,8 +189,7 @@ export const SlowNodesPage: React.FC = () => {
         <div className="bg-gray-50 dark:bg-gray-900 p-6">
             <div className="flex items-start justify-between flex-wrap gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                        <TrendingUp className="w-6 h-6 text-blue-500" />
+                    <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">
                         Slow Nodes
                     </h1>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
