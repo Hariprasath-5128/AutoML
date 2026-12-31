@@ -66,17 +66,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20 px-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command palette"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20 px-4">
+      <button
+        type="button"
+        aria-label="Close command palette backdrop"
+        onClick={onClose}
+        className="absolute inset-0 cursor-default"
+        tabIndex={-1}
+      />
       <div
-        className="w-full max-w-lg rounded-lg border border-border bg-card shadow-lg overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDown}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        className="relative w-full max-w-lg rounded-lg border border-border bg-card shadow-lg overflow-hidden"
       >
         <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
           <Search size={16} className="text-muted-foreground shrink-0" />
@@ -85,6 +87,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
             placeholder="Jump to a page or workspace…"
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />

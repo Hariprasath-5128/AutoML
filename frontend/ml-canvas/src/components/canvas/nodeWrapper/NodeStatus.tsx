@@ -85,23 +85,21 @@ function WarningBadgeTooltip({
       : 'border-amber-200/90 dark:border-amber-800/80';
 
   return (
-    <span
-      className="relative inline-flex"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
-      onBlur={() => setOpen(false)}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false);
-      }}
-    >
-      <span
-        tabIndex={0}
+    <span className="relative inline-flex">
+      <button
+        type="button"
         aria-label={ariaLabel}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setOpen(false);
+        }}
         className={`flex items-center justify-center w-5 h-5 rounded-full border shadow-sm cursor-help focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${badgeTone}`}
       >
         {icon}
-      </span>
+      </button>
       {open && (
         <span
           role="tooltip"

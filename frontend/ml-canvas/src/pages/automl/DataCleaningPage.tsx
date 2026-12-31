@@ -107,7 +107,7 @@ export const DataCleaningPage: React.FC = () => {
         }
       })
       .catch(() => setError('Could not load datasets from backend. Upload data in Data Sources first.'));
-  }, []);
+  }, [activeDatasetId, setActiveDataset]);
 
   useEffect(() => {
     if (!activeDatasetId) return;

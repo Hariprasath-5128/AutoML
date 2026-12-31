@@ -150,7 +150,15 @@ export function AIChatCard({
             />
           ) : (
             <div
+              role="button"
+              tabIndex={0}
               onClick={takeOver}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  takeOver();
+                }
+              }}
               className="min-h-10 w-full cursor-text text-left text-sm leading-5 text-foreground"
             >
               {message}

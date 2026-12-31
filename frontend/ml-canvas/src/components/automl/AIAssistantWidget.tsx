@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -176,7 +176,7 @@ export const AIAssistantWidget: React.FC = () => {
     }
   };
 
-  const markProgrammaticScroll = (durationMs: number) => {
+  const markProgrammaticScroll = useCallback((durationMs: number) => {
     programmaticScrollRef.current = true;
     if (programmaticTimerRef.current !== null) {
       window.clearTimeout(programmaticTimerRef.current);
@@ -185,12 +185,12 @@ export const AIAssistantWidget: React.FC = () => {
       programmaticScrollRef.current = false;
       programmaticTimerRef.current = null;
     }, durationMs);
-  };
+  }, []);
 
   const isNearBottom = (el: HTMLElement, threshold = 96) =>
     el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
 
-  const scrollToBottom = (behavior: ScrollBehavior = 'auto') => {
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = 'auto') => {
     const el = scrollContainerRef.current;
     if (!el) return;
     markProgrammaticScroll(behavior === 'smooth' ? 550 : 80);
@@ -200,7 +200,7 @@ export const AIAssistantWidget: React.FC = () => {
       el.scrollTop = el.scrollHeight;
       lastScrollTopRef.current = el.scrollTop;
     }
-  };
+  }, [markProgrammaticScroll]);
 
   const handleChatScroll = () => {
     const el = scrollContainerRef.current;
@@ -297,7 +297,7 @@ export const AIAssistantWidget: React.FC = () => {
   useEffect(() => {
     if (!autoScrollRef.current) return;
     scrollToBottom('auto');
-  }, [messages.length, runStatus]);
+  }, [messages.length, runStatus, scrollToBottom]);
 
   useEffect(() => {
     if (runStatus !== 'running' || !loading) return;

@@ -76,7 +76,7 @@ export const FeatureEngineeringPage: React.FC = () => {
       setDatasets(list);
       if (!activeDatasetId && list[0]) setActiveDataset(list[0].source_id || list[0].id);
     }).catch(() => undefined);
-  }, []);
+  }, [activeDatasetId, setActiveDataset]);
 
   useEffect(() => {
     if (!activeDatasetId) return;
