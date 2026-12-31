@@ -13,14 +13,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CheckCircle2, Layers, ShieldAlert, Sparkles } from 'lucide-react';
+import { BarChart3, CheckCircle2, Crosshair, ShieldAlert } from 'lucide-react';
 import type {
   DatasetMetaFeatures,
   ModelCandidate,
   ModelRecommendationResponse,
 } from '../../core/api/recommendations';
 import type { DatasetProfile } from '../../core/api/datasets';
-import { useChartTheme } from '../../core/hooks/useChartTheme';
+import { useChartTheme, useIsDarkMode } from '../../core/hooks/useChartTheme';
 
 interface DatasetSummaryVisualsProps {
   summary?: ModelRecommendationResponse['dataset_summary'] | undefined;
@@ -30,17 +30,128 @@ interface DatasetSummaryVisualsProps {
   taskType: 'classification' | 'regression';
 }
 
-const SERIES_COLORS = ['#2563eb', '#10b981', '#7c3aed', '#f59e0b', '#e11d48'] as const;
+type MarkerShape = 'circle' | 'square' | 'triangle' | 'diamond' | 'ring';
+
+const MARKER_SHAPES: readonly MarkerShape[] = [
+  'circle',
+  'square',
+  'triangle',
+  'diamond',
+  'ring',
+] as const;
+
 const LEVEL_TO_NUM: Record<'Low' | 'Medium' | 'High', number> = { Low: 1, Medium: 2, High: 3 };
 const NUM_TO_LEVEL: Record<number, string> = { 1: 'Low', 2: 'Medium', 3: 'High' };
 
-function getSeriesColor(idx: number): string {
-  return SERIES_COLORS[idx % SERIES_COLORS.length] ?? '#2563eb';
+function getMarkerShape(idx: number): MarkerShape {
+  return MARKER_SHAPES[idx % MARKER_SHAPES.length] ?? 'circle';
 }
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
+
+function drawShapePrimitive(
+  shape: MarkerShape,
+  cx: number,
+  cy: number,
+  r: number,
+  ink: string,
+  cutout: string,
+): React.ReactNode {
+  switch (shape) {
+    case 'square':
+      return (
+        <rect
+          x={cx - r}
+          y={cy - r}
+          width={r * 2}
+          height={r * 2}
+          rx={1}
+          fill={ink}
+          stroke={cutout}
+          strokeWidth={1.25}
+        />
+      );
+    case 'triangle': {
+      const h = r * 1.15;
+      const w = r * 1.2;
+      const points = `${cx},${cy - h} ${cx + w},${cy + h * 0.85} ${cx - w},${cy + h * 0.85}`;
+      return (
+        <polygon
+          points={points}
+          fill={ink}
+          stroke={cutout}
+          strokeWidth={1.25}
+          strokeLinejoin="round"
+        />
+      );
+    }
+    case 'diamond': {
+      const d = r * 1.28;
+      const points = `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`;
+      return (
+        <polygon
+          points={points}
+          fill={ink}
+          stroke={cutout}
+          strokeWidth={1.25}
+          strokeLinejoin="round"
+        />
+      );
+    }
+    case 'ring':
+      return (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r * 0.92}
+          fill={cutout}
+          stroke={ink}
+          strokeWidth={2}
+        />
+      );
+    case 'circle':
+    default:
+      return (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill={ink}
+          stroke={cutout}
+          strokeWidth={1.25}
+        />
+      );
+  }
+}
+
+interface ScatterPointPayload {
+  idx: number;
+  name: string;
+  family: string;
+  complexity: string;
+  interpretability: string;
+  x: number;
+  y: number;
+  shape: MarkerShape;
+}
+
+const ShapeGlyph: React.FC<{ shape: MarkerShape; ink: string; cutout: string }> = ({
+  shape,
+  ink,
+  cutout,
+}) => (
+  <svg
+    width={12}
+    height={12}
+    viewBox="0 0 12 12"
+    className="shrink-0"
+    aria-hidden="true"
+  >
+    {drawShapePrimitive(shape, 6, 6, 3.6, ink, cutout)}
+  </svg>
+);
 
 export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
   summary,
@@ -50,6 +161,13 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
   taskType,
 }) => {
   const theme = useChartTheme();
+  const isDark = useIsDarkMode();
+
+  // Restrained monochrome chart palette matching editorial/engineering UI
+  const barInk = isDark ? '#cbd5e1' : '#334155';
+  const mutedBarInk = isDark ? '#64748b' : '#94a3b8';
+  const markerInk = isDark ? '#f1f5f9' : '#0f172a';
+  const cardSurface = isDark ? '#0f172a' : '#ffffff';
 
   const rows = summary?.rows ?? meta?.n_rows ?? profile?.metrics.row_count ?? 0;
   const features = summary?.columns ?? meta?.n_features ?? profile?.metrics.column_count ?? 0;
@@ -63,25 +181,24 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
     features > 0 ? Number(clamp((outlierCols / features) * 100, 0, 100).toFixed(1)) : 0;
   const completenessPct = Number(clamp(100 - missingPct, 0, 100).toFixed(1));
 
-  // Feature composition counts (exact from metadata when available, otherwise inferred from profile)
   const featureMix = (() => {
     if (meta) {
       return [
-        { name: 'Numeric', count: meta.numeric_count, color: '#2563eb' },
-        { name: 'Categor.', count: meta.categorical_count, color: '#7c3aed' },
-        { name: 'Datetime', count: meta.datetime_count, color: '#0d9488' },
-        { name: 'Text', count: meta.text_count, color: '#d97706' },
-        { name: 'Boolean', count: meta.boolean_count, color: '#db2777' },
+        { name: 'Numeric', count: meta.numeric_count },
+        { name: 'Categor.', count: meta.categorical_count },
+        { name: 'Datetime', count: meta.datetime_count },
+        { name: 'Text', count: meta.text_count },
+        { name: 'Boolean', count: meta.boolean_count },
       ].filter((item) => item.count > 0);
     }
     if (summary) {
       return [
-        { name: 'Numeric', count: summary.numeric_count ?? 0, color: '#2563eb' },
-        { name: 'Categor.', count: summary.categorical_count ?? 0, color: '#7c3aed' },
-        { name: 'Datetime', count: summary.datetime_count ?? 0, color: '#0d9488' },
+        { name: 'Numeric', count: summary.numeric_count ?? 0 },
+        { name: 'Categor.', count: summary.categorical_count ?? 0 },
+        { name: 'Datetime', count: summary.datetime_count ?? 0 },
       ].filter((item) => item.count > 0);
     }
-    return features > 0 ? [{ name: 'Features', count: features, color: '#2563eb' }] : [];
+    return features > 0 ? [{ name: 'Features', count: features }] : [];
   })();
 
   const issueBars = [
@@ -89,29 +206,32 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
       label: 'Missing',
       pct: missingPct,
       detail: `${missingPct}% cells`,
-      color: missingPct > 15 ? '#ef4444' : missingPct > 0 ? '#f59e0b' : '#10b981',
     },
     {
       label: 'Duplicates',
       pct: dupPct,
       detail: `${duplicates.toLocaleString()} row${duplicates === 1 ? '' : 's'}`,
-      color: dupPct > 5 ? '#ef4444' : duplicates > 0 ? '#f59e0b' : '#10b981',
     },
     {
       label: 'Outlier cols',
       pct: outlierColPct,
       detail: `${outlierCols} of ${features} col${features === 1 ? '' : 's'}`,
-      color: outlierColPct > 40 ? '#ef4444' : outlierCols > 0 ? '#f59e0b' : '#10b981',
     },
   ];
 
   const hasIssues = missingPct > 0 || duplicates > 0 || outlierCols > 0;
+  const isHighRisk = missingPct > 15 || dupPct > 5;
   const taskLabel = taskType === 'regression' ? 'Regression' : 'Classification';
-  const taskAccent = taskType === 'regression' ? '#7c3aed' : '#2563eb';
+  const statusDotClass = isHighRisk
+    ? 'bg-red-500'
+    : hasIssues
+      ? 'bg-amber-500'
+      : 'bg-emerald-500';
+  const statusText = isHighRisk ? 'High risk' : hasIssues ? 'Needs review' : 'Clean';
 
-  // Scatter data for recommended models
+  // Scatter data differentiated strictly by geometric shape (no rainbow colors)
   const slotCounts: Record<string, number> = {};
-  const scatterData = candidates.map((c, idx) => {
+  const scatterData: ScatterPointPayload[] = candidates.map((c, idx) => {
     const cx = LEVEL_TO_NUM[c.complexity];
     const cy = LEVEL_TO_NUM[c.interpretability];
     const key = `${cx}-${cy}`;
@@ -125,7 +245,7 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
       interpretability: c.interpretability,
       x: cx + (slot === 0 ? 0 : slot % 2 === 1 ? -0.14 : 0.14),
       y: cy + (slot < 2 ? 0 : 0.12),
-      color: getSeriesColor(idx),
+      shape: getMarkerShape(idx),
     };
   });
 
@@ -135,35 +255,40 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
     padding: '8px 10px',
   };
 
+  const renderScatterPoint = (props: unknown) => {
+    const p = props as { cx?: number; cy?: number; payload?: ScatterPointPayload };
+    if (typeof p.cx !== 'number' || typeof p.cy !== 'number' || !p.payload) {
+      return <g />;
+    }
+    return <g>{drawShapePrimitive(p.payload.shape, p.cx, p.cy, 4.8, markerInk, cardSurface)}</g>;
+  };
+
   return (
     <div
       data-testid="dataset-summary-visuals"
       className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5"
     >
       {/* Card 1: Dataset Scale, Task & Feature Mix */}
-      <section className="rounded-lg border border-border bg-card p-4 flex flex-col">
+      <section className="rounded-md border border-border bg-card p-4 flex flex-col">
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-              <Layers size={14} className="text-primary" aria-hidden="true" />
+              <BarChart3 size={14} className="text-muted-foreground" aria-hidden="true" />
               <span>Dataset Profile</span>
             </div>
             <p className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
               {rows.toLocaleString()} rows · {features} features
             </p>
           </div>
-          <span
-            style={{ color: taskAccent, backgroundColor: `${taskAccent}18` }}
-            className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold shrink-0"
-          >
+          <span className="inline-flex items-center rounded border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground shrink-0">
             {taskLabel}
             {summary?.n_classes ? ` · ${summary.n_classes} cls` : ''}
           </span>
         </div>
 
-        <div className="w-full flex-1 min-h-[168px]" style={{ height: 168 }}>
+        <div className="w-full" style={{ height: 132 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={featureMix} margin={{ top: 8, right: 8, left: -20, bottom: 2 }}>
+            <BarChart data={featureMix} margin={{ top: 8, right: 12, left: -20, bottom: 2 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.gridColor} />
               <XAxis
                 dataKey="name"
@@ -184,25 +309,44 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
                 labelStyle={theme.tooltipLabelStyle}
                 formatter={(value) => [`${value} col${Number(value) === 1 ? '' : 's'}`, 'Count']}
               />
-              <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={44} animationDuration={350}>
-                {featureMix.map((entry) => (
-                  <Cell key={entry.name} fill={entry.color} />
-                ))}
-              </Bar>
+              <Bar dataKey="count" radius={[2, 2, 0, 0]} maxBarSize={28} fill={barInk} animationDuration={300} />
             </BarChart>
           </ResponsiveContainer>
+        </div>
+
+        <div className="mt-auto pt-2 border-t border-border grid grid-cols-3 gap-2 text-center text-[11px]">
+          <div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wide">Rows</div>
+            <div className="font-semibold font-mono text-foreground mt-0.5 tabular-nums">
+              {rows.toLocaleString()}
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wide">Features</div>
+            <div className="font-semibold font-mono text-foreground mt-0.5 tabular-nums">
+              {features}
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wide">
+              {taskType === 'regression' ? 'Task' : 'Classes'}
+            </div>
+            <div className="font-semibold font-mono text-foreground mt-0.5 tabular-nums">
+              {taskType === 'regression' ? 'Numeric' : summary?.n_classes ?? '—'}
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Card 2: Data Health & Issue Rates */}
-      <section className="rounded-lg border border-border bg-card p-4 flex flex-col">
+      <section className="rounded-md border border-border bg-card p-4 flex flex-col">
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
               {hasIssues ? (
-                <ShieldAlert size={14} className="text-amber-500" aria-hidden="true" />
+                <ShieldAlert size={14} className="text-muted-foreground" aria-hidden="true" />
               ) : (
-                <CheckCircle2 size={14} className="text-emerald-500" aria-hidden="true" />
+                <CheckCircle2 size={14} className="text-muted-foreground" aria-hidden="true" />
               )}
               <span>Data Quality Signals</span>
             </div>
@@ -210,16 +354,9 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
               {completenessPct}% complete overall
             </p>
           </div>
-          <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold shrink-0 ${
-              missingPct > 15 || dupPct > 5
-                ? 'bg-red-500/15 text-red-600 dark:text-red-400'
-                : hasIssues
-                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                  : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-            }`}
-          >
-            {missingPct > 15 || dupPct > 5 ? 'High risk' : hasIssues ? 'Needs review' : 'Clean'}
+          <span className="inline-flex items-center gap-1.5 rounded border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground shrink-0">
+            <span className={`w-1.5 h-1.5 rounded-full ${statusDotClass}`} aria-hidden="true" />
+            <span>{statusText}</span>
           </span>
         </div>
 
@@ -228,7 +365,7 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
             <BarChart
               data={issueBars}
               layout="vertical"
-              margin={{ top: 4, right: 16, left: 4, bottom: 2 }}
+              margin={{ top: 4, right: 16, left: 0, bottom: 2 }}
             >
               <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={theme.gridColor} />
               <XAxis
@@ -243,7 +380,7 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
               <YAxis
                 type="category"
                 dataKey="label"
-                width={76}
+                width={82}
                 tick={{ fontSize: 11, fill: theme.axisColor }}
                 axisLine={false}
                 tickLine={false}
@@ -258,33 +395,37 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
                   return [`${payload?.pct ?? 0}% (${payload?.detail ?? ''})`, payload?.label ?? ''];
                 }}
               />
-              <Bar dataKey="pct" radius={[0, 4, 4, 0]} maxBarSize={18} animationDuration={350}>
-                {issueBars.map((entry) => (
-                  <Cell key={entry.label} fill={entry.color} />
-                ))}
-              </Bar>
+              <Bar
+                dataKey="pct"
+                radius={[0, 2, 2, 0]}
+                maxBarSize={14}
+                fill={barInk}
+                animationDuration={300}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="mt-2 pt-2 border-t border-border grid grid-cols-3 gap-2 text-center text-[11px]">
+        <div className="mt-auto pt-2 border-t border-border grid grid-cols-3 gap-2 text-center text-[11px]">
           {issueBars.map((item) => (
             <div key={item.label}>
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wide">
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wide whitespace-nowrap">
                 {item.label}
               </div>
-              <div className="font-semibold font-mono text-foreground mt-0.5">{item.detail}</div>
+              <div className="font-semibold font-mono text-foreground mt-0.5 tabular-nums">
+                {item.detail}
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Card 3: Recommended Models Map (or Completeness Donut while loading) */}
-      <section className="rounded-lg border border-border bg-card p-4 flex flex-col">
+      {/* Card 3: Recommended Models Map (distinct monochrome shapes, no rainbow colors) */}
+      <section className="rounded-md border border-border bg-card p-4 flex flex-col">
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-              <Sparkles size={14} className="text-primary" aria-hidden="true" />
+              <Crosshair size={14} className="text-muted-foreground" aria-hidden="true" />
               <span>{scatterData.length > 0 ? 'Model Tradeoff Map' : 'Cell Completeness'}</span>
             </div>
             <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -294,7 +435,7 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
             </p>
           </div>
           {scatterData.length > 0 && (
-            <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground shrink-0">
+            <span className="inline-flex items-center rounded border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground shrink-0 tabular-nums">
               {scatterData.length} models
             </span>
           )}
@@ -302,9 +443,9 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
 
         {scatterData.length > 0 ? (
           <>
-            <div className="w-full" style={{ height: 152 }}>
+            <div className="w-full" style={{ height: 132 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart margin={{ top: 8, right: 14, bottom: 18, left: 4 }}>
+                <ScatterChart margin={{ top: 8, right: 14, bottom: 18, left: 2 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={theme.gridColor} />
                   <XAxis
                     type="number"
@@ -319,7 +460,7 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
                       value: 'Complexity',
                       position: 'insideBottom',
                       offset: -11,
-                      style: { fontSize: 10, fill: theme.axisColor, fontWeight: 600 },
+                      style: { fontSize: 10, fill: theme.axisColor, fontWeight: 500 },
                     }}
                   />
                   <YAxis
@@ -327,10 +468,10 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
                     dataKey="y"
                     domain={[0.6, 3.4]}
                     ticks={[1, 2, 3]}
-                    width={54}
+                    width={52}
                     tickFormatter={(v) => NUM_TO_LEVEL[Math.round(Number(v))] ?? ''}
                     tick={{ fontSize: 10, fill: theme.axisColor }}
-                    axisLine={{ stroke: theme.gridColor }}
+                    axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
@@ -338,33 +479,33 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
                     contentStyle={tooltipStyle}
                     content={({ active, payload }) => {
                       if (!active || !payload?.length) return null;
-                      const d = payload[0]?.payload as (typeof scatterData)[number];
+                      const d = payload[0]?.payload as ScatterPointPayload;
                       return (
                         <div style={tooltipStyle}>
-                          <div className="font-semibold mb-1">{d.name}</div>
+                          <div className="flex items-center gap-1.5 font-semibold mb-0.5">
+                            <ShapeGlyph shape={d.shape} ink={markerInk} cutout={cardSurface} />
+                            <span>{d.name}</span>
+                          </div>
                           <div className="text-[11px] opacity-80">
-                            {d.family} · Comp: {d.complexity} · Interp: {d.interpretability}
+                            {d.family} · Complexity: {d.complexity} · Interpretability: {d.interpretability}
                           </div>
                         </div>
                       );
                     }}
                   />
-                  <Scatter data={scatterData} animationDuration={350}>
-                    {scatterData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Scatter>
+                  <Scatter
+                    data={scatterData}
+                    shape={renderScatterPoint}
+                    animationDuration={300}
+                  />
                 </ScatterChart>
               </ResponsiveContainer>
             </div>
-            <div className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1 text-[10px]">
+            <div className="mt-auto pt-2 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
               {scatterData.map((d) => (
-                <span key={d.name} className="inline-flex items-center gap-1 min-w-0">
-                  <span
-                    style={{ backgroundColor: d.color }}
-                    className="w-2 h-2 rounded-full shrink-0"
-                  />
-                  <span className="truncate text-muted-foreground max-w-[125px]" title={d.name}>
+                <span key={d.name} className="inline-flex items-center gap-1.5 min-w-0">
+                  <ShapeGlyph shape={d.shape} ink={markerInk} cutout={cardSurface} />
+                  <span className="truncate text-muted-foreground" title={d.name}>
                     {d.name}
                   </span>
                 </span>
@@ -372,7 +513,7 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
             </div>
           </>
         ) : (
-          <div className="w-full flex-1 flex items-center justify-center" style={{ height: 168 }}>
+          <div className="w-full flex-1 flex items-center justify-center" style={{ height: 156 }}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -381,13 +522,13 @@ export const DatasetSummaryVisuals: React.FC<DatasetSummaryVisualsProps> = ({
                     { name: 'Missing', value: Math.max(0, 100 - completenessPct) },
                   ]}
                   dataKey="value"
-                  innerRadius={44}
-                  outerRadius={66}
+                  innerRadius={42}
+                  outerRadius={62}
                   paddingAngle={missingPct > 0 ? 2 : 0}
-                  animationDuration={350}
+                  animationDuration={300}
                 >
-                  <Cell fill="#10b981" />
-                  <Cell fill="#ef4444" />
+                  <Cell fill={barInk} />
+                  <Cell fill={mutedBarInk} />
                 </Pie>
                 <Tooltip
                   contentStyle={tooltipStyle}
