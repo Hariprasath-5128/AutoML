@@ -47,6 +47,32 @@ describe('ErrorBoundary', () => {
     expect(screen.queryByText(/ModelRegistry-old/)).toBeNull();
   });
 
+  it('shows the loading fallback instead of flashing an error during stale-route recovery', async () => {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = '/assets/index-old.js';
+    document.head.appendChild(script);
+    let resolveRecover!: (reloaded: boolean) => void;
+    const onRecover = vi.fn(() => new Promise<boolean>((resolve) => { resolveRecover = resolve; }));
+
+    try {
+      render(
+        <ErrorBoundary loadingFallback={<div>loading-skeleton</div>} onRecover={onRecover}>
+          <Boom throwNow msg="Failed to fetch dynamically imported module: /assets/EDAPage-old.js" />
+        </ErrorBoundary>,
+      );
+
+      expect(screen.getByText('loading-skeleton')).toBeVisible();
+      expect(screen.queryByText(/this page could not load/i)).not.toBeInTheDocument();
+
+      // If recovery fails (e.g. offline), reveal the error card.
+      resolveRecover(false);
+      expect(await screen.findByText(/this page could not load/i)).toBeVisible();
+    } finally {
+      script.remove();
+    }
+  });
+
   it('invokes onError with the caught error', () => {
     const onError = vi.fn();
     render(

@@ -19,6 +19,7 @@ import {
 } from '../../core/hooks/useKeyboardShortcuts';
 import { ExperimentsPage } from '../pages/ExperimentsPage';
 import { ErrorBoundary, PageSkeleton } from '../shared';
+import { recoverStaleRoute } from '../../core/staleRoute';
 
 // Load prediction tools on first visit, then retain their mounted state below.
 const InferencePage = React.lazy(() => import('../pages/InferencePage').then(module => ({ default: module.InferencePage })));
@@ -127,7 +128,7 @@ export const MainLayout: React.FC = () => {
       </div>
       <div style={{ display: activeView === 'inference' ? 'contents' : 'none' }}>
         {visitedViews.has('inference') && (
-          <ErrorBoundary>
+          <ErrorBoundary loadingFallback={<PageSkeleton />} onRecover={recoverStaleRoute}>
             <React.Suspense fallback={<PageSkeleton />}>
               <InferencePage />
             </React.Suspense>

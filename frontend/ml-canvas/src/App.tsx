@@ -33,7 +33,11 @@ const RouteFallback = () => <PageSkeleton />;
 
 // A failed module must not keep the next route in the same error state.
 const LazyRoute = ({ children }: { children: React.ReactNode }) => (
-  <ErrorBoundary key={useLocation().pathname} onError={recoverStaleRoute}>
+  <ErrorBoundary
+    key={useLocation().pathname}
+    loadingFallback={<RouteFallback />}
+    onRecover={recoverStaleRoute}
+  >
     <Suspense fallback={<RouteFallback />}>{children}</Suspense>
   </ErrorBoundary>
 );
