@@ -46,6 +46,8 @@ export const ModelRecommendationsPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedModel, setExpandedModel] = useState<string | null>(null);
+  const lastAutoKeyRef = React.useRef<string>('');
+  const [schemaReadyForId, setSchemaReadyForId] = useState<string>('');
 
   useEffect(() => {
     DatasetService.getUsable()
@@ -70,12 +72,16 @@ export const ModelRecommendationsPage: React.FC = () => {
       setTarget('');
       setRecData(null);
       setExpandedModel(null);
+      setSchemaReadyForId('');
+      lastAutoKeyRef.current = '';
       return;
     }
+    let cancelled = false;
     const matched = datasets.find((d) => (d.source_id || d.id) === selectedDatasetId);
     const profileKey = matched?.id || selectedDatasetId;
     DatasetService.getProfile(profileKey)
       .then((p) => {
+        if (cancelled) return;
         setProfile(p);
         const preferred = preferredTargetRef.current;
         preferredTargetRef.current = '';
@@ -85,11 +91,17 @@ export const ModelRecommendationsPage: React.FC = () => {
           const lastCol = p.columns[p.columns.length - 1]?.name ?? '';
           setTarget(lastCol);
         }
+        setSchemaReadyForId(selectedDatasetId);
       })
       .catch(() => {
+        if (cancelled) return;
         setProfile(null);
         setTarget('');
+        setSchemaReadyForId(selectedDatasetId);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [selectedDatasetId, datasets]);
 
   const fetchRecommendations = useCallback(async () => {
@@ -113,9 +125,13 @@ export const ModelRecommendationsPage: React.FC = () => {
   }, [selectedDatasetId, target, taskOverride]);
 
   useEffect(() => {
-    if (!selectedDatasetId) return;
+    // Wait until schema/target settles before calling Groq so we send 1 request instead of 2.
+    if (!selectedDatasetId || schemaReadyForId !== selectedDatasetId) return;
+    const key = `${selectedDatasetId}:${target}:${taskOverride}`;
+    if (lastAutoKeyRef.current === key) return;
+    lastAutoKeyRef.current = key;
     void fetchRecommendations();
-  }, [selectedDatasetId, target, taskOverride, fetchRecommendations]);
+  }, [selectedDatasetId, schemaReadyForId, target, taskOverride, fetchRecommendations]);
 
   const summary = recData?.dataset_summary;
   const detectedTask: 'classification' | 'regression' =
