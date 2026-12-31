@@ -57,7 +57,7 @@ function DatasetSelection(props: EdaPageModel) {
 }
 
 function AnalysisSettings(props: EdaPageModel) {
-  const { taskType, setTaskType, report } = props;
+  const { taskType, setTaskType, selectedDataset } = props;
   return <>
     {/* Center: Controls */}
     <div className="flex flex-wrap items-center gap-3 bg-gray-50 dark:bg-gray-800/50 p-1.5 rounded-lg border border-gray-200 dark:border-gray-700 lg:flex-nowrap lg:gap-4">
@@ -67,7 +67,7 @@ function AnalysisSettings(props: EdaPageModel) {
 
       <div className="flex flex-col px-2">
         <div className="flex items-center gap-1">
-          <label htmlFor="eda-toolbar-task-type" className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Task Type</label>
+          <label htmlFor="eda-toolbar-task-type" className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Task Type</label>
           <div className="group relative">
             <HelpCircle className="w-3 h-3 text-gray-400 cursor-help" />
             <div className="absolute bottom-full mb-2 w-56 p-2 bg-slate-800 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-50 pointer-events-none left-1/2 -translate-x-1/2">
@@ -79,7 +79,7 @@ function AnalysisSettings(props: EdaPageModel) {
           id="eda-toolbar-task-type"
           value={taskType}
           onChange={(e) => setTaskType(e.target.value)}
-          disabled={!report || !report.profile_data}
+          disabled={!selectedDataset}
           className="block w-28 text-sm bg-transparent border-0 rounded-none p-0 pr-6 focus:ring-0 focus:shadow-none text-gray-700 dark:text-gray-200 cursor-pointer disabled:opacity-50"
         >
           <option value="">Auto</option>
@@ -94,23 +94,22 @@ function AnalysisSettings(props: EdaPageModel) {
 }
 
 function TargetSelection(props: EdaPageModel) {
-  const { targetCol, setTargetCol, report, excludedColsDraft } = props;
+  const { targetCol, setTargetCol, selectedDataset, availableColumns, excludedColsDraft } = props;
+  const selectableColumns = availableColumns.filter((col) => !excludedColsDraft.includes(col));
   return <>
     <div className="flex flex-col px-2">
-      <label htmlFor="eda-toolbar-target-column" className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Target Column</label>
+      <label htmlFor="eda-toolbar-target-column" className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Target Column</label>
       <select
         id="eda-toolbar-target-column"
         value={targetCol}
         onChange={(e) => setTargetCol(e.target.value)}
-        disabled={!report || !report.profile_data}
+        disabled={!selectedDataset || selectableColumns.length === 0}
         className="block w-36 text-sm bg-transparent border-0 rounded-none p-0 pr-6 focus:ring-0 focus:shadow-none text-gray-700 dark:text-gray-200 cursor-pointer disabled:opacity-50"
       >
         <option value="">None</option>
-        {report && report.profile_data && Object.keys(report.profile_data.columns)
-          .filter((col) => !excludedColsDraft.includes(col))
-          .map(col => (
-            <option key={col} value={col}>{col}</option>
-          ))}
+        {selectableColumns.map(col => (
+          <option key={col} value={col}>{col}</option>
+        ))}
       </select>
     </div>
   </>;

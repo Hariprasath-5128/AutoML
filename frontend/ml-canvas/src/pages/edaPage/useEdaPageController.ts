@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { EDAService } from '../../core/api/eda';
+import { DatasetService } from '../../core/api/datasets';
 import {
   useEDAStore, selectExcludedDirty, selectFiltersDirty, type EDAFilter,
 } from '../../core/store/useEDAStore';
@@ -20,6 +21,7 @@ export function useEdaPageController() {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [isLoadingReport, setIsLoadingReport] = useState(false);
   const [isApplyingFilters, setIsApplyingFilters] = useState(false);
+  const [schemaColumns, setSchemaColumns] = useState<string[]>([]);
   const applyingFiltersRef = useRef(false);
   const hydratedReportRef = useRef<string | null>(null);
 
@@ -97,6 +99,34 @@ export function useEdaPageController() {
     useEDAStore.getState().resetForDataset();
     hydratedReportRef.current = null;
   }, [selectedDataset]);
+
+  // Load dataset schema columns upfront so Target Column works before the first EDA run.
+  useEffect(() => {
+    if (!selectedDataset) {
+      setSchemaColumns([]);
+      return;
+    }
+    let cancelled = false;
+    DatasetService.getProfile(String(selectedDataset))
+      .then((profile) => {
+        if (!cancelled) {
+          setSchemaColumns(profile.columns.map((c) => c.name));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSchemaColumns([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDataset]);
+
+  const availableColumns = useMemo(() => {
+    if (report?.profile_data?.columns) {
+      return Object.keys(report.profile_data.columns);
+    }
+    return schemaColumns;
+  }, [report?.profile_data?.columns, schemaColumns]);
 
   // Strip excluded columns from the profile for the UI without mutating the cached payload.
   const profileForUi = useMemo(() => {
@@ -239,6 +269,7 @@ export function useEdaPageController() {
     loading,
     error,
     history,
+    availableColumns,
     analyzeMutation,
     analyzing,
     selectionUnavailable,
