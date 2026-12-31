@@ -58,6 +58,30 @@ describe('DatasetPreviewModal', () => {
     expect(mockedDatasetService.getProfile).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps existing rows visible with an inline spinner while Load More is in flight', async () => {
+    let resolveMore!: (value: unknown[]) => void;
+    mockedDatasetService.getSample
+      .mockResolvedValueOnce([{ col: 'row-1' }])
+      .mockReturnValueOnce(new Promise((resolve) => { resolveMore = resolve; }));
+    mockedDatasetService.getProfile.mockResolvedValue({
+      metrics: { row_count: 1000, column_count: 1, missing_cells: 0, missing_percentage: 0 },
+      columns: [],
+    });
+
+    renderPreview();
+    await screen.findByText('row-1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load More (+500 rows)' }));
+    expect(screen.getByRole('button', { name: /Loading rows/i })).toBeDisabled();
+    expect(screen.getByText('row-1')).toBeVisible();
+    expect(screen.queryByText(/Loading preview data/i)).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveMore([{ col: 'row-1' }, { col: 'row-2' }]);
+    });
+    expect(await screen.findByText('row-2')).toBeVisible();
+  });
+
   it('keeps real zero metadata visible when the profile succeeds', async () => {
     mockedDatasetService.getSample.mockResolvedValueOnce([{ id: 1 }]);
     mockedDatasetService.getProfile.mockResolvedValueOnce({

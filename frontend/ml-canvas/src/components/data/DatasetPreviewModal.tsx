@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileText, Database, Columns, AlignJustify } from 'lucide-react';
+import { FileText, Database, Columns, AlignJustify, Loader2 } from 'lucide-react';
 import { DatasetService, DatasetApiError } from '../../core/api/datasets';
 import { Dataset } from '../../core/types/api';
 import { formatBytes } from '../../core/utils/format';
@@ -40,6 +40,7 @@ export const DatasetPreviewModal: React.FC<DatasetPreviewModalProps> = ({ datase
   const [sampleData, setSampleData] = useState<unknown[]>([]);
   const [profile, setProfile] = useState<DatasetProfile | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [sampleError, setSampleError] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'sample' | 'stats'>('sample');
@@ -59,14 +60,20 @@ export const DatasetPreviewModal: React.FC<DatasetPreviewModalProps> = ({ datase
       setProfileError(null);
       setActiveTab('sample');
       setSampleSize(100);
+      setLoadingMore(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, dataset]);
 
-  const fetchData = async (limit: number) => {
+  const fetchData = async (limit: number, options?: { append?: boolean }) => {
     if (!dataset) return;
+    const isLoadMore = Boolean(options?.append);
     const myRequestId = ++requestIdRef.current;
-    setLoading(true);
+    if (isLoadMore) {
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
     setSampleError(null);
     setProfileError(null);
     try {
@@ -93,15 +100,20 @@ export const DatasetPreviewModal: React.FC<DatasetPreviewModalProps> = ({ datase
       console.error('Failed to fetch data:', err);
     } finally {
       if (myRequestId === requestIdRef.current) {
-        setLoading(false);
+        if (isLoadMore) {
+          setLoadingMore(false);
+        } else {
+          setLoading(false);
+        }
       }
     }
   };
 
   const handleLoadMore = () => {
+    if (loadingMore) return;
     const newSize = sampleSize + 500;
     setSampleSize(newSize);
-    void fetchData(newSize);
+    void fetchData(newSize, { append: true });
   };
 
   if (!dataset) return null;
@@ -141,16 +153,35 @@ export const DatasetPreviewModal: React.FC<DatasetPreviewModalProps> = ({ datase
               </table>
             </div>
           </div>
-          <div className="flex justify-center items-center gap-4">
-            <button
-              onClick={handleLoadMore}
-              className="px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
-            >
-              Load More (+500 rows)
-            </button>
-            <span className="text-xs text-slate-500">
-              Showing first {sampleData.length} rows
-            </span>
+          <div className="flex justify-center items-center gap-3 min-h-[38px]">
+            {profile?.metrics.row_count && profile.metrics.row_count > 0 && sampleData.length >= profile.metrics.row_count ? (
+              <span className="text-xs text-slate-500">
+                All {sampleData.length.toLocaleString()} rows loaded
+              </span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                  className="inline-flex items-center justify-center gap-2 min-w-[168px] px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {loadingMore ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin shrink-0" aria-hidden="true" />
+                      <span>Loading rows…</span>
+                    </>
+                  ) : (
+                    <span>Load More (+500 rows)</span>
+                  )}
+                </button>
+                <span className="text-xs text-slate-500 tabular-nums">
+                  {loadingMore
+                    ? `Keeping ${sampleData.length.toLocaleString()} rows visible`
+                    : `Showing first ${sampleData.length.toLocaleString()} rows`}
+                </span>
+              </>
+            )}
           </div>
         </div>
       ) : columns.length === 0 ? (
