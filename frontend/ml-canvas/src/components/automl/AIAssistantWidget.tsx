@@ -187,7 +187,7 @@ export const AIAssistantWidget: React.FC = () => {
     }, durationMs);
   };
 
-  const isNearBottom = (el: HTMLElement, threshold = 56) =>
+  const isNearBottom = (el: HTMLElement, threshold = 96) =>
     el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
 
   const scrollToBottom = (behavior: ScrollBehavior = 'auto') => {
@@ -813,7 +813,7 @@ export const AIAssistantWidget: React.FC = () => {
             onWheel={handleWheelScroll}
             onTouchMove={handleTouchMove}
             data-testid="ai-chat-scroll"
-            className="h-full overflow-y-auto px-5 py-4 space-y-3"
+            className="h-full overflow-y-auto px-5 pt-4 pb-12 space-y-3"
           >
             {!hasConversation ? (
               <div className="flex h-full flex-col items-center justify-center px-4 py-8 text-center">
@@ -918,8 +918,14 @@ export const AIAssistantWidget: React.FC = () => {
                         target={m.dataQuality?.target_summary}
                         palette={palette}
                         onOpenRecommendations={() => {
+                          const dsId = m.datasetId ?? activeDatasetId ?? undefined;
+                          const targetCol = m.targetColumn ?? (target || undefined);
                           setOpen(false);
-                          navigate('/models/recommendations');
+                          navigate('/models/recommendations', {
+                            state: dsId
+                              ? { datasetId: dsId, targetColumn: targetCol }
+                              : undefined,
+                          });
                         }}
                       />
                     )}

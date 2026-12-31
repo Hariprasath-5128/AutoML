@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Code2,
@@ -27,12 +27,20 @@ import { TypewriterText } from '@/components/ui/typewriter-text';
 /** Dynamic, dataset-driven model recommendations powered by real metadata + Gower KNN + Groq AI. */
 export const ModelRecommendationsPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { setActiveDataset } = useWorkspaceStore();
 
-  const [selectedDatasetId, setSelectedDatasetId] = useState<string>('');
+  const routeState = (location.state ?? null) as
+    | { datasetId?: string; targetColumn?: string }
+    | null;
+  const initialDatasetId = routeState?.datasetId ?? '';
+  const initialTargetColumn = routeState?.targetColumn ?? '';
+
+  const [selectedDatasetId, setSelectedDatasetId] = useState<string>(initialDatasetId);
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [profile, setProfile] = useState<DatasetProfile | null>(null);
-  const [target, setTarget] = useState('');
+  const [target, setTarget] = useState(initialTargetColumn);
+  const preferredTargetRef = React.useRef<string>(initialTargetColumn);
   const [taskOverride, setTaskOverride] = useState<'auto' | 'classification' | 'regression'>('auto');
   const [recData, setRecData] = useState<ModelRecommendationResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -44,6 +52,17 @@ export const ModelRecommendationsPage: React.FC = () => {
       .then((list) => setDatasets(list))
       .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (routeState?.datasetId) {
+      preferredTargetRef.current = routeState.targetColumn ?? '';
+      setSelectedDatasetId(routeState.datasetId);
+      setActiveDataset(routeState.datasetId);
+      if (routeState.targetColumn) {
+        setTarget(routeState.targetColumn);
+      }
+    }
+  }, [routeState?.datasetId, routeState?.targetColumn, setActiveDataset]);
 
   useEffect(() => {
     if (!selectedDatasetId) {
@@ -58,8 +77,14 @@ export const ModelRecommendationsPage: React.FC = () => {
     DatasetService.getProfile(profileKey)
       .then((p) => {
         setProfile(p);
-        const lastCol = p.columns[p.columns.length - 1]?.name ?? '';
-        setTarget(lastCol);
+        const preferred = preferredTargetRef.current;
+        preferredTargetRef.current = '';
+        if (preferred && p.columns.some((c) => c.name === preferred)) {
+          setTarget(preferred);
+        } else {
+          const lastCol = p.columns[p.columns.length - 1]?.name ?? '';
+          setTarget(lastCol);
+        }
       })
       .catch(() => {
         setProfile(null);
