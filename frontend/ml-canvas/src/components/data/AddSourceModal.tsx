@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Check, Cloud, ChevronDown, ChevronRight } from 'lucide-react';
 import { useCreateDataSource } from '../../core/hooks/useDatasets';
 import { DataSourceCreate } from '../../core/types/api';
@@ -19,6 +19,8 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({ isOpen, onClose,
   const [secretAccessKey, setSecretAccessKey] = useState('');
   const [regionName, setRegionName] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const s3PathInputRef = useRef<HTMLInputElement | null>(null);
   // Tracks whether the user has attempted a submit, so required-field
   // errors only appear after a real attempt rather than as the user is
   // still typing their first character.
@@ -30,13 +32,18 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({ isOpen, onClose,
 
   const nameMissing = submitAttempted && name.trim() === '';
   const s3PathMissing = submitAttempted && type === 's3' && s3Path.trim() === '';
+  const s3PathInvalid =
+    submitAttempted && type === 's3' && s3Path.trim() !== '' && !s3Path.trim().startsWith('s3://');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSubmitAttempted(true);
 
-    if (name.trim() === '' || (type === 's3' && s3Path.trim() === '')) {
+    if (
+      name.trim() === '' ||
+      (type === 's3' && (s3Path.trim() === '' || !s3Path.trim().startsWith('s3://')))
+    ) {
       return;
     }
 
@@ -76,14 +83,15 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({ isOpen, onClose,
           S3 Path
         </label>
         <input
+          ref={s3PathInputRef}
           id="add-source-s3-path"
           type="text"
           required
           value={s3Path}
           onChange={(e) => { setS3Path(e.target.value); }}
-          aria-invalid={s3PathMissing}
-          aria-describedby={s3PathMissing ? 'add-source-s3-path-error' : undefined}
-          className={`w-full px-3 py-2 border rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 ${s3PathMissing
+          aria-invalid={s3PathMissing || s3PathInvalid}
+          aria-describedby={s3PathMissing || s3PathInvalid ? 'add-source-s3-path-error' : undefined}
+          className={`w-full px-3 py-2 border rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 ${s3PathMissing || s3PathInvalid
               ? 'border-red-400 dark:border-red-600'
               : 'border-slate-300 dark:border-slate-600'
             }`}
@@ -92,6 +100,11 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({ isOpen, onClose,
         {s3PathMissing && (
           <p id="add-source-s3-path-error" role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
             S3 Path is required.
+          </p>
+        )}
+        {s3PathInvalid && (
+          <p id="add-source-s3-path-error" role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            S3 Path must start with s3:// (for example s3://my-bucket/data.csv).
           </p>
         )}
       </div>
@@ -172,6 +185,7 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({ isOpen, onClose,
         Name
       </label>
       <input
+        ref={nameInputRef}
         id="add-source-name"
         type="text"
         required
@@ -204,15 +218,29 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({ isOpen, onClose,
           </p>
           <div className="flex gap-2 mb-6">
             <button
-              onClick={() => { setType('s3'); }}
+              type="button"
+              onClick={() => {
+                setType('s3');
+                if (name.trim() === '') {
+                  nameInputRef.current?.focus();
+                } else {
+                  s3PathInputRef.current?.focus();
+                }
+              }}
               aria-pressed={type === 's3'}
-              className={`flex-1 py-2 px-4 rounded-md flex items-center justify-center gap-2 border ${
+              className={`flex-1 py-2 px-4 rounded-md flex items-center justify-center gap-2 border transition-colors ${
                 type === 's3'
                   ? 'bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:border-blue-400 dark:text-blue-400'
                   : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
               }`}
             >
-              <Cloud size={16} /> S3
+              <Cloud size={16} />
+              <span className="font-medium">Amazon S3</span>
+              {type === 's3' && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 dark:bg-blue-900/50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300">
+                  <Check size={10} /> Selected
+                </span>
+              )}
             </button>
           </div>
 

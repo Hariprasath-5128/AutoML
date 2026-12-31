@@ -53,4 +53,16 @@ describe('AddSourceModal public form', () => {
     expect(screen.getByLabelText('Secret Access Key')).toHaveValue('secret');
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('focuses Name/S3 Path when clicking Amazon S3 and validates s3:// URI format', () => {
+    const create = vi.spyOn(DatasetService, 'createSource');
+    mountSource();
+    fireEvent.click(screen.getByRole('button', { name: /Amazon S3/i }));
+    expect(screen.getByLabelText('Name')).toHaveFocus();
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'My bucket' } });
+    fireEvent.change(screen.getByLabelText('S3 Path'), { target: { value: '/local/file.csv' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create Source' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/must start with s3:\/\//i);
+    expect(create).not.toHaveBeenCalled();
+  });
 });
